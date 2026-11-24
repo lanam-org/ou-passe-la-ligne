@@ -176,6 +176,34 @@ function entrerApercu() {
 
 /* ------------------------------------------------------------ le rendu */
 
+/** Le pion de l'équipe : son animal (dans l'aperçu de l'enseignant·e, un pion dessiné). */
+const pion = () => (etat.apercu ? '' : EMOJIS_EQUIPES[etat.E.nom] || '');
+
+/** Le sentier des étapes (l'allure d'un jeu de plateau : des cases, le pion sur la case en cours) et le libellé. */
+function rendreProg() {
+  const { c, E } = etat;
+  const vis = etapesVisibles(), e = c.etapes[E.etape];
+  $('#prog').innerHTML = `${sentier(c, vis, idx, E, pion())}
+    <div class="prog-l"><span>Étape ${e.n} sur ${vis.length} · <b>${esc(e.t)}</b></span>
+      <span>${E.etape < vis.length - 1 ? `Ensuite : ${esc(vis[E.etape + 1].t)}` : 'Dernière étape'}</span></div>`;
+}
+
+/**
+ * Une question vient d'être répondue (ou vidée) : sa carte reçoit (ou perd) son tampon, son jeton sur le sentier
+ * et sa case dans « Ce que vous avez rassemblé » suivent, sans redessiner l'écran (le curseur reste dans la case).
+ */
+function majQuestion(id) {
+  const { c, E } = etat;
+  const fait = J.repondu(E, id);
+  document.querySelectorAll(`.qe:has([data-rep="${CSS.escape(id)}"])`).forEach((q) => {
+    q.classList.toggle('qe--faite', fait); q.classList.toggle('qe--tamponne', fait);   // le tampon se pose une fois, à l'instant
+  });
+  rendreProg();
+  const z = document.querySelector('#carnet .collecte');
+  if (z) z.outerHTML = typo(collecte(c, E, ui.collecte));
+  ui.collecte = comptes(c, E);
+}
+
 function rendre() {
   const { c, E } = etat;
   if (!E) return;
@@ -195,11 +223,8 @@ function rendre() {
   const v = ECRANS[e.id]();
   ui.ecran = v.ecran || null;   // « La question du jeu » ou « Avant de commencer » : un écran à part, dans l'arrivée
 
-  // le sentier des étapes : des cases, le pion de l'équipe sur la case en cours (l'allure d'un jeu de plateau)
-  const emoji = etat.apercu ? '' : EMOJIS_EQUIPES[E.nom] || '';
-  $('#prog').innerHTML = `${sentier(vis, idx, E, emoji)}
-    <div class="prog-l"><span>Étape ${e.n} sur ${vis.length} · <b>${esc(e.t)}</b></span>
-      <span>${E.etape < vis.length - 1 ? `Ensuite : ${esc(vis[E.etape + 1].t)}` : 'Dernière étape'}</span></div>`;
+  const emoji = pion();
+  rendreProg();
 
   // garder le curseur dans la réponse en cours si l'écran est redessiné (réglages changés en direct)
   const actif = document.activeElement?.dataset?.rep
@@ -402,8 +427,9 @@ document.addEventListener('input', (ev) => {
   const t = ev.target.closest('[data-rep]');
   if (t && etat.E) {
     premierGeste();
-    const apresAvant = J.apresFait(etat.c, etat.E);
+    const apresAvant = J.apresFait(etat.c, etat.E), avant = J.repondu(etat.E, t.dataset.rep);
     etat.E.reponses[t.dataset.rep] = t.value.slice(0, MAX_REPONSE);
+    if (J.repondu(etat.E, t.dataset.rep) !== avant) majQuestion(t.dataset.rep);   // le tampon, le jeton, la case
     // les deux questions de la fin, tout juste répondues : « Ce que vous pensiez au début » s'ouvre à la relecture
     if (/^AP\d$/.test(t.dataset.rep) && J.apresFait(etat.c, etat.E) !== apresAvant) { sauver(); return rendre(); }
     const k = document.querySelector(`[data-compte="${CSS.escape(t.dataset.rep)}"]`);

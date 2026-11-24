@@ -4,13 +4,14 @@
 //
 //   sentier()     les étapes en haut de l'écran : des cases numérotées sur un sentier, le pion sur la case en cours ;
 //   miniCarte()   la presqu'île, ses cases et le pion qui saute de l'une à l'autre (la carte de chaque nouvelle étape) ;
-//   collecte()    ce que l'équipe a rassemblé : relevés, documents, secteurs, points de vue (des cases qui se remplissent).
+//   collecte()    ce que l'équipe a rassemblé : relevés, documents, secteurs, points de vue, questions (des cases qui
+//                 se remplissent) ; chaque question est aussi un jeton sous sa case du sentier, et une carte (questions.js).
 //
 // Dessins faits pour le jeu, à partir de la carte schématique de la presqu'île (carte.js) : rien n'est repris du
 // plateau d'Ecosystem. Le pion est l'animal de l'équipe.
 
 import { esc } from '../outils.js';
-import { aDecider } from '../jeu.js';
+import { aDecider, repondu, questionsAvantApres, idAvant, idApres, apresDemande } from '../jeu.js';
 
 /** Le pion : l'animal de l'équipe ; à défaut (aperçu), un pion dessiné. */
 const PION_DESSIN = '<svg viewBox="-8 -10 16 20" width="16" height="20" aria-hidden="true"><circle cx="0" cy="-5" r="4.2" fill="currentColor"/>'
@@ -22,27 +23,43 @@ const PHARE_TRAITS = '<path d="M-4,12 L-2.5,-6 L2.5,-6 L4,12 Z M-3.5,-6 L3.5,-6 
 const PHARE = `<svg class="sentier-phare" viewBox="-9 -14 18 28" width="16" height="24" aria-hidden="true">${PHARE_TRAITS}</svg>`;
 
 /**
+ * Les questions écrites d'une étape, toutes (celles qui se débloquent en cours d'étape comprises) : leurs
+ * identifiants. L'arrivée a aussi les deux questions du début ; le retour sur la démarche, celles de la fin.
+ */
+export function questionsDe(c, E, etapeId) {
+  const ids = (c.q?.ecrites || []).filter((q) => q.etape === etapeId).map((q) => q.id);
+  const aa = questionsAvantApres(c);
+  if (etapeId === 'arrivee') ids.unshift(...aa.map((q, i) => idAvant(i)));
+  if (etapeId === 'debrief' && apresDemande(c, E)) ids.unshift(...aa.map((q, i) => idApres(i)));
+  return ids;
+}
+
+/**
  * Le sentier des étapes, en haut. Chaque case est un bouton (revenir à une étape déjà atteinte, comme avant) ;
  * le pion se tient sur la case en cours ; les cases franchies portent un ✓ ; le tracé est plein jusqu'au pion,
- * pointillé ensuite.
+ * pointillé ensuite. Sous chaque case, un petit jeton par question de l'étape, plein une fois répondue.
+ * @param c     le contenu
  * @param vis   les étapes visibles (etapesVisibles), dans l'ordre
  * @param idx   id d'étape → indice dans le contenu
  * @param E     la fiche de l'équipe
  * @param emoji l'animal de l'équipe ('' : pion dessiné)
  */
-export function sentier(vis, idx, E, emoji) {
+export function sentier(c, vis, idx, E, emoji) {
   const ici = vis.findIndex((x) => idx(x.id) === E.etape);
   const part = vis.length > 1 ? Math.max(0, ici) / (vis.length - 1) : 0;
   const cases = vis.map((x) => {
     const i = idx(x.id);
     const etat = i < E.etape ? 'fait' : i === E.etape ? 'ici' : 'avenir';
     const dedans = etat === 'fait' ? '✓' : etat === 'ici' ? (emoji || PION_DESSIN) : esc(x.n);
+    const qs = questionsDe(c, E, x.id), rep = qs.filter((id) => repondu(E, id)).length;
+    const jetons = qs.length ? `<span class="sentier-q" aria-hidden="true">${qs.map((id) => `<i class="${repondu(E, id) ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    const dit = qs.length ? ` ; ${rep} question${qs.length > 1 ? 's' : ''} répondue${rep > 1 ? 's' : ''} sur ${qs.length}` : '';
     return `<button type="button" data-etape="${i}" class="sentier-c sentier-c--${etat}"
       ${etat === 'ici' ? 'aria-current="step"' : ''} ${i > E.atteinte ? 'disabled' : ''}
-      aria-label="Étape ${esc(x.n)} : ${esc(x.t)}${etat === 'fait' ? ' (faite)' : ''}" title="${esc(x.n)}. ${esc(x.t)}">
-      <span aria-hidden="true">${dedans}</span></button>`;
+      aria-label="Étape ${esc(x.n)} : ${esc(x.t)}${etat === 'fait' ? ' (faite)' : ''}${dit}" title="${esc(x.n)}. ${esc(x.t)}">
+      <span aria-hidden="true">${dedans}</span>${jetons}</button>`;
   }).join('');
-  return `<div class="sentier" style="--avance:${(part * 100).toFixed(1)}%">${cases}${PHARE}</div>`;
+  return `<div class="sentier" style="--avance:${part.toFixed(3)}">${cases}${PHARE}</div>`;
 }
 
 /* ------------------------------------------------------------------ la mini-carte de la presqu'île */
@@ -97,13 +114,15 @@ export function miniCarte(c, n, de, a, emoji) {
 
 /* ------------------------------------------------------------------ la collecte */
 
-/** Les compteurs de la collecte : ce que l'équipe a rassemblé jusqu'ici. */
+/** Les compteurs de la collecte : ce que l'équipe a rassemblé jusqu'ici (questions : toutes celles de la partie). */
 export function comptes(c, E) {
+  const qs = c.etapes.filter((x) => x.id !== 'avis').flatMap((x) => questionsDe(c, E, x.id));
   return {
     releves: [E.releves.length, c.releves.length],
     docs: [E.docs.length, 3],
     secteurs: [c.secteurs.length - aDecider(c, E).length, c.secteurs.length],
-    pov: [E.comps, c.complications.length]
+    pov: [E.comps, c.complications.length],
+    questions: [qs.filter((id) => repondu(E, id)).length, qs.length]
   };
 }
 
@@ -111,7 +130,8 @@ const LIGNES = [
   ['releves', 'Relevés lus'],
   ['docs', 'Documents retenus'],
   ['secteurs', 'Secteurs décidés'],
-  ['pov', 'Points de vue entendus']
+  ['pov', 'Points de vue entendus'],
+  ['questions', 'Questions répondues']
 ];
 
 /**

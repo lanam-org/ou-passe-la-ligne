@@ -93,9 +93,12 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
   - **le pion qui avance** : la carte de chaque nouvelle étape montre la presqu'île, où le pion saute jusqu'à sa case
     (environ 2 s, sans bloquer un clic ; rien si l'appareil demande moins d'animations) ;
   - **ce que vous avez rassemblé** : au bas du carnet, une rangée de cases par chose (relevés lus, documents retenus,
-    secteurs décidés, points de vue entendus), qui se remplit au fil du jeu ;
+    secteurs décidés, points de vue entendus, questions répondues), qui se remplit au fil du jeu ;
   - **jetons et cartes** : les relevés sont des jetons posés sur la carte, blancs et numérotés, qui se retournent une
     fois lus ; les points de vue sont des cartes, face visible une fois entendus, à toucher pour les relire ;
+  - **toutes les questions aussi** : chaque question écrite est une carte numérotée (2.1, « Début 1 », « Fin 1 »)
+    qui reçoit un tampon « Répondu » ; sous chaque case du sentier, un jeton par question de l'étape ; et une
+    rangée « Questions répondues » dans ce que l'équipe a rassemblé. Rien n'est noté : fait ou pas fait ;
   - à l'arrivée, le parcours est dessiné comme le sentier. La carte d'étape reste à l'écran environ 0,5 s de plus
     qu'avant : à garder en tête en comparant le « premier geste » de Playtest 2 à ceux d'avant.
 

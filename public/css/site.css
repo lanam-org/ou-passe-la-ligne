@@ -132,6 +132,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-a
 .sentier-c--ici svg{display:block}
 .sentier-c:not([disabled]):hover{border-color:var(--primaire-h)}
 .sentier-phare{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--doux)}
+/* sous chaque case, un jeton par question de l'étape : plein une fois répondue */
+.sentier{margin-bottom:9px}
+.sentier-q{position:absolute;left:50%;top:calc(50% + 21px);transform:translateX(-50%);display:flex;gap:2px;pointer-events:none}
+.sentier-q i{width:6px;height:6px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--bord)}
+.sentier-q i.on{background:var(--env);box-shadow:none}
 .prog-l{flex:1 1 300px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:var(--doux)}
 .prog-l b{color:var(--encre)}
 
@@ -802,7 +807,7 @@ h3.sous{font-size:17px;margin-top:26px;padding-top:20px;border-top:2px solid var
    zones (sinon tout devient d'une seule couleur), les barres pleines prennent un contour. */
 @media (forced-colors: active){
   svg{forced-color-adjust:none}
-  .sentier-c,.eq-seg i,.col-c i,.pov-carte{border:1px solid CanvasText}
+  .sentier-c,.eq-seg i,.col-c i,.pov-carte,.sentier-q i,.qe--carte{border:1px solid CanvasText}
   .envoi::before{forced-color-adjust:none}
   .btn{border:1px solid ButtonText}
   .btn[aria-pressed="true"]{outline:3px solid Highlight;outline-offset:1px}
@@ -1520,7 +1525,7 @@ body[data-espace="prof"] .barre :focus-visible{outline-color:var(--prof-txt)}
 @media (prefers-reduced-motion:reduce){
   .anim-carte,.confettis{display:none}
   #suivant.pret,.nom-c input:checked + span,.sentier-c[aria-current="step"]{animation:none}
-  .jeton--neuf,.col-c i.neuf,.pov-carte--neuve{animation:none}
+  .jeton--neuf,.col-c i.neuf,.pov-carte--neuve,.qe--tamponne .qe-tampon{animation:none}
   .temps-barre i{transition:none}
 }
 @media print{.anim-carte,.confettis,.temps-barre{display:none}}
@@ -1717,6 +1722,18 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .pov-carte--neuve{animation:carte-tourne .6s ease-out}
 @keyframes carte-tourne{0%{transform:perspective(400px) rotateY(90deg)}100%{transform:none}}
 
+/* chaque question, une carte de jeu : son numéro, une épaisseur ; répondue, un tampon « Répondu » (posé une fois) */
+.qe--carte{border:2px solid color-mix(in srgb,var(--primaire) 28%,var(--trait));box-shadow:0 3px 0 var(--fort)}
+.qe-num{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:6px;background:var(--primaire);
+  color:var(--sur-primaire);font-weight:800;font-variant-numeric:tabular-nums}
+.qe-pied{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.qe-pied .qe-compte{margin:0 0 0 auto}
+.qe-tampon{visibility:hidden;padding:1px 8px;border:2px solid var(--env);border-radius:6px;color:var(--env);
+  font-size:13px;font-weight:800;transform:rotate(-4deg)}
+.qe--faite .qe-tampon{visibility:visible}
+.qe--tamponne .qe-tampon{animation:tampon .35s ease-out}
+@keyframes tampon{0%{transform:rotate(-4deg) scale(1.9);opacity:0}100%{transform:rotate(-4deg) scale(1);opacity:1}}
+
 /* ce que l'équipe a rassemblé : une rangée de cases par chose, qui se remplit (aucun point, seulement ce qui est fait) */
 .collecte h3{font-size:15px;margin-bottom:8px}
 .col-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -1724,7 +1741,7 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .col-k{grid-area:k;font-weight:700;color:var(--doux)}
 .col-n{grid-area:n;color:var(--doux);font-variant-numeric:tabular-nums}
 .col-c{grid-area:c;display:flex;gap:3px}
-.col-c i{flex:1;max-width:34px;height:12px;border-radius:3px;background:var(--fond-2);border:1px solid var(--trait)}
+.col-c i{flex:1;min-width:0;max-width:34px;height:12px;border-radius:3px;background:var(--fond-2);border:1px solid var(--trait)}
 .col-c i.on{background:var(--env);border-color:var(--env)}
 .col-c i.neuf{animation:case-pleine .5s ease-out}
 @keyframes case-pleine{0%{transform:scale(.3)}60%{transform:scale(1.3)}100%{transform:none}}
