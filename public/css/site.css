@@ -114,15 +114,25 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-a
 .lien{font-size:14px;font-weight:600;color:var(--primaire);padding:8px 10px;border-radius:8px}
 .lien:hover{background:var(--primaire-doux)}
 
-/* progression : une barre segmentée, un seul libellé — celui où l'on est */
-.prog{max-width:1200px;margin:0 auto;padding:0 20px 11px}
-.prog-seg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.prog-seg button{height:6px;border-radius:999px;background:var(--trait);padding:0;position:relative}
-.prog-seg button::before{content:"";position:absolute;inset:-9px 0}  /* cible de clic plus haute */
-.prog-seg button.fait{background:color-mix(in srgb,var(--primaire) 45%,var(--trait))}
-.prog-seg button[aria-current="step"]{background:var(--primaire)}
-.prog-seg button:hover{background:var(--primaire-h)}
-.prog-l{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:14px;color:var(--doux)}
+/* progression : le sentier des étapes, comme un plateau (js/eleve/sentier.js) — des cases sur un tracé, le pion de
+   l'équipe sur la case en cours, le phare du cap au bout ; à côté, un seul libellé : celui où l'on est */
+.prog{max-width:1200px;margin:0 auto;padding:0 20px 9px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.sentier{position:relative;flex:1 1 340px;max-width:470px;min-width:240px;height:36px;display:flex;align-items:center;
+  justify-content:space-between;padding-right:24px}
+/* le tracé : pointillé jusqu'au phare, plein jusqu'au pion (--avance : de 0 à 1) */
+.sentier::before,.sentier::after{content:"";position:absolute;left:13px;top:calc(50% - 1.5px);height:0}
+.sentier::before{right:37px;border-top:3px dotted var(--fort)}
+.sentier::after{width:calc((100% - 50px) * var(--avance));border-top:3px solid color-mix(in srgb,var(--primaire) 55%,var(--trait))}
+.sentier-c{position:relative;z-index:1;flex:none;width:26px;height:26px;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:var(--surface);border:2px solid var(--bord);color:var(--doux);font-size:13px;font-weight:800;line-height:1;
+  font-variant-numeric:tabular-nums}
+.sentier-c--fait{background:var(--primaire-doux);border-color:var(--primaire);color:var(--primaire)}
+.sentier-c--ici{width:36px;height:36px;border:3px solid var(--primaire);color:var(--primaire);font-size:19px;
+  box-shadow:0 3px 0 var(--fort)}
+.sentier-c--ici svg{display:block}
+.sentier-c:not([disabled]):hover{border-color:var(--primaire-h)}
+.sentier-phare{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--doux)}
+.prog-l{flex:1 1 300px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:14px;color:var(--doux)}
 .prog-l b{color:var(--encre)}
 
 /* ===================================================== page */
@@ -226,8 +236,12 @@ button.bascule{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;f
 .outil small{display:block;font-size:12.5px;color:var(--pale)}
 .outil-q{font-size:14.5px;color:var(--doux);line-height:1.5;margin-bottom:12px;min-height:1.5em;max-width:62ch}
 .pin{cursor:pointer}
-.pin:hover circle{stroke-width:4}
-.pin-n{font-family:var(--f);font-size:12px;font-weight:800;pointer-events:none}
+.pin-n{font-family:var(--f);font-size:13px;font-weight:800;pointer-events:none}
+/* les relevés, des jetons posés sur la carte : une épaisseur dessous ; le jeton lu à l'instant se retourne */
+.jeton-ep{fill:var(--fort)}
+.jeton:hover .jeton-f{stroke-width:4}
+.jeton--neuf{transform-box:fill-box;transform-origin:center;animation:jeton-tourne .55s ease-out}
+@keyframes jeton-tourne{0%{transform:scaleX(.05)}60%{transform:scaleX(1.12)}100%{transform:none}}
 
 /* ---- conséquence immédiate d'un geste ---- */
 .effet{margin-top:16px;border-radius:var(--r-s);padding:13px 15px;background:var(--fond-2)}
@@ -539,7 +553,7 @@ h3.sous{font-size:17px;margin-top:26px;padding-top:20px;border-top:2px solid var
 .vos-rep{margin:12px 0 0}
 .vos-rep dt{font-weight:700;font-size:14.5px;margin-top:12px}
 .vos-rep dd{margin:3px 0 0;font-size:15px;line-height:1.55;color:var(--doux)}
-.prog-seg button[disabled]{cursor:not-allowed;opacity:.6}
+.sentier-c[disabled]{cursor:not-allowed;border-color:var(--fort);background:var(--fond-2)}
 
 /* le message de l'enseignant·e */
 .signal{background:var(--nuit);color:var(--nuit-txt);
@@ -788,7 +802,7 @@ h3.sous{font-size:17px;margin-top:26px;padding-top:20px;border-top:2px solid var
    zones (sinon tout devient d'une seule couleur), les barres pleines prennent un contour. */
 @media (forced-colors: active){
   svg{forced-color-adjust:none}
-  .prog-seg button,.eq-seg i{border:1px solid CanvasText}
+  .sentier-c,.eq-seg i,.col-c i,.pov-carte{border:1px solid CanvasText}
   .envoi::before{forced-color-adjust:none}
   .btn{border:1px solid ButtonText}
   .btn[aria-pressed="true"]{outline:3px solid Highlight;outline-offset:1px}
@@ -1008,10 +1022,14 @@ body[data-espace="prof"] .aide-b:focus-visible{outline-color:var(--prof-txt)}
 .docs-r li.hs{color:var(--doux)}
 .docs-r small{color:var(--pale)}
 
-/* élève : le parcours (étape 1) */
-.parcours{margin:4px 0 0;padding-left:22px;font-size:14px;line-height:1.4}
-.parcours li{margin-top:6px}
-.parcours li::marker{color:var(--pale);font-weight:700}
+/* élève : le parcours (étape 1), dessiné comme le sentier du haut : des cases reliées par un tracé */
+.parcours{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.35;counter-reset:pc}
+.parcours li{position:relative;counter-increment:pc;padding:2px 0 18px 36px;min-height:26px}
+.parcours li::before{content:counter(pc);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;
+  border:2px solid var(--bord);background:var(--surface);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--doux)}
+.parcours li::after{content:"";position:absolute;left:12px;top:27px;bottom:1px;border-left:3px dotted var(--fort)}
+.parcours li:last-child{padding-bottom:0}
+.parcours li:last-child::after{display:none}
 .parcours span{display:inline}
 .parcours small{color:var(--pale);margin-left:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 
@@ -1452,6 +1470,24 @@ body[data-espace="prof"] .barre :focus-visible{outline-color:var(--prof-txt)}
   background:var(--primaire);color:var(--sur-primaire);box-shadow:0 18px 50px rgba(0,0,0,.28);
   animation:carte-in .5s cubic-bezier(.2,.9,.3,1.25) both,carte-out .4s ease-in forwards;animation-delay:0s,var(--sortie,1s)}
 .anim-carte--etape{--sortie:1.1s}
+/* la carte d'une nouvelle étape : la presqu'île, et le pion de l'équipe qui saute jusqu'à sa case (sentier.js) */
+.anim-carte--plateau{--sortie:1.6s}
+.anim-carte--plateau > div{padding:16px 28px 20px}
+.mini-carte{display:block;width:min(380px,78vw);height:auto;margin:0 auto 12px;border-radius:14px;
+  border:2px solid color-mix(in srgb,var(--sur-primaire) 40%,transparent)}
+.mc-chemin{fill:none;stroke:var(--roche);stroke-width:4;stroke-dasharray:1 9;stroke-linecap:round;stroke-linejoin:round}
+.mc-chemin--fait{stroke:var(--primaire);stroke-dasharray:none;stroke-width:5}
+.mc-case circle{fill:var(--surface);stroke:var(--bord);stroke-width:2.5}
+.mc-case text{font-family:var(--f);font-size:13px;font-weight:800;fill:var(--doux)}
+.mc-case--fait circle{fill:var(--primaire-doux);stroke:var(--primaire)}
+.mc-case--fait text{fill:var(--primaire)}
+.mc-case--ici circle{stroke:var(--primaire);stroke-width:3.5}
+.mc-phare{color:var(--encre)}
+.mc-pion{transform:translate(var(--x1),var(--y1));animation:pion-saut .7s .3s cubic-bezier(.3,.7,.4,1) both}
+@keyframes pion-saut{0%{transform:translate(var(--x0),var(--y0))}50%{transform:translate(var(--xm),var(--ym))}
+  100%{transform:translate(var(--x1),var(--y1))}}
+.mc-pion-f{fill:var(--surface);stroke:var(--primaire);stroke-width:3}
+.mc-pion-e{font-size:20px}
 .anim-carte--entree{--sortie:2.2s}
 .anim-n{margin:0;font-size:14px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .anim-t{margin:4px 0 0;font-size:clamp(26px,4vw,40px);font-weight:800;line-height:1.15}
@@ -1468,8 +1504,7 @@ body[data-espace="prof"] .barre :focus-visible{outline-color:var(--prof-txt)}
 @keyframes pret{45%{transform:scale(1.07)}}
 .nom-c .nom-e{font-size:20px}
 .nom-c input:checked + span{animation:pret .3s ease-out}
-.prog-seg button{transition:background .4s}
-.prog-seg button[aria-current="step"]{animation:pouls 2.4s ease-in-out 2}   /* deux fois, moins de 5 s (WCAG 2.2.2) */
+.sentier-c[aria-current="step"]{animation:pouls 2.4s ease-in-out 2}   /* deux fois, moins de 5 s (WCAG 2.2.2) */
 @keyframes pouls{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--primaire) 25%,transparent)}}
 /* le temps qui reste : une barre qui se vide, ocre à la fin */
 .temps-z{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:140px}
@@ -1484,8 +1519,9 @@ body[data-espace="prof"] .barre :focus-visible{outline-color:var(--prof-txt)}
 .ech button[aria-pressed="true"] .ech-f{color:#FFFFFF}
 @media (prefers-reduced-motion:reduce){
   .anim-carte,.confettis{display:none}
-  #suivant.pret,.nom-c input:checked + span,.prog-seg button[aria-current="step"]{animation:none}
-  .temps-barre i,.prog-seg button{transition:none}
+  #suivant.pret,.nom-c input:checked + span,.sentier-c[aria-current="step"]{animation:none}
+  .jeton--neuf,.col-c i.neuf,.pov-carte--neuve{animation:none}
+  .temps-barre i{transition:none}
 }
 @media print{.anim-carte,.confettis,.temps-barre{display:none}}
 
@@ -1664,11 +1700,35 @@ body:has(.prog-proj) .page{padding:0}
 .verdicts--tous{margin-top:12px}
 .verdicts--tous .verdict{font-size:14px}
 
-/* étape 5 : relire un point de vue */
-.pov-nav{display:flex;gap:6px;margin-bottom:10px}
-.pov-b{width:36px;height:36px;border-radius:999px;border:1px solid var(--action);color:var(--action);font-weight:800;
-  display:grid;place-items:center;background:var(--surface)}
-.pov-b[aria-pressed="true"]{background:var(--action);color:var(--surface)}
+/* étape 5 : les points de vue, des cartes-personnages ; une carte entendue se touche pour relire son point de vue */
+.pov-cartes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.pov-carte{min-height:84px;padding:9px 5px 8px;border-radius:10px;display:flex;flex-direction:column;align-items:center;
+  gap:5px;text-align:center;border:2px solid var(--action);background:var(--surface);color:var(--encre);
+  box-shadow:0 3px 0 var(--fort);transition:transform .15s}
+.pov-carte-n{font-size:21px;font-weight:800;line-height:1;color:var(--action);font-variant-numeric:tabular-nums}
+.pov-carte-q{font-size:13px;line-height:1.2;font-weight:700;color:var(--doux);overflow-wrap:anywhere}
+.pov-carte-q::first-letter{text-transform:uppercase}
+.pov-carte[aria-pressed="true"]{background:color-mix(in srgb,var(--action) 8%,var(--surface));transform:translateY(-3px);
+  box-shadow:0 5px 0 var(--action)}
+button.pov-carte:hover{transform:translateY(-2px)}
+.pov-carte--dos{justify-content:center;border-style:dashed;border-color:var(--bord);box-shadow:none;
+  background:repeating-linear-gradient(45deg,var(--fond-2) 0 6px,var(--surface) 6px 12px)}
+.pov-carte--dos .pov-carte-n{color:var(--doux)}
+.pov-carte--neuve{animation:carte-tourne .6s ease-out}
+@keyframes carte-tourne{0%{transform:perspective(400px) rotateY(90deg)}100%{transform:none}}
+
+/* ce que l'équipe a rassemblé : une rangée de cases par chose, qui se remplit (aucun point, seulement ce qui est fait) */
+.collecte h3{font-size:15px;margin-bottom:8px}
+.col-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.col-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k n" "c c";gap:3px 8px;font-size:13.5px}
+.col-k{grid-area:k;font-weight:700;color:var(--doux)}
+.col-n{grid-area:n;color:var(--doux);font-variant-numeric:tabular-nums}
+.col-c{grid-area:c;display:flex;gap:3px}
+.col-c i{flex:1;max-width:34px;height:12px;border-radius:3px;background:var(--fond-2);border:1px solid var(--trait)}
+.col-c i.on{background:var(--env);border-color:var(--env)}
+.col-c i.neuf{animation:case-pleine .5s ease-out}
+@keyframes case-pleine{0%{transform:scale(.3)}60%{transform:scale(1.3)}100%{transform:none}}
+.col-l li.complet .col-n{color:var(--env);font-weight:700}
 
 /* étape 6 : votre ligne et celle de 1970, côte à côte ; 1970, mois par mois */
 .deux-cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

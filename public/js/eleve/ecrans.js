@@ -26,6 +26,21 @@ const EN_LETTRES = { 12: 'douze', 13: 'treize', 14: 'quatorze' };
 const lettres = (n) => EN_LETTRES[n] || MOTS[n] || String(n);
 const horsSujet = (c) => c.documents.filter((d) => !d.utile).length;
 
+/**
+ * Les points de vue, comme des cartes-personnages (l'allure d'un jeu de plateau) : face visible une fois entendus,
+ * dos tourné pour ceux qui restent. Une carte entendue se touche pour relire son point de vue (1, 2, 3, 4) ;
+ * la dernière arrivée se retourne une fois.
+ */
+function cartesPov(c, E, iVoir) {
+  const n = c.complications.length;
+  return `<div class="pov-cartes" role="group" aria-label="Points de vue : ${E.comps} sur ${n} entendus. Touchez-en un pour le relire.">${
+    c.complications.map((x, i) => (i < E.comps
+      ? `<button type="button" class="pov-b pov-carte${ui.compNeuf && i === E.comps - 1 ? ' pov-carte--neuve' : ''}" data-pov="${i}"
+          aria-pressed="${i === iVoir}" aria-label="Point de vue ${i + 1} : ${esc(x.t)}">
+          <span class="pov-carte-n" aria-hidden="true">${i + 1}</span><span class="pov-carte-q" aria-hidden="true">${esc(x.qui || '')}</span></button>`
+      : `<span class="pov-carte pov-carte--dos" aria-hidden="true"><span class="pov-carte-n">?</span></span>`)).join('')}</div>`;
+}
+
 /** « Suivant : Se questionner » : le bouton du bas nomme toujours l'étape qui vient. */
 function suivante() {
   const vis = etapesVisibles().filter((x) => x.id !== 'avis');
@@ -125,7 +140,7 @@ export const ECRANS = {
         : `Votre mission : <b>faire les six relevés.</b> Touchez un numéro sur la carte. Lisez ce que vous trouvez, à droite.
            <b>Ensuite, répondez à la question qui l'accompagne.</b>`,
       // la carte d'abord, toujours au même endroit ; ce qu'on y trouve s'affiche à côté, avec sa question
-      h: carte(c, E, { releves: true, neutre: true }) + (ailleurs.length ? `<div class="q-autres">
+      h: carte(c, E, { releves: true, neutre: true, jetonNeuf: ui.jetonNeuf }) + (ailleurs.length ? `<div class="q-autres">
           <p class="sur">Les questions des autres relevés</p>${ailleurs.map((q) => blocQuestion(q)).join('')}</div>` : ''),
       carnet: [{ brut: dernier ? `<div class="bloc"><div class="trouve">
             <p class="sur">Relevé ${iVu + 1} · ${E.releves.length} sur ${c.releves.length} faits</p>
@@ -230,8 +245,7 @@ export const ECRANS = {
           : '<p class="avert">Ce point de vue change-t-il votre ligne ? Touchez un secteur pour le modifier, ou passez au suivant.</p>')
         + (ailleurs.length ? `<div class="q-autres"><p class="sur">Les questions des autres points de vue</p>${ailleurs.map((q) => blocQuestion(q)).join('')}</div>` : ''),
       carnet: [...(pv ? [{ brut: `<div class="comp${ui.compNeuf && iVoir === E.comps - 1 ? ' comp--neuf' : ''}">
-          ${E.comps > 1 ? `<div class="pov-nav" role="group" aria-label="Relire un point de vue">${c.complications.slice(0, E.comps).map((x, i) =>
-            `<button type="button" class="pov-b" data-pov="${i}" aria-pressed="${i === iVoir}" aria-label="Point de vue ${i + 1} : ${esc(x.t)}">${i + 1}</button>`).join('')}</div>` : ''}
+          ${cartesPov(c, E, iVoir)}
           <p class="sur">Point de vue ${iVoir + 1} sur ${n} · ${esc(pv.qui || '')}</p>
           <h3>${esc(pv.t)}</h3><p class="serif">${pv.x}</p>
           ${iVoir === E.comps - 1 ? '' : `<p class="quoi">${pv.quoi}</p>`}

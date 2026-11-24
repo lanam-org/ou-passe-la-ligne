@@ -24,10 +24,11 @@ export const etat = {
 // secteur : le secteur choisi sur la carte (on choisit sa zone ensuite) ; questionLue : l'écran « La question du jeu »
 // est passé ; avantPasse : les deux questions du début aussi ; povVoir : le point de vue relu (null : le dernier arrivé).
 // secteurTouche, secteurDecide : le secteur choisi l'a été par l'équipe (pas le suivant proposé), et a reçu sa zone.
+// collecte : les compteurs du carnet au dernier affichage (les cases neuves sautent) ; jetonNeuf : le relevé lu à l'instant.
 const uiDepart = () => ({ secteur: null, questionLue: false, avantPasse: false, povVoir: null, effet: null, nouvelles: [], avis: {}, avisEnvoye: false,
   secteurTouche: false, secteurDecide: false, ecran: null,
   rendue: -1, erreur: '', lus: new Set(), compVu: 0, compNeuf: false, bravos: '{}', releveVu: null,
-  rythme: undefined, attend: undefined, finFetee: false });
+  rythme: undefined, attend: undefined, finFetee: false, collecte: null, jetonNeuf: null });
 export const ui = { ...uiDepart(), signalFerme: 0, bravoVu: 0 };
 /** Une autre équipe va jouer sur cet appareil : rien de l'écran de la précédente ne passe chez elle. */
 export const remettreUi = () => Object.assign(ui, uiDepart());

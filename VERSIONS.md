@@ -86,6 +86,18 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
     laisse ces cases vides. L'export pour la recherche reste verrouillé (`mesure = false`) jusqu'au certificat
     d'éthique ; les réponses avant / après et les compteurs s'enregistrent pourtant, comme les autres réponses, dans
     la séance (effacée au plus tard 30 jours après) : le protocole déposé au CÉR doit les nommer.
+- **L'allure d'un jeu de plateau** (23 novembre 2026, inspirée d'*Ecosystem*, Clementoni) : seulement l'allure ; ni le
+  but, ni la façon d'avancer, ni les mesures ne changent, et toujours aucun score ni classement.
+  - **le sentier** : en haut, les étapes deviennent des cases sur un tracé, jusqu'au phare du cap ; l'animal de
+    l'équipe est le pion, sur la case en cours ; les cases franchies portent un ✓ et se touchent pour y revenir ;
+  - **le pion qui avance** : la carte de chaque nouvelle étape montre la presqu'île, où le pion saute jusqu'à sa case
+    (environ 2 s, sans bloquer un clic ; rien si l'appareil demande moins d'animations) ;
+  - **ce que vous avez rassemblé** : au bas du carnet, une rangée de cases par chose (relevés lus, documents retenus,
+    secteurs décidés, points de vue entendus), qui se remplit au fil du jeu ;
+  - **jetons et cartes** : les relevés sont des jetons posés sur la carte, blancs et numérotés, qui se retournent une
+    fois lus ; les points de vue sont des cartes, face visible une fois entendus, à toucher pour les relire ;
+  - à l'arrivée, le parcours est dessiné comme le sentier. La carte d'étape reste à l'écran environ 0,5 s de plus
+    qu'avant : à garder en tête en comparant le « premier geste » de Playtest 2 à ceux d'avant.
 
 ## Playtest 1 — avec les professeurs · 29 octobre 2026
 
