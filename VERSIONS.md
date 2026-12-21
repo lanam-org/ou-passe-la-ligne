@@ -8,9 +8,13 @@ une bande « version en cours de développement ». La version s'affiche en bas 
 Une version publiée = une étiquette git `playtest-N`, dont le message est le titre de la version. La version en
 préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l'affiche. Publier : README, « Versions ».
 
-## Playtest 2 — avec les professeurs · en préparation
+## Playtest 3 — avec les professeurs · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 1.
+À `…/dev/` seulement : le travail après Playtest 2.
+
+## Playtest 2 — avec les professeurs · 21 décembre 2026
+
+Étiquette `playtest-2`. Le travail après Playtest 1 :
 
 - **Animer la rétroaction** : un guide imprimable (cinq temps, les questions orales, les pièges à éviter, deux
   périodes), depuis la Rétroaction, le Déroulement et « Plus d'outils ».
