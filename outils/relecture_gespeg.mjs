@@ -1,4 +1,4 @@
-// relecture_gespeg.mjs — le dossier de relecture pour la Nation Micmac de Gespeg (nom officiel ; le jeu écrit « la nation mi'gmaq de Gespeg »).
+// relecture_gespeg.mjs — le dossier de relecture pour la Nation Micmac de Gespeg (nom officiel ; le jeu écrit « la Nation mi'gmaq de Gespeg »).
 //
 //   node outils/relecture_gespeg.mjs      (ou : npm run relecture)
 //
@@ -30,7 +30,9 @@ const texte = (t) => String(t ?? '').replace(/<[^>]+>/g, '');          // le HTM
 const surligne = (t) => esc(texte(t)).replace(REPERES, (m) => `<mark>${m}</mark>`);
 const norme = (t) => texte(t).replace(/\s+/g, ' ').trim();   // deux formulations qui ne diffèrent que par les espaces
 const etape = (id) => { const x = c.etapes.find((e) => e.id === id); return x ? `Étape ${x.n} · ${x.t}` : ''; };
-const etapeQuestion = (q) => q.etape || c.etapes[Number(q.id[1]) - 1]?.id;
+// le chiffre d'une question dit son étape (F7.x : le retour sur la démarche ; F8.x : « Agir aujourd'hui »), comme reglages.js
+const ETAPE_DU_CHIFFRE = { 1: 'arrivee', 2: 'marche', 3: 'dossier', 4: 'trace', 5: 'comp', 6: 'bilan', 7: 'debrief', 8: 'agir' };
+const etapeQuestion = (q) => q.etape || ETAPE_DU_CHIFFRE[q.id[1]] || c.etapes[Number(q.id[1]) - 1]?.id;
 
 const remarques = '<div class="rem"><p>Vos remarques</p><div class="lignes"></div></div>';
 const copies = (l = []) => !l.length ? '' : `<div class="copie"><p class="sur">Ce que dit la source</p>${l.map((q) =>
@@ -66,6 +68,15 @@ const bilan = c.bilan.filter(touche).map((b) => passage({
   corps: `${b.paires ? `<ul class="paires">${b.paires.map(([v, k]) => `<li><b>${surligne(v)}</b> ${surligne(k)}</li>`).join('')}</ul>` : ''}
     <p class="x">${surligne(b.texte)}</p>${b.src ? `<p class="src">Source citée : ${esc(texte(b.src))}</p>` : ''}`
 }));
+// « Agir aujourd'hui » : ce qui a été réparé, deux parcs d'ailleurs, puis un parc près de chez soi
+const rep = c.agir?.repare;
+const agir = [
+  ...(rep && touche(rep) ? [passage({ ou: etape('agir'), titre: rep.t,
+    corps: `<ul class="paires">${rep.chrono.map((x) => `<li><b>${esc(x.d)}</b> ${surligne(x.t)}</li>`).join('')}</ul>
+      <p class="x">${surligne(rep.texte)}</p><p class="src">Source citée : ${esc(rep.src)}</p>${copies(rep.copie)}` })] : []),
+  ...(c.ailleurs || []).filter(touche).map((a) => passage({ ou: `${etape('agir')} · ailleurs dans le monde (${a.pays})`, titre: a.t,
+    corps: `<p class="x">${surligne(a.x)}</p><p class="src">Source citée : ${esc(a.s)}</p>${copies(a.copie)}${questionsLiees(a.sert)}` }))
+];
 const mentions = Object.values(c.mentions).filter(touche).map((m) => passage({
   ou: 'Un geste reconnu, affiché à l\'équipe quand elle le fait', titre: m.nom, corps: `<p class="x">${surligne(m.q)}</p>`
 }));
@@ -112,7 +123,7 @@ const sources = c.sources.filter(touche).map((s) => passage({ ou: 'La liste des 
   corps: `<p class="x">${surligne(s.x)}</p>` }));
 
 // ---------------------------------------------------------------- le document
-const eleves = [...interfaceJeu.slice(0, 1), ...releves, ...interfaceJeu.slice(1), ...documents, ...pointsDeVue, ...bilan, ...mentions, ...sources];
+const eleves = [...interfaceJeu.slice(0, 1), ...releves, ...interfaceJeu.slice(1), ...documents, ...pointsDeVue, ...bilan, ...agir, ...mentions, ...sources];
 const total = eleves.length + questions.length + pourEnseignant.length;
 const section = (t, intro, items) => !items.length ? '' : `<section><h2>${t}</h2>${intro ? `<p class="intro">${intro}</p>` : ''}${items.map(rendu).join('')}</section>`;
 const aujourdhui = new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });

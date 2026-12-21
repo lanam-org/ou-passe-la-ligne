@@ -18,7 +18,7 @@
   // [identifiant, élément visé, texte] — dans l'ordre où on les montre
   var BULLES = {
     eleve: [
-      ['el-prog', '#prog .prog-seg', 'Vos étapes. Touchez-en une pour y revenir.'],
+      ['el-prog', '#prog .sentier', 'Le sentier de vos étapes : votre animal est votre pion. Touchez une case déjà franchie pour y revenir.'],
       ['el-releve', '[data-releve]', 'Touchez un relevé pour l’ouvrir.'],
       ['el-rep', '[data-rep]', 'Écrit en équipe, enregistré tout seul.'],
       ['el-envoi', '#etat-envoi', 'Vert : l’enseignant·e a vos réponses.'],

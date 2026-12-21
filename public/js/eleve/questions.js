@@ -23,20 +23,40 @@ function ouChercher(q) {
   c.complications.forEach((x, i) => { if ((x.sert || []).includes(q.id) && i < E.comps) l.push(ici === 'comp'
     ? `<button type="button" class="lien lien-ou" data-pov="${i}">point de vue ${i + 1}, « ${esc(x.t)} »</button>` : `point de vue ${i + 1}, « ${esc(x.t)} »`); });
   if (q.etape === 'dossier') c.documents.forEach((d) => { if ((d.sert || []).includes(q.id)) l.push(`le document « ${esc(d.t)} »`); });
+  (c.ailleurs || []).forEach((a) => { if ((a.sert || []).includes(q.id)) l.push(`${esc(a.pays)}, « ${esc(a.t)} »`); });
   return l.length ? `<p class="qe-ou">Où chercher : ${l.join(' · ')}</p>` : '';
 }
 
-/** Une question écrite : la question, ce qu'on attend, où chercher, la case. `court` : dans la colonne de droite. */
+/**
+ * Le numéro de la carte d'une question : celui de son étape, puis son rang (2.1 pour F2.1 ; 7.1 pour F8.1, à la
+ * septième étape) ; « Début 1 », « Fin 1 » pour les questions avant / après.
+ */
+export function numeroCarte(id) {
+  const n = Rg.numeroQuestion(etat.c, id);
+  if (n) return n;
+  let m = /^F(\d+\.\d+)$/.exec(id);
+  if (m) return m[1];
+  m = /^AV(\d+)$/.exec(id);
+  if (m) return `Début ${m[1]}`;
+  m = /^AP(\d+)$/.exec(id);
+  return m ? `Fin ${m[1]}` : '';
+}
+
+/**
+ * Une question écrite : la question, ce qu'on attend, où chercher, la case. `court` : dans la colonne de droite.
+ * Elle a l'allure d'une carte de jeu (son numéro, une épaisseur) ; répondue, elle reçoit un tampon « Répondu ».
+ */
 export function blocQuestion(q, { court = false } = {}) {
   const { E, S, idEq } = etat;
-  const bravo = aUnBravo(S, idEq, q.id), ret = retourDe(S, idEq, q.id);
-  return `<div class="qe${bravo ? ' qe--bravo' : ''}${court ? ' qe--court' : ''}">
-    <label class="qe-l" for="r-${esc(q.id)}"><span class="sur">Question pour l'équipe${q.requise ? '' : ' · facultative'}</span>${esc(q.eleve)}</label>
+  const bravo = aUnBravo(S, idEq, q.id), ret = retourDe(S, idEq, q.id), num = numeroCarte(q.id);
+  return `<div class="qe qe--carte${J.repondu(E, q.id) ? ' qe--faite' : ''}${bravo ? ' qe--bravo' : ''}${court ? ' qe--court' : ''}">
+    <label class="qe-l" for="r-${esc(q.id)}"><span class="sur">${num ? `<span class="qe-num" aria-hidden="true">${esc(num)}</span>` : ''}Question pour l'équipe${q.requise ? '' : ' · facultative'}</span>${esc(q.eleve)}</label>
     ${q.attendu ? `<p class="qe-att"><span>Ce qu'on attend :</span> ${esc(q.attendu)}</p>` : ''}
     ${ouChercher(q)}
     <textarea id="r-${esc(q.id)}" data-rep="${esc(q.id)}" rows="${court ? 3 : 2}" maxlength="${MAX_REPONSE}"
       placeholder="Une ou deux phrases, écrites ensemble.">${esc(E.reponses?.[q.id] || '')}</textarea>
-    <p class="qe-compte" data-compte="${esc(q.id)}" aria-hidden="true">${String(E.reponses?.[q.id] || '').length} / ${MAX_REPONSE}</p>
+    <div class="qe-pied"><span class="qe-tampon" aria-hidden="true">✓ Répondu</span>
+      <p class="qe-compte" data-compte="${esc(q.id)}" aria-hidden="true">${String(E.reponses?.[q.id] || '').length} / ${MAX_REPONSE}</p></div>
     ${ret ? `<p class="qe-bravo${bravo ? '' : ' qe-bravo--piste'}"><span aria-hidden="true">${RETOURS[ret.k].s}</span>
       ${esc(texteRetour(ret.k))}.</p>` : ''}
   </div>`;

@@ -25,6 +25,24 @@ const MOTS = ['aucun', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'];
 const EN_LETTRES = { 12: 'douze', 13: 'treize', 14: 'quatorze' };
 const lettres = (n) => EN_LETTRES[n] || MOTS[n] || String(n);
 const horsSujet = (c) => c.documents.filter((d) => !d.utile).length;
+// La référence sous chaque affirmation (retour d'expert, 4 déc. 2026) : on prend l'habitude qu'une information a
+// une source. Le nom seulement : les liens restent dans le dossier documentaire.
+const refSource = (x) => (x?.s ? `<p class="ref-src">Source : ${esc(x.s)}</p>` : '');
+
+/**
+ * Les points de vue, comme des cartes-personnages (l'allure d'un jeu de plateau) : face visible une fois entendus,
+ * dos tourné pour ceux qui restent. Une carte entendue se touche pour relire son point de vue (1, 2, 3, 4) ;
+ * la dernière arrivée se retourne une fois.
+ */
+function cartesPov(c, E, iVoir) {
+  const n = c.complications.length;
+  return `<div class="pov-cartes" role="group" aria-label="Points de vue : ${E.comps} sur ${n} entendus. Touchez-en un pour le relire.">${
+    c.complications.map((x, i) => (i < E.comps
+      ? `<button type="button" class="pov-b pov-carte${ui.compNeuf && i === E.comps - 1 ? ' pov-carte--neuve' : ''}" data-pov="${i}"
+          aria-pressed="${i === iVoir}" aria-label="Point de vue ${i + 1} : ${esc(x.t)}">
+          <span class="pov-carte-n" aria-hidden="true">${i + 1}</span><span class="pov-carte-q" aria-hidden="true">${esc(x.qui || '')}</span></button>`
+      : `<span class="pov-carte pov-carte--dos" aria-hidden="true"><span class="pov-carte-n">?</span></span>`)).join('')}</div>`;
+}
 
 /** « Suivant : Se questionner » : le bouton du bas nomme toujours l'étape qui vient. */
 function suivante() {
@@ -125,11 +143,11 @@ export const ECRANS = {
         : `Votre mission : <b>faire les six relevés.</b> Touchez un numéro sur la carte. Lisez ce que vous trouvez, à droite.
            <b>Ensuite, répondez à la question qui l'accompagne.</b>`,
       // la carte d'abord, toujours au même endroit ; ce qu'on y trouve s'affiche à côté, avec sa question
-      h: carte(c, E, { releves: true, neutre: true }) + (ailleurs.length ? `<div class="q-autres">
+      h: carte(c, E, { releves: true, neutre: true, jetonNeuf: ui.jetonNeuf }) + (ailleurs.length ? `<div class="q-autres">
           <p class="sur">Les questions des autres relevés</p>${ailleurs.map((q) => blocQuestion(q)).join('')}</div>` : ''),
       carnet: [{ brut: dernier ? `<div class="bloc"><div class="trouve">
             <p class="sur">Relevé ${iVu + 1} · ${E.releves.length} sur ${c.releves.length} faits</p>
-            <h3>${esc(dernier.t)}</h3><p class="serif">${esc(dernier.x)}</p></div>
+            <h3>${esc(dernier.t)}</h3><p class="serif">${esc(dernier.x)}</p>${refSource(dernier)}</div>
             ${ici.map((q) => blocQuestion(q, { court: true })).join('')}</div>`
         : `<div class="bloc"><h3>Carnet de terrain</h3><p class="hint">Touchez le relevé 1 sur la carte : ce que vous y trouvez s'affiche ici.</p></div>` },
       { t: 'Vos relevés', h: `<ol class="releves-l">${c.releves.map((r, i) => {
@@ -153,7 +171,7 @@ export const ECRANS = {
             <button class="doc" data-doc="${d.id}" aria-pressed="${E.docs.includes(d.id)}">
               <span class="doc-k">${esc(d.genre)}</span><span class="doc-t">${esc(d.t)}</span></button>
             <details class="doc-plus" data-lire="${d.id}" ${ui.lus.has(d.id) ? 'open' : ''}><summary>Lire</summary>
-              <p class="doc-x">${esc(d.x)}</p></details></div>`).join('')}</div>`,
+              <p class="doc-x">${esc(d.x)}</p>${refSource(d)}</details></div>`).join('')}</div>`,
       carnet: [{ t: 'Vos trois choix', h: E.docs.length
         ? `<ol class="carnet-l">${E.docs.map((id) => `<li>${esc(J.docParId(c, id)?.t || '')}</li>`).join('')}</ol>`
         : '<p class="hint">Aucun pour l\'instant. Touchez un document pour le choisir.</p>' },
@@ -178,7 +196,7 @@ export const ECRANS = {
         <details class="d-sources d-tous"><summary>Relire les ${lettres(c.documents.length)} documents, avec leur verdict</summary>
           <div class="verdicts verdicts--tous">${c.documents.map((d) => `<div class="verdict verdict--${d.utile ? 'util' : 'hors'}">
             ${marque(d)}<p class="verdict-t">${esc(d.t)}${E.docs.includes(d.id) ? ' <small>(votre choix)</small>' : ''}</p>
-            <p>${esc(d.x)}</p><p class="verdict-v">${esc(d.v)}</p></div>`).join('')}</div></details>
+            <p>${esc(d.x)}</p>${refSource(d)}<p class="verdict-v">${esc(d.v)}</p></div>`).join('')}</div></details>
         ${blocQuestions('dossier')}`,
       btn: suivante(),
       peut: ok('dossier'),
@@ -230,10 +248,9 @@ export const ECRANS = {
           : '<p class="avert">Ce point de vue change-t-il votre ligne ? Touchez un secteur pour le modifier, ou passez au suivant.</p>')
         + (ailleurs.length ? `<div class="q-autres"><p class="sur">Les questions des autres points de vue</p>${ailleurs.map((q) => blocQuestion(q)).join('')}</div>` : ''),
       carnet: [...(pv ? [{ brut: `<div class="comp${ui.compNeuf && iVoir === E.comps - 1 ? ' comp--neuf' : ''}">
-          ${E.comps > 1 ? `<div class="pov-nav" role="group" aria-label="Relire un point de vue">${c.complications.slice(0, E.comps).map((x, i) =>
-            `<button type="button" class="pov-b" data-pov="${i}" aria-pressed="${i === iVoir}" aria-label="Point de vue ${i + 1} : ${esc(x.t)}">${i + 1}</button>`).join('')}</div>` : ''}
+          ${cartesPov(c, E, iVoir)}
           <p class="sur">Point de vue ${iVoir + 1} sur ${n} · ${esc(pv.qui || '')}</p>
-          <h3>${esc(pv.t)}</h3><p class="serif">${pv.x}</p>
+          <h3>${esc(pv.t)}</h3><p class="serif">${pv.x}</p>${refSource(pv)}
           ${iVoir === E.comps - 1 ? '' : `<p class="quoi">${pv.quoi}</p>`}
           ${ici.map((q) => blocQuestion(q, { court: true })).join('')}</div>` }] : []),
         { t: 'Votre ligne', h: blocReleve(c, E, true) }],
@@ -272,6 +289,29 @@ export const ECRANS = {
         ${c.bilan.slice(1).map((b) => `<details class="d-sources d-plus"><summary>${esc(b.t)}</summary>${paires(b.paires)}
           <p class="serif texte">${esc(b.texte)}</p></details>`).join('')}`,
       btn: suivante(), peut: ok('bilan'), hint: ok('bilan') ? '' : 'Répondez à la question.'
+    };
+  },
+
+  // Après 1970, une suite (retour d'expert, 4 déc. 2026) : ce qui a été réparé, deux parcs d'ailleurs, puis un parc
+  // près de chez soi et ce qu'on peut y faire. On ne laisse pas l'équipe sur un sentiment d'injustice.
+  agir: () => {
+    const { c } = etat;
+    const A = c.agir || {};
+    const rep = A.repare;
+    const premiere = (q) => q.id === 'F8.1';
+    return {
+      guide: `1970 ne s'efface pas. <b>Mais on peut regarder ce qui a été réparé, ce qui se fait ailleurs dans le monde,
+        et ce qui se passe près de chez vous.</b>`,
+      h: `${rep ? `<h3 class="sous" style="margin-top:0;padding-top:0;border:0">${esc(rep.t)}</h3>
+          <ol class="chrono chrono--repare">${rep.chrono.map((x) => `<li><span class="chrono-d">${esc(x.d)}</span><span>${esc(x.t)}</span></li>`).join('')}</ol>
+          <p class="serif texte">${esc(rep.texte)}</p>${refSource({ s: rep.src })}` : ''}
+        <h3 class="sous">Ailleurs dans le monde</h3>
+        <div class="ailleurs">${(c.ailleurs || []).map((a) => `<article class="ailleurs-c">
+          <p class="sur">${esc(a.pays)}</p><h4>${esc(a.t)}</h4><p class="serif">${esc(a.x)}</p>${refSource(a)}</article>`).join('')}</div>
+        ${blocQuestions('agir', premiere)}
+        ${A.pres ? `<h3 class="sous">${esc(A.pres.t)}</h3><p class="serif texte">${esc(A.pres.x)}</p>` : ''}
+        ${blocQuestions('agir', (q) => !premiere(q))}`,
+      btn: suivante(), peut: ok('agir'), hint: ok('agir') ? '' : PAS_FINI
     };
   },
 
@@ -343,7 +383,8 @@ export const gabarit = () => `
       <section class="scene">
         <div class="scene-h"><h2 id="titre" tabindex="-1">…</h2>
           <span class="temps-z" id="temps-z"><span class="hint" id="minutes"></span><span class="temps-barre" aria-hidden="true"><i id="temps-i"></i></span></span></div>
-        <div class="guide"><div class="bulle">
+        <!-- la garde-parc a un visage (demande d'Ana, 21 déc.) : un portrait provisoire, petit, à côté de sa bulle -->
+        <div class="guide guide--portrait"><img class="garde-portrait" src="images/garde-parc-160.webp" alt="" width="64" height="64"><div class="bulle">
           <p class="nom">Jeanne Element <small>· garde-parc (personnage fictif)</small></p>
           <p id="guide-txt">…</p></div></div>
         <div class="scene-c" id="scene"></div>

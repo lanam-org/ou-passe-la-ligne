@@ -13,7 +13,7 @@ démonstration : tout reste dans le navigateur de la personne qui essaie, rien n
 | Page | Pour qui | Ce qu'on y fait |
 |---|---|---|
 | `index.html` | tout le monde | Choisir : équipe ou enseignant·e |
-| `eleve.html` | une équipe, un Chromebook | Entrer le code, choisir un nom d'animal, jouer les 7 étapes : Arriver, Faire le portrait du territoire, Se questionner, Prendre position, Entendre d'autres points de vue, Découvrir la décision de 1970, Revenir sur sa démarche |
+| `eleve.html` | une équipe, un Chromebook | Entrer le code, choisir un nom d'animal, jouer les 8 étapes : Arriver, Faire le portrait du territoire, Se questionner, Prendre position, Entendre d'autres points de vue, Découvrir la décision de 1970, Agir aujourd'hui, Revenir sur sa démarche |
 | `dossier.html` | les élèves, avant la séance | Le dossier élève (le dossier documentaire à lire avant la séance) : le portrait et les documents, sans les surprises ; imprimable |
 | `enseignant.html` | l'enseignant·e | Se connecter (Google, facultatif), retrouver ses séances, en créer une, suivre en direct, afficher le code et son code QR, chrono de classe, envoyer un message, réglages, débrief, questions, dossier documentaire, mesures, rapport imprimable, trousse d'essai (« Démarrer en 5 minutes », grille d'observation) |
 | `confidentialite.html` | tout le monde (parents, écoles, service informatique) | Ce que le site enregistre, pourquoi, où, combien de temps ; la responsable et ses coordonnées ; les droits ; les adresses à autoriser dans le filtre de l'école. Liée en bas de chaque page |
@@ -40,11 +40,11 @@ Dans l'onglet « Réglages » d'une séance, avant ou pendant la partie (« Appl
 mène à chaque section ; les onglets Questions et Dossier y mènent aussi, ouverts au bon endroit :
 
 - La durée. Trois formats : courte (35 min), standard (50 min, par défaut), deux périodes (100 min, les
-  28 questions, coupure après le tracé) ; ou « Sur mesure » : la durée totale tapée à l'accueil, répartie
+  30 questions, coupure après le tracé) ; ou « Sur mesure » : la durée totale tapée à l'accueil, répartie
   comme le standard, puis l'onglet Réglages s'ouvre pour choisir les questions. Ensuite chaque étape à la
   minute près. En direct, « +5 min », « −5 min » (jusqu'à 1 min) ou « Terminer l'étape maintenant » pour
   l'étape où se trouvent la plupart des équipes.
-- Les questions. Chacune des 28 questions de la banque : requise, facultative ou retirée, trois choix visibles
+- Les questions. Chacune des 30 questions de la banque : requise, facultative ou retirée, trois choix visibles
   (et, sous chaque question de l'onglet Questions, « Rendre facultative ou retirer »). Et jusqu'à
   douze questions ajoutées (écrites en équipe ou orales au débrief). Une équipe déjà plus loin retrouve
   une nouvelle question requise dans « À rattraper ». Une réponse déjà écrite n'est jamais effacée.
@@ -74,6 +74,10 @@ aucune donnée d'élève, pour les intégrer ensuite à `forillon.json`.
 `images = false` dans `public/js/config.js` : la grande image de l'arrivée attend sa vraie image (prévalidation du
 contenu). À sa place, toujours la même image, `public/images/temporaire.png` (« TEMPORAIRE »), mise à l'échelle de sa
 place, jamais rognée ni déformée. `images = true` la retire. Test : `node outils/verifier_site.mjs images`.
+
+Deux images sont déjà là (21 décembre 2026) : la photo de l'accueil, la plage de Penouille (Parcs Canada,
+`images/forillon-penouille-800.webp` et `-1600.webp`), et le portrait provisoire de la garde-parc
+(`images/garde-parc-160.webp`), à côté de sa bulle. Le crédit est sur la page « Confidentialité et à propos ».
 
 La carte n'en dépend plus (Playtest 2) : c'est un schéma dessiné pour le jeu (`public/js/carte.js`), toujours affiché,
 qui change à chaque choix. Un secteur à décider est hachuré ; chaque zone a sa couleur ET son motif ; chaque village
@@ -334,13 +338,13 @@ On peut aussi tout héberger chez Firebase (`firebase deploy`).
 
 | Fichier | Rôle |
 |---|---|
-| `public/contenu/forillon.json` | Tout le contenu du jeu : secteurs, relevés, documents, complications, les 28 questions, le bilan, les sources |
+| `public/contenu/forillon.json` | Tout le contenu du jeu : secteurs, relevés, documents, complications, les 30 questions, le bilan, « Agir aujourd'hui » (ailleurs), les sources |
 | `public/contenu/guide.json` | Le guide de l'enseignant·e : la réponse attendue et les notes de chaque question. Seul l'espace enseignant·e le charge |
 | `public/js/jeu.js` | Les règles, sans affichage : ce que la ligne protège, les villages, le corridor, les gestes reconnus, les indicateurs |
 | `public/js/reglages.js` | Les formats, les questions posées ou ajoutées, les corrections, le chrono : le contenu « réglé » d'une séance |
 | `public/js/carte.js` | La carte et le relevé |
 | `public/js/eleve.js` | La page des équipes : faire entrer l'équipe, dessiner l'étape en cours, répondre aux gestes |
-| `public/js/eleve/` | `ecrans.js` (une fonction par étape, l'écran de fin), `questions.js` (questions écrites, « À rattraper »), `annonces.js` (gestes reconnus, « bravos », message de l'enseignant·e, lecteur d'écran), `envoi.js` (l'enregistrement et le voyant « Enregistré ») ; `etat.js`, l'état qu'ils partagent |
+| `public/js/eleve/` | `ecrans.js` (une fonction par étape, l'écran de fin), `questions.js` (questions écrites, « À rattraper »), `annonces.js` (gestes reconnus, « bravos », message de l'enseignant·e, lecteur d'écran), `envoi.js` (l'enregistrement et le voyant « Enregistré »), `anime.js` et `sentier.js` (l'allure de jeu de plateau : sentier des étapes, pion, cartes, ce que l'équipe a rassemblé) ; `etat.js`, l'état qu'ils partagent |
 | `public/js/vendor/uqr.js` | L'encodeur de codes QR (uqr 0.1.3, licence MIT), copié tel quel : aucun service extérieur |
 | `public/js/enseignant.js` | L'espace enseignant·e : ouvrir une séance, l'écouter en direct, choisir l'onglet, les gestes en séance |
 | `public/js/enseignant/` | Un fichier par écran de l'espace : `accueil.js` (Vos séances), `direct.js`, `debrief.js`, `editeur.js` (Réglages, Votre version du jeu), `preparer.js` (Questions, Dossier, Déroulement), `apres.js` (Mesures, Questionnaire), `rapport.js` (rapport, impression), `trousse.js` (la trousse d'essai), `observation.js` (la grille d'observation et les relances, gardées dans le navigateur) ; `etat.js`, l'état qu'ils partagent |

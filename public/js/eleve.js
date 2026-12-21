@@ -26,6 +26,7 @@ import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante } from './ele
 import { signalLu, relireAnnonces, dire, direEffet, sansBalises, fermerBravo, annoncer, bravosRecus, rendreSignal } from './eleve/annonces.js';
 import { sauver, sauverTout, remettreEnvoi } from './eleve/envoi.js';
 import { carteEntree, carteEtape, sautiller } from './eleve/anime.js';
+import { sentier, miniCarte, collecte, comptes } from './eleve/sentier.js';
 
 validationEnFrancais();
 
@@ -167,13 +168,41 @@ function entrerApercu() {
   $('#retour-accueil').hidden = true;
   document.body.dataset.ecran = 'jeu';
   $('#app').innerHTML = `<div class="apercu-bande" role="status"><p><b>Aperçu enseignant·e</b> : le jeu tel que les équipes le
-      voient, avec vos réglages. Rien n'est enregistré. Toutes les étapes sont ouvertes : touchez la barre du haut pour y aller.</p>
+      voient, avec vos réglages. Rien n'est enregistré. Toutes les étapes sont ouvertes : touchez une case du sentier, en haut, pour y aller.</p>
       <button class="btn btn--f btn--s" type="button" data-fermer-apercu>${icone('croix')} Fermer l'aperçu</button></div>` + gabarit();
   $('#equipe').textContent = 'Aperçu enseignant·e';
   rendre();
 }
 
 /* ------------------------------------------------------------ le rendu */
+
+/** Le pion de l'équipe : son animal (dans l'aperçu de l'enseignant·e, un pion dessiné). */
+const pion = () => (etat.apercu ? '' : EMOJIS_EQUIPES[etat.E.nom] || '');
+
+/** Le sentier des étapes (l'allure d'un jeu de plateau : des cases, le pion sur la case en cours) et le libellé. */
+function rendreProg() {
+  const { c, E } = etat;
+  const vis = etapesVisibles(), e = c.etapes[E.etape];
+  $('#prog').innerHTML = `${sentier(c, vis, idx, E, pion())}
+    <div class="prog-l"><span>Étape ${e.n} sur ${vis.length} · <b>${esc(e.t)}</b></span>
+      <span>${E.etape < vis.length - 1 ? `Ensuite : ${esc(vis[E.etape + 1].t)}` : 'Dernière étape'}</span></div>`;
+}
+
+/**
+ * Une question vient d'être répondue (ou vidée) : sa carte reçoit (ou perd) son tampon, son jeton sur le sentier
+ * et sa case dans « Ce que vous avez rassemblé » suivent, sans redessiner l'écran (le curseur reste dans la case).
+ */
+function majQuestion(id) {
+  const { c, E } = etat;
+  const fait = J.repondu(E, id);
+  document.querySelectorAll(`.qe:has([data-rep="${CSS.escape(id)}"])`).forEach((q) => {
+    q.classList.toggle('qe--faite', fait); q.classList.toggle('qe--tamponne', fait);   // le tampon se pose une fois, à l'instant
+  });
+  rendreProg();
+  const z = document.querySelector('#carnet .collecte');
+  if (z) z.outerHTML = typo(collecte(c, E, ui.collecte));
+  ui.collecte = comptes(c, E);
+}
 
 function rendre() {
   const { c, E } = etat;
@@ -184,6 +213,7 @@ function rendre() {
   // Nouvelle étape : en haut de la page, et le focus sur son titre (le clavier et le lecteur d'écran
   // repartent du début de l'étape, pas du bouton « Continuer » resté en bas).
   let focusTitre = false;
+  const venue = ui.rendue;   // l'étape d'où vient le pion (la carte de la nouvelle étape le fait sauter de là)
   if (ui.rendue !== E.etape) {
     if (ui.rendue !== -1) { window.scrollTo({ top: 0 }); focusTitre = true; }
     ui.rendue = E.etape; ui.secteur = null; ui.povVoir = null;   // une nouvelle étape repart sans secteur choisi
@@ -193,12 +223,8 @@ function rendre() {
   const v = ECRANS[e.id]();
   ui.ecran = v.ecran || null;   // « La question du jeu » ou « Avant de commencer » : un écran à part, dans l'arrivée
 
-  $('#prog').innerHTML = `<div class="prog-seg" style="grid-template-columns:repeat(${vis.length},1fr)">${
-    vis.map((x) => { const i = idx(x.id); return `<button data-etape="${i}" class="${i < E.etape ? 'fait' : ''}"
-      ${i === E.etape ? 'aria-current="step"' : ''} ${i > E.atteinte ? 'disabled' : ''}
-      aria-label="Étape ${x.n} : ${esc(x.t)}" title="${x.n}. ${esc(x.t)}"></button>`; }).join('')}</div>
-    <div class="prog-l"><span>Étape ${e.n} sur ${vis.length} · <b>${esc(e.t)}</b></span>
-      <span>${E.etape < vis.length - 1 ? `Ensuite : ${esc(vis[E.etape + 1].t)}` : 'Dernière étape'}</span></div>`;
+  const emoji = pion();
+  rendreProg();
 
   // garder le curseur dans la réponse en cours si l'écran est redessiné (réglages changés en direct)
   const actif = document.activeElement?.dataset?.rep
@@ -210,7 +236,14 @@ function rendre() {
   $('#guide-txt').innerHTML = typo(v.guide);
   $('#scene').innerHTML = typo((e.id === 'avis' ? '' : rattrapage()) + v.h);
   // la carte d'une nouvelle étape rappelle la question du jeu (Playtest 2 : la répéter tout au long du parcours)
-  if (focusTitre) { $('#titre').focus({ preventScroll: true }); carteEtape(e.n, e.t, ['debrief', 'avis'].includes(e.id) ? '' : c.question); }
+  if (focusTitre) {
+    $('#titre').focus({ preventScroll: true });
+    // le pion saute de la case d'où vient l'équipe à la nouvelle, sur la presqu'île
+    const pos = (i) => vis.findIndex((x) => idx(x.id) === i);
+    const de = pos(venue);
+    carteEtape(e.n, e.t, ['debrief', 'avis'].includes(e.id) ? '' : c.question,
+      miniCarte(c, vis.length, de >= 0 ? de : null, pos(E.etape), emoji));
+  }
   else if (actif) {
     const t = document.querySelector(`[data-rep="${CSS.escape(actif.id)}"]`);
     if (t) { t.focus(); try { t.setSelectionRange(actif.a, actif.b); } catch { /* vide */ } }
@@ -225,7 +258,14 @@ function rendre() {
       title="${esc(c.mentions[id].q)}"><span class="mention-i" aria-hidden="true">✦</span>
       <span><b>${esc(c.mentions[id].nom)}</b><span>${esc(c.mentions[id].court)}</span></span></div>`).join('')}</div>`
       : '<p class="hint">Aucun cette fois-ci : ils viennent en faisant, pas en réussissant.</p>'}</div>`;
-  $('#carnet').innerHTML = typo([...(v.carnet || []).map((b) => b.brut ?? `<div class="bloc"><h3>${esc(b.t)}</h3>${b.h}</div>`), mentions].join(''));
+  // ce que l'équipe a rassemblé (des cases qui se remplissent), au bas du carnet, des relevés au retour sur la démarche
+  const blocs = [...(v.carnet || []).map((b) => b.brut ?? `<div class="bloc"><h3>${esc(b.t)}</h3>${b.h}</div>`), mentions];
+  if (blocs.some((b) => b.trim()) && ['marche', 'dossier', 'trace', 'comp', 'debrief'].includes(e.id)) {
+    blocs.push(collecte(c, E, ui.collecte));
+  }
+  ui.collecte = comptes(c, E);
+  ui.jetonNeuf = null;   // le jeton du relevé qu'on vient d'ouvrir s'est retourné une fois
+  $('#carnet').innerHTML = typo(blocs.join(''));
   $('#carnet').hidden = !$('#carnet').innerHTML.trim();
   $('#corps').classList.toggle('seul', $('#carnet').hidden);
   majPied(v);
@@ -387,8 +427,9 @@ document.addEventListener('input', (ev) => {
   const t = ev.target.closest('[data-rep]');
   if (t && etat.E) {
     premierGeste();
-    const apresAvant = J.apresFait(etat.c, etat.E);
+    const apresAvant = J.apresFait(etat.c, etat.E), avant = J.repondu(etat.E, t.dataset.rep);
     etat.E.reponses[t.dataset.rep] = t.value.slice(0, MAX_REPONSE);
+    if (J.repondu(etat.E, t.dataset.rep) !== avant) majQuestion(t.dataset.rep);   // le tampon, le jeton, la case
     // les deux questions de la fin, tout juste répondues : « Ce que vous pensiez au début » s'ouvre à la relecture
     if (/^AP\d$/.test(t.dataset.rep) && J.apresFait(etat.c, etat.E) !== apresAvant) { sauver(); return rendre(); }
     const k = document.querySelector(`[data-compte="${CSS.escape(t.dataset.rep)}"]`);
@@ -436,7 +477,9 @@ document.addEventListener('click', async (ev) => {
   }
   const rl = ev.target.closest('[data-releve]');
   if (rl) {
-    const i = Number(rl.dataset.releve), nouvelles = J.ouvrirReleve(c, E, i);
+    const i = Number(rl.dataset.releve);
+    if (!E.releves.includes(i)) ui.jetonNeuf = i;   // un relevé lu pour la première fois : son jeton se retourne
+    const nouvelles = J.ouvrirReleve(c, E, i);
     ui.releveVu = i;   // le carnet montre CE relevé, même déjà lu
     dire(`Relevé ${i + 1}, ${c.releves[i].t} : ${c.releves[i].x}`);
     return apres(nouvelles);

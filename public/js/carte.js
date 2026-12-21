@@ -63,7 +63,7 @@ function maison(x, y, etatV) {
 /**
  * @param c   le contenu
  * @param e   l'état de l'équipe
- * @param o   { releves: bool (les pastilles des relevés), cliquable: bool (les secteurs se touchent),
+ * @param o   { releves: bool (les jetons des relevés), jetonNeuf: indice du relevé lu à l'instant, cliquable: bool,
  *              choisi: id du secteur choisi, neutre: bool (avant le tracé : le territoire sans zones),
  *              mini: bool, titre: texte de l'étiquette (lecteur d'écran), sansLegende: bool }
  */
@@ -130,13 +130,16 @@ export function carte(c, e, o = {}) {
       font-weight="600">GESPE'GEWA'GI</text>
     <text x="150" y="76" font-size="10" fill="var(--gespeg)" pointer-events="none">territoire mi'gmaq · depuis des temps immémoriaux</text>`}` : '';
 
+  // Les relevés, comme des jetons posés sur le plateau : blancs et numérotés tant qu'ils restent à faire, retournés
+  // (vert, ✓) une fois lus ; le jeton qu'on vient de lire se retourne une fois (o.jetonNeuf).
   const pins = avecReleves ? c.releves.map((a, i) => {
     const vu = e.releves.includes(i);
-    return `<g class="pin" data-releve="${i}" role="button" tabindex="0" aria-pressed="${vu}"
+    return `<g class="pin jeton${vu ? ' jeton--lu' : ''}${o.jetonNeuf === i ? ' jeton--neuf' : ''}" data-releve="${i}" role="button" tabindex="0" aria-pressed="${vu}"
       aria-label="Relevé ${i + 1}${vu ? ` (lu) : ${esc(a.t)}` : ''}"><title>Relevé ${i + 1}${vu ? ` : ${esc(a.t)}` : ''}</title>
-      <circle cx="${a.cx}" cy="${a.cy}" r="15" fill="${vu ? 'var(--env)' : 'var(--primaire)'}"
-        stroke="var(--surface)" stroke-width="3"/>
-      <text x="${a.cx}" y="${a.cy + 4.5}" text-anchor="middle" class="pin-n" fill="var(--surface)">${vu ? '✓' : i + 1}</text>
+      <circle class="jeton-ep" cx="${a.cx}" cy="${a.cy + 3}" r="16"/>
+      <circle class="jeton-f" cx="${a.cx}" cy="${a.cy}" r="16" fill="${vu ? 'var(--env)' : 'var(--surface)'}"
+        stroke="${vu ? 'var(--surface)' : 'var(--primaire)'}" stroke-width="3"/>
+      <text x="${a.cx}" y="${a.cy + 4.5}" text-anchor="middle" class="pin-n" fill="${vu ? 'var(--surface)' : 'var(--primaire)'}">${vu ? '✓' : i + 1}</text>
     </g>`;
   }).join('') : '';
 

@@ -29,6 +29,7 @@ const DELAI = 3000;
 const COQUILLE = [
   './', 'index.html', 'eleve.html', 'enseignant.html', 'dossier.html', 'confidentialite.html', 'ecoles.html', '404.html',
   'css/site.css', 'contenu/forillon.json', 'images/temporaire.png',
+  'images/forillon-penouille-800.webp', 'images/forillon-penouille-1600.webp', 'images/garde-parc-160.webp',
   'polices/atkinson-hyperlegible-next.woff2', 'polices/atkinson-hyperlegible-next-italique.woff2',
   'polices/atkinson-hyperlegible-mono.woff2', 'polices/OFL.txt',
   'js/aide.js', 'js/carte.js', 'js/config.js', 'js/demo.js', 'js/donnees.js', 'js/dossier.js', 'js/dossierdoc.js',
@@ -37,7 +38,7 @@ const COQUILLE = [
   'js/enseignant/accueil.js', 'js/enseignant/apres.js', 'js/enseignant/debrief.js', 'js/enseignant/direct.js',
   'js/enseignant/editeur.js', 'js/enseignant/etat.js', 'js/enseignant/observation.js', 'js/enseignant/pfeq.js', 'js/enseignant/preparer.js', 'js/enseignant/rapport.js',
   'js/enseignant/trousse.js',
-  'js/eleve/anime.js', 'js/eleve/annonces.js', 'js/eleve/ecrans.js', 'js/eleve/envoi.js', 'js/eleve/etat.js', 'js/eleve/questions.js',
+  'js/eleve/anime.js', 'js/eleve/annonces.js', 'js/eleve/ecrans.js', 'js/eleve/envoi.js', 'js/eleve/etat.js', 'js/eleve/questions.js', 'js/eleve/sentier.js',
   'js/vendor/uqr.js', 'js/relais.js',
   'enseignant/index.html', 'enseignant/preparer/index.html', 'enseignant/preparer/reglages/index.html',
   'enseignant/preparer/questions/index.html', 'enseignant/preparer/dossier/index.html', 'enseignant/preparer/deroulement/index.html',

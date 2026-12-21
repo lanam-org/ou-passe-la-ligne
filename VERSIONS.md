@@ -86,6 +86,47 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
     laisse ces cases vides. L'export pour la recherche reste verrouillé (`mesure = false`) jusqu'au certificat
     d'éthique ; les réponses avant / après et les compteurs s'enregistrent pourtant, comme les autres réponses, dans
     la séance (effacée au plus tard 30 jours après) : le protocole déposé au CÉR doit les nommer.
+- **L'allure d'un jeu de plateau** (23 novembre 2026, inspirée d'*Ecosystem*, Clementoni) : seulement l'allure ; ni le
+  but, ni la façon d'avancer, ni les mesures ne changent, et toujours aucun score ni classement.
+  - **le sentier** : en haut, les étapes deviennent des cases sur un tracé, jusqu'au phare du cap ; l'animal de
+    l'équipe est le pion, sur la case en cours ; les cases franchies portent un ✓ et se touchent pour y revenir ;
+  - **le pion qui avance** : la carte de chaque nouvelle étape montre la presqu'île, où le pion saute jusqu'à sa case
+    (environ 2 s, sans bloquer un clic ; rien si l'appareil demande moins d'animations) ;
+  - **ce que vous avez rassemblé** : au bas du carnet, une rangée de cases par chose (relevés lus, documents retenus,
+    secteurs décidés, points de vue entendus, questions répondues), qui se remplit au fil du jeu ;
+  - **jetons et cartes** : les relevés sont des jetons posés sur la carte, blancs et numérotés, qui se retournent une
+    fois lus ; les points de vue sont des cartes, face visible une fois entendus, à toucher pour les relire ;
+  - **toutes les questions aussi** : chaque question écrite est une carte numérotée (2.1, « Début 1 », « Fin 1 »)
+    qui reçoit un tampon « Répondu » ; sous chaque case du sentier, un jeton par question de l'étape ; et une
+    rangée « Questions répondues » dans ce que l'équipe a rassemblé. Rien n'est noté : fait ou pas fait ;
+  - à l'arrivée, le parcours est dessiné comme le sentier. La carte d'étape reste à l'écran environ 0,5 s de plus
+    qu'avant : à garder en tête en comparant le « premier geste » de Playtest 2 à ceux d'avant.
+- **Retours d'expert (entretien de validation du 4 décembre 2026) et images (21 décembre)** :
+  - **une huitième étape, « Agir aujourd'hui »**, entre la décision de 1970 et le retour sur la démarche : ce qui a été
+    réparé depuis 1970 (laissez-passer 2010 et 2020, accord de 2024, Um'tgi Wapg en 2025), deux parcs d'ailleurs pour
+    la compétence 3 (la réserve de tigres de Kanha, en Inde, qui expulse encore ; Uluru-Kata Tjuta, en Australie,
+    rendu aux Anangu en 1985 et cogéré), puis « Et près de chez vous ? » : un parc près de l'école et ce qu'un citoyen
+    ou une citoyenne peut y faire. On ne finit plus sur un sentiment d'injustice. Deux questions écrites, Q7.1 et
+    Q7.2 (identifiants F8.1 et F8.2) ; leurs minutes sont prises sur le retour (75 min : 6 et 8 ; 50 min : 4 et 5 ;
+    35 min : 3 et 3 ; 100 min : 10 et 12). Le retour sur la démarche devient l'étape 8 (ses questions orales
+    s'affichent Q8.1, Q8.2…), « Ton avis » l'étape 9 ;
+  - **la source nommée sous chaque relevé, document, point de vue et parc d'ailleurs** (« Source : … », sans lien :
+    les liens restent dans le dossier) : on prend l'habitude qu'une affirmation a une référence. Cela revient en
+    partie sur un choix du Playtest 2 (« plus de sources à l'écran des équipes ») ;
+  - **les textes** : Forillon se trouve DANS Gespe'gewa'gi, territoire mi'gmaq de la Gaspésie et du nord du
+    Nouveau-Brunswick (relevé 1, Q2.1), et l'apostrophe allonge la voyelle d'avant ; « Nation » avec une majuscule
+    (expliquée par un astérisque au document de l'accord de 2024) ; une réserve définie (une terre de la Couronne
+    mise de côté pour une Première Nation : pas une question de mérite), sans « assise territoriale » ; la
+    gouvernance plutôt que la possession (« n'en possède rien » retiré, Q7.3 réécrite) ; reconnue en 1973 par le
+    gouvernement du Canada ; le mawiomi est celui de la Nation Micmac de Gespeg (chaque communauté tient le sien) et
+    les droits ancestraux sont nommés ; le laissez-passer jusqu'à la 6e génération, avec « est-ce juste ? » à
+    discuter ; « 2 millions de dollars » en toutes lettres ; Chic-Chocs, du mi'gmaq Sigusoq ;
+  - côté enseignant·e : la place de l'activité dans le programme (territoire protégé ; lien avec le territoire
+    autochtone), une note pour faire le lien avec un parc local, et la réponse attendue de Q1.2 corrigée (« Oui »,
+    et non « Non ») ;
+  - **les images** : à l'accueil, une photo de la plage de Penouille (Parcs Canada), sans légende qui dirait ce qu'il
+    y avait là avant 1970 (c'est la question de l'hypothèse) ; la garde-parc retrouve un visage, un portrait
+    provisoire dans un médaillon à côté de sa bulle (retiré au Playtest 2, remis à la demande d'Ana).
 
 ## Playtest 1 — avec les professeurs · 29 octobre 2026
 

@@ -3,7 +3,7 @@
 // Pour montrer l'espace enseignant sans faire jouer quatre onglets : une
 // séance au format standard (50 minutes), ouverte depuis 40 minutes, avec quatre équipes
 // à des endroits différents du jeu.
-//   · Fou de Bassan : rapide, déjà au retour sur la démarche ;
+//   · Fou de Bassan : rapide, déjà au retour sur la démarche (après « Agir aujourd'hui ») ;
 //   · Phoque gris : dans les temps, au deuxième point de vue, a rezoné ;
 //   · Orignal : bloquée à « Se questionner », temps prévu largement dépassé ;
 //   · Castor : arrivée en retard, encore au portrait du territoire.
@@ -72,7 +72,7 @@ function equipes(c, maintenant) {
         r(e, 'F4.3', 'Elle vide Grande-Grave, Penouille et Rivière-Morris. Le corridor tient. On garde la forêt pour les animaux et trois villages au bord de la mer.');
         pr(e, { trace: 8000 }); k(e, { sansZone: 1, ligneTrace: { ...e.zones } });
       }],
-      [10, (e, q) => {
+      [7, (e, q) => {
         e.comps = 1; r(e, 'F5.1', 'Non, la route coupe la forêt en deux, les animaux passent moins.');
         e.comps = 2; peindre(c, e, q, [['penouille', 'plein']]);
         e.comps = 3; peindre(c, e, q, [['grave', 'village']]);
@@ -81,6 +81,11 @@ function equipes(c, maintenant) {
           envoyees: ['AV1', 'AV2', 'F1.2', 'F2.1', 'F2.4', 'F3.2', 'F4.3'], revisions: { 'F4.3': 1 } });
       }],
       [4, (e) => { r(e, 'F6.1', 'Ils ont pris tout le territoire et 225 familles ont dû partir. Nous on garde quatre villages.'); pr(e, { bilan: 20000 }); }],
+      [3, (e) => {
+        r(e, 'F8.1', "Uluru. Comme là-bas, les Mi'gmaq pourraient être plus nombreux au conseil qui gère Forillon.");
+        r(e, 'F8.2', 'Le parc près de l’école ferme à 22 h. On pourrait écrire à la ville pour demander des activités le soir.');
+        pr(e, { agir: 30000 });
+      }],
       [0, (e) => {
         r(e, 'AP1', "Les familles qui vivaient là, les pêcheurs, les Mi'gmaq, le gouvernement et les animaux.");
         r(e, 'AP2', 'Oui, si on garde des villages et qu’on protège la forêt. En 1970 ils ont pas essayé.');
