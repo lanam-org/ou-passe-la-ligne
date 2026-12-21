@@ -20,6 +20,7 @@ const ARRIMAGE = {
   trace: { cd: ['cd1', 'cd2'], en: [3, 4] },
   comp: { cd: ['cd2', 'cd3'], en: [4] },
   bilan: { cd: ['cd2'], en: [2, 3] },
+  agir: { cd: ['cd3'], en: [4] },
   debrief: { cd: ['cd3'], en: [4] }
 };
 

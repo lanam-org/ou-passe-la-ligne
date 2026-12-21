@@ -30,7 +30,7 @@ const IMAGES = process.argv.includes('images');
 await mkdir(CAPTURES, { recursive: true });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8' };
 const fauxFb = creerFauxFirebase();
 // Les tests ne touchent jamais la vraie base : config.js est servi sans sa configuration Firebase (le mode local se
 // joue en démonstration ; le mode « firebase » le remplace par le double de Firestore, plus bas).
@@ -189,7 +189,8 @@ await eleve.click('#suivant');
 await eleve.waitForFunction(() => document.querySelector('#titre')?.textContent.includes('Arriver'));
 dit(await eleve.isVisible('#bandeau-q'), "« Commencer » ouvre l'arrivée ; la question reste rappelée en haut");
 dit((await eleve.textContent('#minutes')) === '' && await eleve.isHidden('.temps-barre'), 'par défaut, aucun compte à rebours chez les équipes (stressant)');
-dit(!(await eleve.locator('.guide img, .guide svg').count()), 'la mission de l’étape, sans portrait à côté');
+dit((await eleve.locator('.guide img.garde-portrait').count()) === 1 && !(await eleve.locator('.guide svg').count()),
+  'la mission de l’étape, avec le portrait (provisoire) de la garde-parc à côté');
 
 await prof.waitForSelector('[data-equipe="orignal"]', { timeout: 5000 });
 dit(true, "l'enseignant·e voit l'équipe apparaître en direct");
@@ -235,10 +236,11 @@ await suivant(eleve);
 
 // ---------------------------------------------------------------- étape 2
 await eleve.click('[data-releve="0"]'); await eleve.waitForTimeout(50);
-dit(await eleve.locator('#carnet [data-rep="F2.1"]').count() === 1 && (await eleve.textContent('#carnet')).indexOf('Gespe') < (await eleve.textContent('#carnet')).indexOf('Avant le parc'),
+dit(await eleve.locator('#carnet [data-rep="F2.1"]').count() === 1 && (await eleve.textContent('#carnet')).indexOf('Gespe') < (await eleve.textContent('#carnet')).indexOf('territoire plus grand'),
   'étape 2 : on lit d’abord le relevé, puis sa question, dessous (Playtest 2)');
 for (let i = 1; i < 6; i++) { await eleve.click(`[data-releve="${i}"]`); await eleve.waitForTimeout(50); }
-dit(!(await eleve.locator('#app a[href^="http"]').count()), 'étape 2 : aucune source ni lien externe chez les équipes (ils restent dans le dossier)');
+dit(!(await eleve.locator('#app a[href^="http"]').count()) && /^Source\s:/.test(await eleve.textContent('#carnet .trouve .ref-src')),
+  'étape 2 : la source nommée sous le relevé (retour d’expert, 4 déc.), mais aucun lien externe chez les équipes (ils restent dans le dossier)');
 // la carte est dessinée pour le jeu (pas une image à faire autoriser) : toujours là, qui change avec la ligne
 dit(await eleve.locator('svg.carte').count() === 1 && await eleve.locator('svg.carte .maison').count() === 6,
   'étape 2 : la carte schématique, ses six villages habités');
@@ -495,7 +497,7 @@ dit(true, 'avancer ensemble, coupé : chaque équipe reprend à son rythme');
 // la progression, à projeter
 await prof.click('[data-proj-prog]');
 await prof.waitForSelector('.piste');
-dit(await prof.locator('.piste > li').count() === 8 && (await prof.textContent('.piste')).includes('Orignal'),
+dit(await prof.locator('.piste > li').count() === 9 && (await prof.textContent('.piste')).includes('Orignal'),
   'la progression à projeter : une colonne par étape, et chaque équipe dessus');
 await capture(prof, '09e-progression');
 await auditer(prof, 'enseignant · progression projetée');
@@ -514,7 +516,7 @@ await capture(prof, '09d-chrono');
 await prof.click('[data-onglet="dossier"]');
 await prof.waitForSelector('.dossier');
 const nDossier = await prof.locator('.dossier .dd-item').count();
-dit(nDossier === 26 && await prof.locator('.dossier .dd-item--surprise').count() === 9,
+dit(nDossier === 29 && await prof.locator('.dossier .dd-item--surprise').count() === 9,
   `dossier complet : ${nDossier} éléments, les surprises signalées`);
 await auditer(prof, 'enseignant · dossier documentaire');
 dit(await prof.locator('.dossier .dd-cite a[href^="https://"]').count() >= 30 && (await prof.textContent('.dossier')).includes('Traduction libre'),
@@ -623,11 +625,28 @@ await capture(eleve, '10-bilan');
 await auditer(eleve, 'équipe · étape 6, bilan');
 await suivant(eleve);
 
-// ---------------------------------------------------------------- étape 7
+// ---------------------------------------------------------------- étape 7 : agir aujourd'hui (retour d'expert, 4 déc. 2026)
+await eleve.waitForSelector('.ailleurs');
+const txtAgir = await eleve.textContent('#app');
+dit((await eleve.textContent('#titre')).includes('Agir aujourd') && await eleve.locator('.ailleurs-c').count() === 2
+  && txtAgir.includes('Kanha') && txtAgir.includes('Uluru') && txtAgir.includes('réparé'),
+  'étape 7 : « Agir aujourd’hui » : ce qui a été réparé depuis 1970, puis deux parcs d’ailleurs (Inde, Australie)');
+dit(await eleve.locator('.ailleurs-c .ref-src').count() === 2, 'étape 7 : chaque parc d’ailleurs nomme sa source');
+dit(JSON.stringify(await eleve.locator('.qe-num').allTextContents()) === '["7.1","7.2"]',
+  'étape 7 : ses questions portent le numéro de l’étape (7.1, 7.2), même si leurs identifiants restent F8.1 et F8.2');
+dit(await eleve.isDisabled('#suivant'), 'étape 7 : on ne passe pas sans dire ce qu’on pourrait faire près de chez soi');
+await ecrire(eleve, 'F8.2', 'Le parc du quartier ferme le soir. On pourrait écrire à la ville.');
+await eleve.waitForTimeout(150);
+dit(!(await eleve.isDisabled('#suivant')), 'étape 7 : la réponse sur un parc près de chez soi suffit (la comparaison est facultative en 50 min)');
+await capture(eleve, '10b-agir');
+await auditer(eleve, 'équipe · étape 7, agir aujourd’hui');
+await suivant(eleve);
+
+// ---------------------------------------------------------------- étape 8
 await eleve.click('#d-sources summary');
 await eleve.waitForTimeout(150);
 await capture(eleve, '11-debrief');
-await auditer(eleve, 'équipe · étape 7, retour sur la démarche');
+await auditer(eleve, 'équipe · étape 8, retour sur la démarche');
 dit(await eleve.locator('.aa-fin [data-rep="AP1"]').count() === 1 && await eleve.isDisabled('#suivant')
   && (await eleve.textContent('#hint')).includes('deux questions du début'),
   'au retour sur la démarche, les deux questions du début reviennent : on ne termine pas sans y répondre');
@@ -676,7 +695,7 @@ for (const o of ['questions', 'deroulement', 'mesures', 'questionnaire']) {
   await auditer(prof, `enseignant · onglet ${o}`);
 }
 await prof.click('[data-onglet="questions"]');
-dit(await prof.locator('.bq').count() === 29, 'les 28 questions de la banque et la question ajoutée sont dans l’onglet Questions');
+dit(await prof.locator('.bq').count() === 31, 'les 30 questions de la banque et la question ajoutée sont dans l’onglet Questions');
 const ongletQuestions = await prof.textContent('#prof');
 dit(ongletQuestions.includes('Toute réponse justifiée') && ongletQuestions.includes('Réponse attendue corrigée pour le test')
   && ongletQuestions.includes('À la pointe de la péninsule gaspésienne'),
@@ -823,14 +842,15 @@ dit((await prof.textContent('#prof')).includes('0 correction'), 'l’accueil voi
 await prof.click('[data-ma-version]');
 await prof.waitForSelector('[data-ed="enregistrer"]');
 await prof.evaluate(() => document.querySelectorAll('details.rg-avance').forEach((d) => { d.open = true; }));
-await prof.fill('[data-min="debrief"]', '20');
+const minDebrief = Number(await prof.inputValue('[data-min="debrief"]'));
+await prof.fill('[data-min="debrief"]', String(minDebrief + 15));
 await capture(prof, '14c-ma-version');
 await auditer(prof, 'enseignant · votre version du jeu');
 await prof.click('[data-ed="enregistrer"]');
 await prof.waitForFunction(() => document.querySelector('#ed-etat')?.textContent.includes('Enregistré'));
 await prof.click('[data-retour]');
 await prof.waitForSelector('#creer');
-dit((await prof.textContent('#prof')).includes('50 min en tout'), '« Votre version » se modifie depuis l’accueil (35 min sur mesure, puis 20 à la rétroaction au lieu de 5)');
+dit((await prof.textContent('#prof')).includes('50 min en tout'), '« Votre version » se modifie depuis l’accueil (35 min sur mesure, puis 15 de plus à la rétroaction)');
 
 // ---------------------------------------------------------------- la séance de démonstration (mode local)
 if (MODE === 'local') {

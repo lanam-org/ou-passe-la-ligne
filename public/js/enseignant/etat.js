@@ -70,8 +70,13 @@ export const seanceGardee = {
 
 /* ------------------------------------------------------------ petits outils communs */
 
-// « Q2.1 » à l'écran (Q pour question) ; l'identifiant enregistré reste « F2.1 » (réponses, guide, mesures)
-export const qid = (q) => (q.ajout ? 'ajout' : String(q.id).replace(/^F/, 'Q'));
+// « Q2.1 » à l'écran (Q pour question) ; l'identifiant enregistré reste « F2.1 » (réponses, guide, mesures).
+// Le numéro suit l'ordre des étapes : F8.1, à la septième (« Agir aujourd'hui »), s'affiche Q7.1.
+export const qid = (q) => {
+  if (q.ajout) return 'ajout';
+  const n = Rg.numeroQuestion(etat.c || base, q.id);
+  return n ? `Q${n}` : String(q.id).replace(/^F/, 'Q');
+};
 
 /** Comparer deux réglages sans dépendre de l'ordre des clés (Firestore les renvoie triées). */
 export const stable = (o) => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)

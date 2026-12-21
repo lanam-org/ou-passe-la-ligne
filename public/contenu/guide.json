@@ -7,12 +7,13 @@
    "dansLeJeu": "Ouvre la carte du parc."
   },
   "F1.2": {
-   "reponse": "Non. 225 familles y vivaient, dans six municipalités. Des traces de présence humaine y remontent à environ 9 000 ans, notamment à Penouille.",
+   "reponse": "Oui. 225 familles y vivaient, dans six municipalités. Des traces de présence humaine y remontent à environ 9 000 ans, notamment à Penouille.",
    "dansLeJeu": "L'hypothèse est vérifiée pendant l'exploration : c'est ce qui lance la marche."
   },
   "F2.1": {
-   "reponse": "Gespe'gewa'gi, territoire ancestral non cédé des Mi'gmaq. Gespeg veut dire « là où la terre prend fin ».",
-   "dansLeJeu": "Active la couche Gespe'gewa'gi sur la carte. Prépare le point de vue 4 (la Nation)."
+   "reponse": "Gespe'gewa'gi, territoire ancestral non cédé des Mi'gmaq (la Gaspésie et le nord du Nouveau-Brunswick) ; Forillon en fait partie. Gespeg veut dire « là où la terre prend fin ».",
+   "dansLeJeu": "Active la couche Gespe'gewa'gi sur la carte. Prépare le point de vue 4 (la Nation).",
+   "note": "Formulation : Forillon est DANS Gespe'gewa'gi (il ne « s'appelait » pas ainsi). Le nom mi'gmaq plus local de Forillon est donné dans Nta'tugwaqanminen (2018), p. 36. Prononciation : l'apostrophe allonge la voyelle d'avant."
   },
   "F2.2": {
    "reponse": "Surtout la pêche à la morue, organisée par des marchands venus des îles anglo-normandes (Jersey et Guernesey). En 1798, la compagnie jersiaise Janvrin s'y installe ; à son âge d'or, près de 400 personnes y vivent. Le magasin général Hyman & Son en témoigne. Parcs Canada présente les maisons qui restent comme « les derniers témoins » d'un village de pêche typique.",
@@ -29,12 +30,12 @@
    "dansLeJeu": "Fait apparaître le compte des villages à vider sur la carte."
   },
   "F2.5": {
-   "reponse": "Oui, comme des visiteurs. Depuis 2010, un laissez-passer gratuit est offert aux expropriés et à leurs descendants (trois générations). En 2020, il est étendu aux 4e, 5e et 6e générations.",
+   "reponse": "Oui, comme des visiteurs. Depuis 2010, un laissez-passer gratuit est offert aux expropriés et à leurs descendants (trois générations). En 2020, il est étendu aux 4e, 5e et 6e générations. Question de citoyenneté à poser : être visiteur là où sa famille a vécu, est-ce la même chose ? Est-ce juste ?",
    "note": "L'information reste dans le relevé 5.",
    "dansLeJeu": "Pose la question « qui a le droit de revenir ? », reprise à la rétroaction."
   },
   "F2.6": {
-   "reponse": "Oui. Le mawiomi, grand rassemblement mi'gmaq, s'est tenu dans le parc en 2017, 2018, 2019 et 2023. En août 2025, la Nation y a inauguré Um'tgi Wapg – Terre de l'aube, une expérience d'hébergement et d'interprétation.",
+   "reponse": "Oui. Le mawiomi, grand rassemblement mi'gmaq, s'est tenu dans le parc en 2017, 2018, 2019 et 2023. En août 2025, la Nation y a inauguré Um'tgi Wapg – Terre de l'aube, une expérience d'hébergement et d'interprétation. Chaque communauté mi'gmaq peut tenir son mawiomi ; celui-ci est celui de la Nation Micmac de Gespeg. Lien : les droits ancestraux (Loi constitutionnelle de 1982, art. 35).",
    "note": "L'information reste dans le relevé 6.",
    "dansLeJeu": "Sixième relevé : le dossier s'ouvre."
   },
@@ -91,9 +92,9 @@
    "dansLeJeu": "Le compte des villages à vider devient une échéance."
   },
   "F5.4": {
-   "reponse": "Les Mi'gmaq, sur Gespe'gewa'gi. En 1970, les gouvernements du Québec et du Canada décident. La nation mi'gmaq de Gespeg (Nation Micmac de Gespeg) n'est reconnue qu'en 1973 ; les Mi'gmaq ont perdu le libre accès à leur territoire.",
+   "reponse": "Les Mi'gmaq, sur Gespe'gewa'gi. En 1970, les gouvernements du Québec et du Canada décident. La Nation mi'gmaq de Gespeg (Nation Micmac de Gespeg) n'est reconnue qu'en 1973 ; les Mi'gmaq ont perdu le libre accès à leur territoire.",
    "dansLeJeu": "Ne se règle pas sur la carte : c'est la question qui change. Ouvre le bilan.",
-   "note": "Orthographe : le peuple s'écrit Mi'gmaq, la graphie qu'emploie la Nation elle-même. « Nation Micmac de Gespeg » est son nom officiel ; le jeu écrit « la nation mi'gmaq de Gespeg » et garde le nom officiel dans les sources."
+   "note": "Orthographe : le peuple s'écrit Mi'gmaq, graphie usuelle en Gaspésie (Mi'kmaq : Nouvelle-Écosse ; Micmac : francisation, de moins en moins employée). « Nation Micmac de Gespeg » est son nom officiel. Le jeu écrit « la Nation mi'gmaq de Gespeg » : majuscule demandée par beaucoup de Premières Nations. Reconnue en 1973 par le gouvernement du Canada."
   },
   "F6.1": {
    "reponse": "Tout le territoire : 244,8 km², six municipalités, 225 familles expropriées, 18 mois pour partir. Accord de 1968 : Ottawa investit 12 M$ si le territoire lui est cédé. Entente de 1969 : cession pour 99 ans ; le Québec peut le reprendre après 60 ans s'il rembourse les investissements fédéraux.",
@@ -123,8 +124,8 @@
    "dansLeJeu": "Au programme : conservation, patrimoine naturel."
   },
   "F7.3": {
-   "reponse": "Éléments attendus : propriété privée et droits ancestraux ne sont pas la même chose ; territoire non cédé ; aucune réserve.",
-   "note": "",
+   "reponse": "Éléments attendus : posséder une terre et faire partie d'un territoire ne sont pas la même chose ; droits ancestraux ; aucune réserve (une réserve est une terre de la Couronne mise de côté, pas une propriété de la Nation) ; gouvernance limitée, partagée depuis 2024.",
+   "note": "Éviter « elle n'en possède rien » : la possession n'a pas de sens dans cette vision du territoire. Parler de gouvernance.",
    "dansLeJeu": "Au programme : droits ancestraux, revendication, nation."
   },
   "F7.4": {
@@ -145,6 +146,16 @@
    "reponse": "Pistes : pas forcément. Le zonage de Parcs Canada prévoit une zone V pour des villes comme Banff ; des Premières Nations proposent des aires protégées dont la communauté prend soin. Et avant 1970, le territoire n'était pas vide (Q1.2).",
    "note": "Question de synthèse des documents en option.",
    "dansLeJeu": "Écho à Q1.2 : « Avant 1970, ce territoire était-il vide ? »"
+  },
+  "F8.1": {
+   "reponse": "Pistes : à Kanha, on fait partir des gens comme à Forillon en 1970 ; à Uluru, le parc a été rendu à ses gardiens et ils sont majoritaires au conseil. Idées : une gouvernance partagée (Forillon 2024) pourrait servir en Inde ; un conseil à majorité autochtone (Uluru) pourrait servir à Forillon ; l'accord écrit des villages, exigé par la loi indienne, n'a pas été demandé en 1970.",
+   "note": "Compétence 3 : comparer deux parcs d'autres pays, évaluer une solution d'ici là-bas, ou l'inverse. Survival International est un organisme de défense : le dire.",
+   "dansLeJeu": "Étape « Agir aujourd'hui »."
+  },
+  "F8.2": {
+   "reponse": "Éléments attendus : un parc nommé ; un groupe touché (riverains, jeunes après la fermeture, personnes en situation d'itinérance, familles déplacées) ; un geste citoyen : écrire à la municipalité, participer à une consultation, signer une pétition, voter.",
+   "note": "Faire le lien avec un exemple local, choisi d'avance si possible. Il ne s'agit pas de trouver LA réponse.",
+   "dansLeJeu": "Étape « Agir aujourd'hui » : clore la partie sur des actions, pas sur un sentiment d'injustice."
   }
  }
 }

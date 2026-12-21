@@ -1,5 +1,5 @@
 {
- "version": "Playtest 2 — 6 novembre 2026 (questions en phrases courtes, carte décidée secteur par secteur)",
+ "version": "Retours d'expert — 21 décembre 2026 (étape « Agir aujourd'hui », références sous chaque document)",
  "question": "Qui a réellement le droit d'habiter sur un territoire protégé, et qui doit partir ?",
  "miseEnRoute": {
   "min": 8,
@@ -48,14 +48,20 @@
    "min": 5
   },
   {
-   "id": "debrief",
+   "id": "agir",
    "n": "7",
+   "t": "Agir aujourd'hui",
+   "min": 6
+  },
+  {
+   "id": "debrief",
+   "n": "8",
    "t": "Revenir sur sa démarche",
-   "min": 14
+   "min": 8
   },
   {
    "id": "avis",
-   "n": "8",
+   "n": "9",
    "t": "Ton avis",
    "min": 3
   }
@@ -196,9 +202,9 @@
   {
    "cx": 126,
    "cy": 64,
-   "t": "Gespe'gewa'gi, le nom d'avant",
-   "x": "Avant d'être un parc, avant d'être des villages, ce territoire portait déjà un nom : Gespe'gewa'gi. Les Mi'gmaq l'occupent depuis des temps immémoriaux. Gespeg veut dire « là où la terre prend fin ». Sur votre carte, ce nom entoure tout le parc : dedans comme dehors de la ligne que vous tracerez.",
-   "s": "Site d'interprétation micmac de Gespeg · Parcs Canada",
+   "t": "Gespe'gewa'gi, le territoire mi'gmaq",
+   "x": "Forillon se trouve dans un territoire bien plus grand, qui portait déjà un nom : Gespe'gewa'gi. Ce territoire mi'gmaq couvre la Gaspésie et le nord du Nouveau-Brunswick. Les Mi'gmaq l'occupent depuis des temps immémoriaux. Gespeg veut dire « là où la terre prend fin ». Sur votre carte, ce nom entoure tout le parc, dedans comme dehors de votre ligne. À l'oral, l'apostrophe allonge la voyelle d'avant.",
+   "s": "Site d'interprétation micmac de Gespeg · Parcs Canada · Gespe'gewa'gi Mi'gmawei Mawiomi, Nta'tugwaqanminen : Notre histoire, 2018",
    "copie": [
     {
      "q": "Le parc national Forillon est situé sur le territoire ancestral non cédé des Mi'gmaq.",
@@ -210,6 +216,11 @@
      "src": "Site d'interprétation micmac de Gespeg",
      "url": "https://www.micmacgespeg.ca/en/about/",
      "trad": "En mi'gmaq, Gespeg signifie “là où la terre prend fin”."
+    },
+    {
+     "q": "Nta'tugwaqanminen : Notre histoire. L'évolution des Mi'gmaqs de Gespe'gewa'gi",
+     "src": "Gespe'gewa'gi Mi'gmawei Mawiomi, Fernwood Publishing et Presses de l'Université d'Ottawa, 2018 (titre du livre ; ses chapitres « Nos noms de lieux » et « Notre présence historique à Gespe'gewa'gi »)",
+     "url": "https://fernwoodpublishing.ca/books/ntatugwaqanminen741"
     }
    ],
    "sert": [
@@ -244,11 +255,16 @@
    "cx": 62,
    "cy": 246,
    "t": "Le passage vers l'intérieur",
-   "x": "Forillon est au bout d'une péninsule. Pour que les animaux et les plantes ne restent pas isolés, le parc doit rester relié aux grandes forêts du cœur de la Gaspésie : c'est le corridor écologique Forillon. En 2023, Parcs Canada y a consacré 2 M$. Un corridor rompu, c'est un parc isolé.",
+   "x": "Forillon est au bout d'une péninsule. Pour que les animaux et les plantes ne restent pas isolés, le parc doit rester relié aux grandes forêts du cœur de la Gaspésie : c'est le corridor écologique Forillon. En 2023, le gouvernement du Canada y a consacré 2 millions de dollars. Un corridor rompu, c'est un parc isolé.",
    "s": "Parcs Canada, communiqué du 17 mai 2023",
    "copie": [
     {
      "q": "Le corridor écologique Forillon est une zone forestière assurant la connectivité écologique terrestre entre le parc national Forillon et les grandes forêts du cœur de la péninsule gaspésienne.",
+     "src": "Parcs Canada, 17 mai 2023",
+     "url": "https://www.canada.ca/fr/parcs-canada/nouvelles/2023/05/le-gouvernement-du-canada-contribue-a-la-conservation-du-corridor-ecologique-forillon.html"
+    },
+    {
+     "q": "une contribution de 2 millions de dollars afin de soutenir Conservation de la nature Canada",
      "src": "Parcs Canada, 17 mai 2023",
      "url": "https://www.canada.ca/fr/parcs-canada/nouvelles/2023/05/le-gouvernement-du-canada-contribue-a-la-conservation-du-corridor-ecologique-forillon.html"
     }
@@ -288,8 +304,8 @@
    "cx": 148,
    "cy": 296,
    "t": "Le kiosque d'accueil",
-   "x": "Pendant quarante ans, les familles expropriées sont entrées ici comme des visiteurs. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants.",
-   "s": "Parcs Canada · Le Soleil, 2010",
+   "x": "Pendant quarante ans, les familles expropriées sont entrées ici comme des visiteurs. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants. En 2020, il va jusqu'à la 6e génération. À discuter en équipe : entrer comme visiteur là où sa famille a vécu, est-ce juste ?",
+   "s": "Parcs Canada, contexte de création · Le Soleil, 2010 · Radio-Canada, 2020",
    "copie": [
     {
      "q": "Depuis dix ans, les expropriés et leurs descendants ont accès gratuitement au parc, une demande qui traînait depuis plusieurs années.",
@@ -311,13 +327,23 @@
    "cx": 318,
    "cy": 176,
    "t": "Le rassemblement, au Cap-Bon-Ami",
-   "x": "Le mawiomi, le grand rassemblement traditionnel mi'gmaq, s'est tenu dans le parc en 2017, 2018, 2019 et 2023, d'abord au Cap-Bon-Ami. Sur un territoire dont la nation n'a jamais possédé un seul hectare de réserve.",
-   "s": "Nation Micmac de Gespeg et Canada, 2024 · Parcs Canada, plan directeur 2022",
+   "x": "Mawiomi veut dire « rassemblement » en mi'gmaq, et chaque communauté peut tenir le sien. Celui de la Nation Micmac de Gespeg s'est tenu dans le parc en 2017, 2018, 2019 et 2023, d'abord au Cap-Bon-Ami : cérémonie du lever du soleil, danses, chants. Le territoire sert encore. Les droits ancestraux des peuples autochtones sont reconnus par la Constitution du Canada.",
+   "s": "Nation Micmac de Gespeg et Canada, 2024 · Parcs Canada · Loi constitutionnelle de 1982, art. 35",
    "copie": [
     {
      "q": "le Mawiomi, s'est tenu sur leur territoire ancestral, au parc national Forillon, en 2017, 2018, 2019 et 2023",
      "src": "Nation Micmac de Gespeg et Canada, 2024",
      "url": "https://www.newswire.ca/fr/news-releases/la-nation-micmac-de-gespeg-et-le-gouvernement-du-canada-annoncent-la-signature-de-l-accord-de-reconciliation-et-de-reconnaissance-des-droits-concernant-le-parc-national-forillon-896002130.html"
+    },
+    {
+     "q": "Le mot « Mawiomi » est dérivé de la langue Mi'gmaq et signifie « rassemblement ».",
+     "src": "Parcs Canada, parc national Kouchibouguac, « Les Mi'gmaq et Kouchibouguac »",
+     "url": "https://parcs.canada.ca/pn-np/nb/kouchibouguac/culture/migmaq"
+    },
+    {
+     "q": "Les droits existants – ancestraux ou issus de traités – des peuples autochtones du Canada sont reconnus et confirmés.",
+     "src": "Loi constitutionnelle de 1982, art. 35 (1)",
+     "url": "https://justice.gc.ca/fra/sjc-csj/dja-ijr/wiki35-35pedia/p2.html"
     }
    ],
    "sert": [
@@ -440,8 +466,8 @@
    "genre": "Document officiel",
    "utile": true,
    "t": "Un laissez-passer… en 2010",
-   "x": "Pendant quarante ans, les expropriés sont entrés sur leur ancien territoire comme des visiteurs. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants.",
-   "s": "Parcs Canada · Le Soleil, 2010",
+   "x": "Pendant quarante ans, les expropriés sont entrés sur leur ancien territoire comme des visiteurs. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants ; en 2020, il va jusqu'à la 6e génération.",
+   "s": "Parcs Canada, contexte de création · Le Soleil, 2010",
    "v": "Décisif, et c'est exactement la question posée : après le départ, qui a le droit de revenir ?",
    "copie": [
     {
@@ -496,9 +522,9 @@
    "genre": "Document officiel",
    "utile": true,
    "t": "Accord de réconciliation et de reconnaissance des droits, 2024",
-   "x": "Le Canada et la nation mi'gmaq de Gespeg (son nom officiel : Nation Micmac de Gespeg) signent un cadre de gouvernance partagée du parc : conservation, pratiques traditionnelles, patrimoine culturel, retombées économiques.",
+   "x": "Le Canada et la Nation* mi'gmaq de Gespeg (son nom officiel : Nation Micmac de Gespeg) signent un cadre de gouvernance partagée du parc : conservation, pratiques traditionnelles, patrimoine culturel, retombées économiques. * Nation prend ici une majuscule : beaucoup de Premières Nations le demandent, même si la règle du français mettrait une minuscule.",
    "s": "Parcs Canada · Relations Couronne-Autochtones, 2024",
-   "v": "Décisif, et il renverse la question. Cinquante-quatre ans après avoir vidé le territoire, l'État en partage la gouvernance avec la nation qui y était avant tout le monde.",
+   "v": "Décisif, et il renverse la question. Cinquante-quatre ans après avoir vidé le territoire, l'État en partage la gouvernance avec la Nation qui y était avant tout le monde.",
    "copie": [
     {
      "q": "Cet Accord, signé le 30 janvier 2024",
@@ -521,14 +547,24 @@
    "genre": "Chiffre",
    "utile": true,
    "t": "Plus de 2 000 membres, aucune terre de réserve",
-   "x": "La nation mi'gmaq de Gespeg (nom officiel : Nation Micmac de Gespeg) est reconnue depuis 1973. Elle n'a jamais eu d'assise territoriale : pas un hectare de réserve sur Gespe'gewa'gi.",
-   "s": "Nation Micmac de Gespeg · Parcs Canada",
-   "v": "Décisif. Toute la question porte sur le droit d'habiter : voilà une nation qui occupe le territoire depuis des temps immémoriaux et qui n'en possède rien.",
+   "x": "La Nation mi'gmaq de Gespeg (nom officiel : Nation Micmac de Gespeg) est reconnue par le gouvernement du Canada depuis 1973. Elle n'a aucune terre de réserve. Une réserve est une terre qui appartient à l'État (la Couronne) et qu'il met de côté pour une Première Nation : ce sont les gouvernements qui en ont attribué, ou non. Ce n'est pas une question de mérite.",
+   "s": "Nation Micmac de Gespeg et Canada, 2024 · Loi sur les Indiens, art. 2",
+   "v": "Décisif. Toute la question porte sur le droit d'habiter : voilà une Nation qui occupe le territoire depuis des temps immémoriaux, mais dont la gouvernance sur ce territoire reste limitée.",
    "copie": [
     {
      "q": "a un statut sans assise territoriale et sans réserve",
      "src": "Nation Micmac de Gespeg et Canada, 2024",
      "url": "https://www.newswire.ca/fr/news-releases/la-nation-micmac-de-gespeg-et-le-gouvernement-du-canada-annoncent-la-signature-de-l-accord-de-reconciliation-et-de-reconnaissance-des-droits-concernant-le-parc-national-forillon-896002130.html"
+    },
+    {
+     "q": "Le gouvernement du Canada a reconnu la Nation Micmac de Gespeg de façon officielle en 1973",
+     "src": "Nation Micmac de Gespeg et Canada, 2024",
+     "url": "https://www.newswire.ca/fr/news-releases/la-nation-micmac-de-gespeg-et-le-gouvernement-du-canada-annoncent-la-signature-de-l-accord-de-reconciliation-et-de-reconnaissance-des-droits-concernant-le-parc-national-forillon-896002130.html"
+    },
+    {
+     "q": "réserve Parcelle de terrain dont Sa Majesté est propriétaire et qu'elle a mise de côté à l'usage et au profit d'une bande",
+     "src": "Loi sur les Indiens, L.R.C. (1985), ch. I-5, art. 2 (définitions)",
+     "url": "https://www.laws.justice.gc.ca/fra/lois/I-5/TexteComplet.html"
     }
    ],
    "sert": [
@@ -542,14 +578,19 @@
    "genre": "Statistique",
    "utile": false,
    "t": "Il reste une trentaine de caribous des montagnes",
-   "x": "La harde du caribou de la Gaspésie, dans les Chic-Chocs, est réduite à une trentaine de bêtes.",
-   "s": "Gouvernement du Québec · TVA CIMT, 2024 · Radio-Canada, 2025",
+   "x": "La harde du caribou de la Gaspésie, dans les Chic-Chocs, est réduite à une trentaine de bêtes. Le saviez-vous ? Chic-Chocs viendrait du mi'gmaq Sigusoq : « crêtes nues ressemblant à des falaises ».",
+   "s": "Gouvernement du Québec · TVA CIMT, 2024 · Radio-Canada, 2025 · Commission de toponymie du Québec",
    "v": "Vrai, bouleversant, mais ailleurs. Les Chic-Chocs sont à plus de cent kilomètres d'ici, dans un autre débat. Une information peut être juste, grave, et hors sujet.",
    "copie": [
     {
      "q": "Le caribou de la Gaspésie fréquente les hauts sommets des massifs McGerrigle, dont les monts Jacques‑Cartier, et des massifs des Chic‑Chocs",
      "src": "Gouvernement du Québec, fiche caribou",
      "url": "https://www.quebec.ca/agriculture-environnement-et-ressources-naturelles/faune/animaux-sauvages-quebec/fiches-especes-fauniques/caribou-bois-montagnard-population-gaspesie"
+    },
+    {
+     "q": "Les Micmacs emploient le nom Sigusoq, qui signifie « crêtes nues ressemblant à des falaises »",
+     "src": "Commission de toponymie du Québec, « Monts Chic-Chocs »",
+     "url": "https://toponymie.gouv.qc.ca/ct/ToposWeb/fiche.aspx?no_seq=13165"
     }
    ],
    "sert": [],
@@ -684,12 +725,12 @@
   },
   {
    "id": "gespeg",
-   "sur": "D'autres points de vue · 4 sur 4 · la nation mi'gmaq de Gespeg",
+   "sur": "D'autres points de vue · 4 sur 4 · la Nation mi'gmaq de Gespeg",
    "t": "Le territoire porte déjà un nom",
-   "x": "Ce que vous découpez s'appelle <b>Gespe'gewa'gi</b>. Les Mi'gmaq l'occupent depuis des temps immémoriaux. En 1970, la nation mi'gmaq de Gespeg n'était pas encore reconnue (elle le sera en 1973), et les Mi'gmaq ont perdu le libre accès à leur territoire. La nation compte aujourd'hui plus de 2 000 membres et <b>ne possède aucune terre de réserve</b>. Depuis 2024, elle cogère le parc avec le Canada.",
+   "x": "Ce que vous découpez fait partie de <b>Gespe'gewa'gi</b>. Les Mi'gmaq l'occupent depuis des temps immémoriaux. En 1970, la Nation mi'gmaq de Gespeg n'était pas encore reconnue par le gouvernement du Canada (elle le sera en 1973), et les Mi'gmaq ont perdu le libre accès à leur territoire. La Nation compte aujourd'hui plus de 2 000 membres et <b>n'a aucune terre de réserve</b>. Depuis 2024, un accord lui donne une place dans la gouvernance du parc.",
    "s": "Parcs Canada · Nation Micmac de Gespeg et Canada, 2024",
    "quoi": "Ce n'est pas un obstacle de plus sur votre carte : <b>c'est votre question qui était mal posée.</b> « Qui a le droit d'habiter ici » supposait que la réponse commençait en 1970.",
-   "qui": "la nation mi'gmaq de Gespeg",
+   "qui": "la Nation mi'gmaq de Gespeg",
    "copie": [
     {
      "q": "Les Mi'gmaq ont perdu le libre accès à leur territoire.",
@@ -793,14 +834,15 @@
    "id": "F2.1",
    "demandeCadre": true,
    "forme": "Carte · point 1",
-   "q": "Avant le parc, quel était le nom de ce territoire ? Quel peuple l'occupe ?",
+   "q": "Forillon fait partie d'un territoire plus grand. Quel est son nom ? Quel peuple l'occupe ?",
    "sources": [
     "Parcs Canada, plan directeur 2022 · A",
-    "Site d'interprétation micmac de Gespeg · A"
+    "Site d'interprétation micmac de Gespeg · A",
+    "Gespe'gewa'gi Mi'gmawei Mawiomi, 2018 · B"
    ],
    "sort": "posee",
    "etape": "marche",
-   "eleve": "Avant le parc, quel était le nom de ce territoire ? Quel peuple l'occupe ?",
+   "eleve": "Forillon fait partie d'un territoire plus grand. Quel est son nom ? Quel peuple l'occupe ?",
    "ecrit": true,
    "apres": 0,
    "attendu": "Écrivez le nom du territoire. Nommez le peuple."
@@ -1087,7 +1129,7 @@
   {
    "id": "F7.3",
    "forme": "Ouverte",
-   "q": "Une nation occupe un territoire depuis très longtemps et n'en possède rien. Qu'est-ce que ça dit du mot « propriété » ?",
+   "q": "Une Nation occupe un territoire depuis très longtemps, mais n'a pas de réserve et peu de pouvoir de décision sur lui. Posséder une terre et faire partie d'un territoire, est-ce la même chose ?",
    "sources": [
     "Parcs Canada, plan directeur 2022 · A",
     "Nation Micmac de Gespeg et Canada, 2024 · A",
@@ -1141,6 +1183,35 @@
    "etape": "debrief",
    "eleve": "Une aire protégée doit-elle être vide ? Pourquoi ?",
    "ecrit": false
+  },
+  {
+   "id": "F8.1",
+   "forme": "Ouverte",
+   "etape": "agir",
+   "ecrit": true,
+   "sort": "posee",
+   "q": "Choisissez un des deux parcs d'ailleurs. Une idée de là-bas pourrait-elle servir à Forillon, ou une idée de Forillon là-bas ?",
+   "eleve": "Choisissez un des deux parcs d'ailleurs. Une idée de là-bas pourrait-elle servir à Forillon, ou une idée de Forillon là-bas ?",
+   "attendu": "Nommez le parc. Écrivez une idée, et dites où elle pourrait servir.",
+   "sources": [
+    "Survival International, 2016 · B",
+    "ThePrint, 2024 · B",
+    "Gouvernement de l'Australie, Uluru · A",
+    "UNESCO · A"
+   ]
+  },
+  {
+   "id": "F8.2",
+   "forme": "Ouverte",
+   "etape": "agir",
+   "ecrit": true,
+   "sort": "posee",
+   "q": "Pensez à un parc près de chez vous. Qui l'utilise ? Qui en est exclu, ou a dû partir ? Que pourriez-vous faire, comme citoyens et citoyennes ?",
+   "eleve": "Pensez à un parc près de chez vous. Qui l'utilise ? Qui en est exclu, ou a dû partir ? Que pourriez-vous faire, comme citoyens et citoyennes ?",
+   "attendu": "Nommez un parc. Nommez une personne ou un groupe touché. Proposez un geste : écrire, participer, voter…",
+   "sources": [
+    "Aucune donnée à vérifier : un exemple de la classe, choisi avec l'enseignant·e."
+   ]
   }
  ],
  "programme": {
@@ -1198,6 +1269,15 @@
     "territoire protégé",
     "enjeu territorial"
    ]
+  },
+  "agir": {
+   "c": "Territoire protégé · compétence 3 : conscience citoyenne à l'échelle planétaire",
+   "m": [
+    "patrimoine naturel mondial",
+    "conservation",
+    "droits ancestraux",
+    "citoyenneté"
+   ]
   }
  },
  "notes": {
@@ -1206,7 +1286,8 @@
    "p": "Le jeu s'ouvre sur une question socialement vive et s'y tient jusqu'au bout. Tout ce qui arrive ensuite (la marche, les documents, la carte, les autres points de vue) sert à y répondre, puis à découvrir que la réponse ne tient pas.",
    "l": [
     "Le lieu et les chiffres d'ensemble sont réels et sourcés ; la décision demandée à l'équipe est la leur.",
-    "Forillon est nommé dans la Progression des apprentissages comme exemple de territoire protégé."
+    "Forillon est nommé dans la Progression des apprentissages comme exemple de territoire protégé.",
+    "L'activité s'inscrit dans le territoire protégé (compétences 1 et 2, et 3 à l'étape « Agir aujourd'hui »). Elle touche aussi le territoire autochtone (compétence 2 : partager un territoire) et rappelle que tout territoire du Québec, protégé ou non, est aussi un territoire autochtone."
    ]
   },
   "marche": {
@@ -1239,11 +1320,11 @@
   },
   "comp": {
    "t": "La carte surprise",
-   "p": "Quatre informations arrivent après la décision et la rendent intenable. C'est le mécanisme central : le problème a l'air simple au début, puis il se complique. Les intérêts qui s'opposent (la forêt, l'économie de la région, les familles, la nation) sont portés par le jeu, jamais par un élève. Les quatre sont des faits réels, sourcés à l'écran.",
+   "p": "Quatre informations arrivent après la décision et la rendent intenable. C'est le mécanisme central : le problème a l'air simple au début, puis il se complique. Les intérêts qui s'opposent (la forêt, l'économie de la région, les familles, la Nation) sont portés par le jeu, jamais par un élève. Les quatre sont des faits réels, sourcés à l'écran.",
    "l": [
     "L'équipe peut revenir sur son tracé à tout moment : la carte reste vivante.",
     "Les trois premières se règlent, mal, en redessinant. La quatrième ne se règle pas sur la carte : elle dit que le cadre de la question était trop court.",
-    "La présence mi'gmaq n'est jamais présentée comme un obstacle de plus. Ce qui est mis en défaut, c'est la question, pas la nation."
+    "La présence mi'gmaq n'est jamais présentée comme un obstacle de plus. Ce qui est mis en défaut, c'est la question, pas la Nation."
    ]
   },
   "bilan": {
@@ -1266,6 +1347,15 @@
    "p": "Les questions de reprise en classe entière, et la liste des sources. Chaque nombre affiché dans la maquette est traçable.",
    "l": [
     "Un point à vérifier est signalé comme tel plutôt que passé sous silence."
+   ]
+  },
+  "agir": {
+   "t": "Ne pas finir sur l'injustice",
+   "p": "La décision de 1970 laisse souvent un sentiment d'injustice. Cette étape lui donne une suite : ce qui a été réparé, deux parcs d'ailleurs (l'un expulse encore, l'autre a rendu le parc à ses gardiens), puis un parc près de l'école et ce qu'un citoyen ou une citoyenne peut y faire.",
+   "l": [
+    "Faites le lien avec un exemple local : un parc municipal, ses heures d'ouverture, les personnes en situation d'itinérance, des maisons démolies pour le créer. La réponse importe moins que le lien avec la vie des élèves.",
+    "Les deux parcs d'ailleurs touchent la compétence 3 (l'échelle planétaire) : comparer, puis se demander si une solution d'ici servirait là-bas, ou l'inverse.",
+    "Pour aller plus loin : une délibération ou un vote en classe sur un parc de la ville."
    ]
   }
  },
@@ -1297,6 +1387,9 @@
   ],
   "avis": [
    "Chaque élève répond-il seul, sans qu'on lise par-dessus son épaule ?"
+  ],
+  "agir": [
+   "L'équipe relie Forillon à un lieu qu'elle connaît (un parc, une plage, un boisé)."
   ]
  },
  "visees": [
@@ -1660,7 +1753,7 @@
    "url": "https://parcs.canada.ca/pn-np/qc/forillon/info/plan"
   },
   {
-   "t": "Ce qui existe ailleurs",
+   "t": "Ailleurs au Canada : Banff",
    "paires": [],
    "texte": "Le zonage de Parcs Canada prévoit une zone V pour « les agglomérations comme Banff et Jasper situées dans des parcs nationaux ». À Banff, une ville vit à l'intérieur du parc, sous une règle simple : pour y habiter, il faut y travailler. En 1970, pourtant, « la loi sur les parcs nationaux interdisait de pouvoir conserver des familles dans le parc ». Vider Forillon n'était pas une loi de la nature : c'était une règle, acceptée par deux gouvernements. Une règle se choisit, et vous venez d'en choisir une.",
    "src": "Parcs Canada, système de zonage des parcs nationaux · Parcs Canada, résidence admissible à Banff · TVA CIMT, 21 août 2020.",
@@ -1691,18 +1784,18 @@
     ],
     [
      "2 000+",
-     "membres de la nation mi'gmaq de Gespeg"
+     "membres de la Nation mi'gmaq de Gespeg"
     ],
     [
      "0",
-     "hectare de réserve sur son territoire ancestral"
+     "terre de réserve : la Nation n'en a jamais reçu"
     ],
     [
      "1973",
      "l'année de sa reconnaissance officielle"
     ]
    ],
-   "texte": "Cinquante-quatre ans après avoir vidé le territoire, l'État en partage la gouvernance avec la nation qui l'occupait avant tout le monde. En 1970, la nation n'était pas encore reconnue (elle le sera en 1973) et ne possédait aucune terre de réserve ; selon Parcs Canada, les Mi'gmaq « ont perdu le libre accès à leur territoire ».",
+   "texte": "Cinquante-quatre ans après avoir vidé le territoire, l'État en partage la gouvernance avec la Nation qui l'occupait avant tout le monde. En 1970, la Nation n'était pas encore reconnue par le gouvernement du Canada (elle le sera en 1973) et n'avait aucune terre de réserve ; selon Parcs Canada, les Mi'gmaq « ont perdu le libre accès à leur territoire ».",
    "src": "Nation Micmac de Gespeg et Canada, 2024 · Parcs Canada, contexte de création du parc.",
    "copie": [
     {
@@ -1728,7 +1821,7 @@
   },
   {
    "t": "Nation Micmac de Gespeg",
-   "x": "Nation Micmac de Gespeg et gouvernement du Canada, Accord de réconciliation et de reconnaissance des droits concernant le parc national Forillon, 2024 · Parcs Canada, 8 août 2025 (Um'tgi Wapg – Terre de l'aube) · reconnaissance de la nation en 1973, plus de 2 000 membres, aucune terre de réserve ; mawiomi tenus dans le parc en 2017, 2018, 2019 et 2023 · Site d'interprétation micmac de Gespeg (Gespeg : « là où la terre prend fin »)."
+   "x": "Nation Micmac de Gespeg et gouvernement du Canada, Accord de réconciliation et de reconnaissance des droits concernant le parc national Forillon, 2024 · Parcs Canada, 8 août 2025 (Um'tgi Wapg – Terre de l'aube) · reconnaissance de la Nation en 1973, plus de 2 000 membres, aucune terre de réserve ; mawiomi tenus dans le parc en 2017, 2018, 2019 et 2023 · Site d'interprétation micmac de Gespeg (Gespeg : « là où la terre prend fin »)."
   },
   {
    "t": "Corridor écologique et route 132",
@@ -1744,11 +1837,11 @@
   },
   {
    "t": "Programme",
-   "x": "Ministère de l'Éducation, Progression des apprentissages au secondaire, Géographie, 1er cycle, p. 26 (territoire protégé ; Forillon et Banff nommés en exemple) et Programme de formation de l'école québécoise, Géographie (concepts du territoire autochtone ; enjeu territorial)."
+   "x": "Ministère de l'Éducation, Progression des apprentissages au secondaire, Géographie, 1er cycle, p. 26 (territoire protégé ; Forillon et Banff nommés en exemple) et Programme de formation de l'école québécoise, Géographie (concepts du territoire autochtone ; enjeu territorial). · Compétence 3 (Uluru-Kata Tjuta, Kanha) : la protection d'espaces naturels à l'échelle planétaire."
   },
   {
    "t": "À savoir",
-   "x": "La garde-parc, Jeanne Element, est un personnage fictif : c'est le seul élément inventé du jeu. L'accord de 2024 a été signé le 30 janvier et annoncé le 3 avril ; seule l'année est affichée."
+   "x": "La garde-parc, Jeanne Element, est un personnage fictif : c'est le seul élément inventé du jeu. L'accord de 2024 a été signé le 30 janvier et annoncé le 3 avril ; seule l'année est affichée. « Nation » prend une majuscule quand il s'agit d'une Nation autochtone : beaucoup de Premières Nations le demandent. Le portrait de la garde-parc est provisoire."
   }
  ],
  "dossier": {
@@ -1793,7 +1886,135 @@
    "F3.2": "cpt",
    "F4.5": "pro",
    "F6.4": "dec",
-   "F7.7": "pro"
+   "F7.7": "pro",
+   "F8.1": "dec",
+   "F8.2": "dec"
   }
- }
+ },
+ "agir": {
+  "repare": {
+   "t": "Ce qui a été réparé depuis 1970",
+   "chrono": [
+    {
+     "d": "2010",
+     "t": "Les familles expropriées et leurs descendants entrent gratuitement dans le parc."
+    },
+    {
+     "d": "2020",
+     "t": "Le laissez-passer va jusqu'à la 6e génération."
+    },
+    {
+     "d": "2024",
+     "t": "Un accord donne à la Nation mi'gmaq de Gespeg une place dans la gouvernance du parc."
+    },
+    {
+     "d": "2025",
+     "t": "La Nation ouvre dans le parc Um'tgi Wapg (Terre de l'aube), un hébergement traditionnel."
+    }
+   ],
+   "texte": "Réparer ne veut pas dire effacer : les villages ne sont pas revenus.",
+   "src": "Parcs Canada, contexte de création · Nation Micmac de Gespeg et Canada, 2024 · Parcs Canada, 8 août 2025",
+   "copie": [
+    {
+     "q": "En 2020, le programme des laissez-passer a été étendu aux 4e, 5e et 6e générations.",
+     "src": "Parcs Canada, contexte de création",
+     "url": "https://parcs.canada.ca/pn-np/qc/forillon/culture/contexte-creation-forillon"
+    },
+    {
+     "q": "la Nation Micmac de Gespeg et l'Agence Parcs Canada sont fières d'inaugurer le projet Um'tgi Wapg – Terre de l'aube, une expérience immersive en hébergement traditionnel située dans le parc national Forillon",
+     "src": "Parcs Canada, 8 août 2025",
+     "url": "https://www.canada.ca/fr/parcs-canada/nouvelles/2025/08/nouvelle-offre-touristique-immersive-de-la-nation-micmac-de-gespeg-au-parc-national-forillon.html"
+    }
+   ]
+  },
+  "pres": {
+   "t": "Et près de chez vous ?",
+   "x": "Pensez à un parc, une plage ou un boisé près de votre école. Qui peut y aller, et à quelles heures ? Qui en est exclu ? A-t-on démoli des maisons pour le faire ? Comme citoyens et citoyennes, on peut écrire à sa municipalité, aller à une consultation publique, signer une pétition, voter."
+  }
+ },
+ "ailleurs": [
+  {
+   "id": "kanha",
+   "pays": "Inde",
+   "t": "La réserve de tigres de Kanha",
+   "x": "Pour protéger le tigre, l'Inde vide le cœur de ses réserves. En 2014, selon Survival International (un organisme de défense des droits autochtones), des centaines de Baiga et de Gond, des peuples autochtones, ont été expulsés de la réserve de Kanha, où plus de 100 000 touristes viennent chaque année. En 2024, l'autorité indienne du tigre demande d'accélérer le départ de 64 801 familles, dans 54 réserves. Une loi indienne de 2006 exige pourtant l'accord écrit de l'assemblée de chaque village.",
+   "s": "Survival International, 2015 et 2016 · ThePrint, 29 septembre 2024 · Loi indienne sur les droits forestiers, 2006, art. 4 (2) e)",
+   "sert": [
+    "F8.1"
+   ],
+   "surprise": false,
+   "copie": [
+    {
+     "q": "En 2014, des centaines de Baiga et de Gond ont été illégalement expulsés de la réserve de Kanha",
+     "src": "Survival International, 13 avril 2016",
+     "url": "https://www.survivalinternational.fr/actu/11210"
+    },
+    {
+     "q": "plus de 100 000 touristes sont accueillis dans la réserve chaque année",
+     "src": "Survival International",
+     "url": "https://www.survivalinternational.fr/actu/11008"
+    },
+    {
+     "q": "directing forest officials to expedite the rehabilitation of 64,801 families from 591 villages located within the core areas of 54 tiger reserves",
+     "trad": "ordonnant aux responsables des forêts d'accélérer la réinstallation de 64 801 familles de 591 villages situés dans les zones centrales de 54 réserves de tigres",
+     "src": "ThePrint, 29 septembre 2024",
+     "url": "https://theprint.in/india/tribals-protest-against-ntca-order-to-expedite-relocation-from-tiger-reserves-plan-stir-in-delhi/2289424/"
+    },
+    {
+     "q": "the free informed consent of the Gram Sabhas in the areas concerned to the proposed resettlement and to the package has been obtained in writing",
+     "trad": "le consentement libre et éclairé des assemblées de village (gram sabhas) des régions concernées, au déplacement proposé et à ses compensations, a été obtenu par écrit",
+     "src": "Inde, loi de 2006 sur la reconnaissance des droits forestiers, art. 4 (2) e)",
+     "url": "https://future.indiankanoon.org/doc/1740632"
+    }
+   ]
+  },
+  {
+   "id": "uluru",
+   "pays": "Australie",
+   "t": "Le parc national d'Uluru-Kata Tjuta",
+   "x": "En 1950, l'Australie retire Uluru d'une réserve autochtone pour en faire un parc national. Les Anangu en prennent soin depuis des dizaines de milliers d'années. En 1985, le gouvernement leur rend la propriété du parc. Les Anangu le louent à l'État pour 99 ans, et ils sont majoritaires au conseil qui le gère. En 2019, ce conseil interdit l'escalade d'Uluru, un lieu sacré. Le parc est inscrit au patrimoine mondial de l'UNESCO.",
+   "s": "Gouvernement de l'Australie, fiche « Handback » · Parcs Australie · UNESCO, Liste du patrimoine mondial",
+   "sert": [
+    "F8.1"
+   ],
+   "surprise": false,
+   "copie": [
+    {
+     "q": "Uluru was extracted from the reserve and declared Ayers Rock National Park in 1950.",
+     "trad": "Uluru a été retiré de la réserve et déclaré parc national d'Ayers Rock en 1950.",
+     "src": "Gouvernement de l'Australie, fiche « Handback »",
+     "url": "https://www.agriculture.gov.au/sites/default/files/documents/uktnp-a4factsheet-handback-small.pdf"
+    },
+    {
+     "q": "leasing the land back to the Australian Parks and Wildlife Service (now the Director of National Parks) for 99 years",
+     "trad": "en louant de nouveau la terre au service australien des parcs et de la faune (aujourd'hui le directeur des parcs nationaux) pour 99 ans",
+     "src": "Gouvernement de l'Australie, fiche « Handback »",
+     "url": "https://www.agriculture.gov.au/sites/default/files/documents/uktnp-a4factsheet-handback-small.pdf"
+    },
+    {
+     "q": "a Board of Management represented by a majority of Anangu traditional owners",
+     "trad": "un conseil de gestion où les propriétaires traditionnels anangu sont majoritaires",
+     "src": "Gouvernement de l'Australie, fiche « Handback »",
+     "url": "https://www.agriculture.gov.au/sites/default/files/documents/uktnp-a4factsheet-handback-small.pdf"
+    },
+    {
+     "q": "The Uluru climb closed permanently from 26 October 2019",
+     "trad": "L'escalade d'Uluru est fermée pour de bon depuis le 26 octobre 2019",
+     "src": "Parcs Australie, « Uluru climb closure »",
+     "url": "https://parksaustralia.gov.au/uluru/discover/culture/uluru-climb"
+    },
+    {
+     "q": "Uluru has been sacred to Anangu for tens of thousands of years",
+     "trad": "Uluru est sacré pour les Anangu depuis des dizaines de milliers d'années",
+     "src": "Parcs Australie, « Uluru climb closure »",
+     "url": "https://parksaustralia.gov.au/uluru/discover/culture/uluru-climb"
+    },
+    {
+     "q": "Parc national d'Uluru-Kata Tjuta",
+     "src": "UNESCO, Liste du patrimoine mondial (inscrit en 1987, étendu en 1994)",
+     "url": "https://whc.unesco.org/fr/list/447"
+    }
+   ]
+  }
+ ]
 }

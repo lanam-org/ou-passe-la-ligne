@@ -17,6 +17,10 @@
 // de l'étape « Se questionner » devient un rappel. D'où le choix laissé à l'enseignant·e.
 
 import { esc } from './outils.js';
+import { numeroQuestion } from './reglages.js';
+
+// « Q2.1 » : le numéro affiché suit l'ordre des étapes (F8.1, à la septième, s'affiche Q7.1)
+const qn = (c, id) => { const n = numeroQuestion(c, id); return n ? `Q${n}` : id.replace(/^F/, 'Q'); };
 
 const domaine = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 /** Seulement un vrai lien web (https ou http) : jamais « javascript: », « data: »… */
@@ -41,7 +45,7 @@ function pastilles(c, item, actives) {
   const ids = (item.sert || []).filter((id) => actives.has(id));
   if (!ids.length) return '';
   return `<span class="dd-pastilles">${ids.map((id) => `<span class="pastille fam-${fam[id] || 'aucune'}"
-    title="${esc(actives.get(id).eleve || '')}">${esc(id.replace(/^F/, 'Q'))}</span>`).join('')}</span>`;
+    title="${esc(actives.get(id).eleve || '')}">${esc(qn(c, id))}</span>`).join('')}</span>`;
 }
 
 function copie(item) {
@@ -98,7 +102,7 @@ export function dossierHTML(c, { version = 'devoir', pastilles: avec = true, ens
 
   // les questions qu'au moins un document sert, pour la légende
   const servies = new Set();
-  const tous = [...c.releves, ...c.documents, ...(complet ? [...c.complications, ...c.bilan] : [])].filter(garde);
+  const tous = [...c.releves, ...c.documents, ...(complet ? [...c.complications, ...c.bilan, ...(c.ailleurs || [])] : [])].filter(garde);
   tous.forEach((x) => (x.sert || []).forEach((id) => actives.has(id) && servies.add(id)));
 
   const legende = avec && servies.size ? `<section class="dd-leg"><h2>Les questions du jeu</h2>
@@ -107,7 +111,7 @@ export function dossierHTML(c, { version = 'devoir', pastilles: avec = true, ens
       const ordre = [...actives.keys()];
       const qs = [...servies].filter((id) => fam[id] === f.id).sort((a, b) => ordre.indexOf(a) - ordre.indexOf(b));
       return qs.length ? `<div class="dd-fam"><p class="dd-fam-t"><span class="pastille fam-${f.id}">${esc(f.t)}</span></p>
-        <ul>${qs.map((id) => `<li><span class="pastille fam-${f.id}">${esc(id.replace(/^F/, 'Q'))}</span> ${esc(actives.get(id).eleve)}</li>`).join('')}</ul></div>` : '';
+        <ul>${qs.map((id) => `<li><span class="pastille fam-${f.id}">${esc(qn(c, id))}</span> ${esc(actives.get(id).eleve)}</li>`).join('')}</ul></div>` : '';
     }).join('')}</section>` : '';
 
   // cle : l'élément dans « Corriger un texte ou un chiffre » (reglages.js, corrigeables)
@@ -117,6 +121,10 @@ export function dossierHTML(c, { version = 'devoir', pastilles: avec = true, ens
   const vues = complet ? c.complications.map((v, i) => article(c, v, { ...o, k: `Point de vue ${i + 1} sur ${c.complications.length} · ${v.qui || ''}`,
     t: v.t, x: v.x, brut: true, cle: `complications|${v.id}` })) : [];
   const bilan = complet ? c.bilan.map((b, i) => article(c, { ...b, s: b.src }, { ...o, k: etape('bilan'), t: b.t, x: b.texte, cle: `bilan|${i}` })) : [];
+  // « Agir aujourd'hui » : ce qui a été réparé, puis deux parcs d'ailleurs (Inde, Australie)
+  const rep = c.agir?.repare;
+  const agir = complet ? [...(rep ? [article(c, { ...rep, s: rep.src }, { ...o, k: etape('agir'), t: rep.t, x: rep.texte })] : []),
+    ...(c.ailleurs || []).map((a) => article(c, a, { ...o, k: `${etape('agir')} · ${a.pays}`, t: a.t, x: a.x, cle: `ailleurs|${a.id}` }))] : [];
 
   return `<div class="dossier">
     <header class="dd-tete">
@@ -134,7 +142,8 @@ export function dossierHTML(c, { version = 'devoir', pastilles: avec = true, ens
     <section class="dd-sect"><h2>${esc(etape('marche'))} · les documents de terrain (relevés)</h2><div class="dd-g">${releves.join('')}</div></section>
     <section class="dd-sect"><h2>${esc(etape('dossier'))} · les documents du dossier</h2><div class="dd-g">${docs.join('')}</div></section>
     ${complet ? `<section class="dd-sect"><h2>${esc(etape('comp'))}</h2><div class="dd-g">${vues.join('')}</div></section>
-      <section class="dd-sect"><h2>${esc(etape('bilan'))}, et depuis</h2><div class="dd-g">${bilan.join('')}</div></section>` : ''}
+      <section class="dd-sect"><h2>${esc(etape('bilan'))}, et depuis</h2><div class="dd-g">${bilan.join('')}</div></section>
+      ${agir.length ? `<section class="dd-sect"><h2>${esc(etape('agir'))}</h2><div class="dd-g">${agir.join('')}</div></section>` : ''}` : ''}
     <p class="dd-pied">Jeanne Element, la garde-parc, est un personnage fictif ; tout le reste vient des sources citées.</p>
   </div>`;
 }

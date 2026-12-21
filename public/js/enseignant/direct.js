@@ -219,6 +219,7 @@ const MISSIONS = {
   trace: ['Donner une zone à chaque secteur, en garder au moins un en préservation, puis écrire pourquoi.', ['Touchez un secteur, puis choisissez sa zone à droite.', 'Que protège votre ligne ? Qui doit partir ?', 'Les maisons barrées : ce sont les villages que vous videz.']],
   comp: ['Lire les quatre points de vue ; changer la ligne si l\'équipe le veut ; répondre aux questions.', ['Ce point de vue change-t-il votre ligne ?', 'Regardez le corridor et les maisons barrées sur votre carte.']],
   bilan: ['Comparer sa ligne à celle de 1970, puis répondre à la question.', ['Qu\'est-ce que la ligne de 1970 a fait que la vôtre ne fait pas ?']],
+  agir: ['Lire ce qui a été réparé et les deux parcs d\'ailleurs, puis penser à un parc près de chez soi.', ['Lequel des deux parcs ressemble le plus à Forillon en 1970 ?', 'Un parc près de l\'école : qui peut y aller ? Qui ne peut pas ?']],
   debrief: ['Préparer ce que l\'équipe dira en classe.', ['Qu\'allez-vous dire à la classe ?']]
 };
 

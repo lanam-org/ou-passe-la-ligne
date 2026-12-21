@@ -23,11 +23,17 @@ function ouChercher(q) {
   c.complications.forEach((x, i) => { if ((x.sert || []).includes(q.id) && i < E.comps) l.push(ici === 'comp'
     ? `<button type="button" class="lien lien-ou" data-pov="${i}">point de vue ${i + 1}, « ${esc(x.t)} »</button>` : `point de vue ${i + 1}, « ${esc(x.t)} »`); });
   if (q.etape === 'dossier') c.documents.forEach((d) => { if ((d.sert || []).includes(q.id)) l.push(`le document « ${esc(d.t)} »`); });
+  (c.ailleurs || []).forEach((a) => { if ((a.sert || []).includes(q.id)) l.push(`${esc(a.pays)}, « ${esc(a.t)} »`); });
   return l.length ? `<p class="qe-ou">Où chercher : ${l.join(' · ')}</p>` : '';
 }
 
-/** Le numéro de la carte d'une question : 2.1 pour F2.1 ; « Début 1 », « Fin 1 » pour les questions avant / après. */
+/**
+ * Le numéro de la carte d'une question : celui de son étape, puis son rang (2.1 pour F2.1 ; 7.1 pour F8.1, à la
+ * septième étape) ; « Début 1 », « Fin 1 » pour les questions avant / après.
+ */
 export function numeroCarte(id) {
+  const n = Rg.numeroQuestion(etat.c, id);
+  if (n) return n;
   let m = /^F(\d+\.\d+)$/.exec(id);
   if (m) return m[1];
   m = /^AV(\d+)$/.exec(id);

@@ -493,9 +493,14 @@ ul.obs li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:9px;align-it
 .accueil{max-width:920px;margin:0 auto;padding:40px 20px 60px}
 .accueil h1{font-size:clamp(30px,4.5vw,44px);margin:6px 0 10px}
 /* le titre et une grande image côte à côte ; l'image au-dessus sur un écran étroit (jamais rognée ni déformée) */
-.accueil-une{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
-.accueil-img{display:block;width:100%;height:auto;aspect-ratio:306 / 175;object-fit:contain;border-radius:var(--r)}
-@media (max-width:760px){.accueil-une{grid-template-columns:1fr;gap:16px}.accueil-img{order:-1;max-width:560px}}
+.accueil-une{display:block}
+/* la photo de l'accueil : toute la largeur, bandeau 4 : 1 ; plus haute sur un téléphone (rognée sur les côtés, les
+   marcheurs restent dans l'image) ; la légende, petite, porte le crédit */
+.accueil-photo{margin:0 0 22px}
+.accueil-photo img{display:block;width:100%;height:auto;aspect-ratio:4 / 1;object-fit:cover;object-position:40% 50%;
+  border-radius:var(--r);background:var(--fond-2)}
+.accueil-photo figcaption{font-size:13px;color:var(--doux);margin-top:6px}
+@media (max-width:760px){.accueil-photo img{aspect-ratio:16 / 7}}
 .accueil .lead{font-size:18px;line-height:1.6;color:var(--doux);max-width:60ch}
 .portes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
 .porte{display:flex;flex-direction:column;gap:8px;padding:22px 24px;border-radius:var(--r);background:var(--surface);
@@ -1810,3 +1815,26 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .tab--mes th[scope="row"]{white-space:normal;font-size:14px;font-weight:400;color:var(--encre);border-bottom:1px solid var(--trait);vertical-align:top;
   text-transform:none;letter-spacing:0;background:none}
 .tab--mes th[scope="row"] b{font-weight:700}
+
+/* =============================================================================
+   Retours d'expert (4 décembre 2026) et demande d'Ana (21 décembre) : la garde-parc a un visage
+   ========================================================================== */
+/* le portrait provisoire, dans un médaillon, à côté de la bulle ; plus petit sur un téléphone */
+.guide.guide--portrait{grid-template-columns:64px minmax(0,1fr)}
+.garde-portrait{display:block;width:64px;height:64px;border-radius:50%;background:var(--primaire-doux);object-fit:cover}
+@media (max-width:560px){.guide.guide--portrait{grid-template-columns:44px minmax(0,1fr);gap:10px}.garde-portrait{width:44px;height:44px}}
+@media print{.garde-portrait{display:none}.guide.guide--portrait{grid-template-columns:minmax(0,1fr)}}
+
+/* la référence sous chaque relevé, document, point de vue : petite, sans lien (les liens restent dans le dossier) */
+.ref-src{font-size:13px;line-height:1.45;color:var(--doux);margin-top:6px}
+.doc-plus .ref-src,.verdict .ref-src{margin-top:4px}
+
+/* étape 7, « Agir aujourd'hui » : deux parcs d'ailleurs, côte à côte (l'un sous l'autre sur un petit écran) */
+.ailleurs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 4px}
+@media (max-width:760px){.ailleurs{grid-template-columns:1fr}}
+.ailleurs-c{background:var(--surface);border:1px solid var(--bord);border-radius:var(--r);padding:14px 16px}
+.ailleurs-c h4{font-size:16.5px;margin:2px 0 6px}
+.ailleurs-c .serif{font-size:15.5px;line-height:1.6}
+@media print{.ailleurs{grid-template-columns:1fr}.ailleurs-c{break-inside:avoid}}
+/* ce qui a été réparé : des points neutres (le rouge de 1970 dit la perte ; ici, ce n'est ni une perte ni un bravo) */
+.chrono--repare li::before{background:var(--doux)}

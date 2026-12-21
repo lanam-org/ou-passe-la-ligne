@@ -2,7 +2,7 @@
 //
 //   · la DURÉE : trois formats prêts (35, 50 et 100 min) ou sur mesure, puis chaque
 //     étape à la minute près, avant ou pendant la séance ;
-//   · les QUESTIONS : chacune des 28 questions de la banque se pose (requise ou
+//   · les QUESTIONS : chacune des 30 questions de la banque se pose (requise ou
 //     facultative) ou non, et l'enseignant·e peut en ajouter ;
 //   · les OPTIONS : des documents en plus (un article de magazine), avec leurs questions ;
 //   · les CORRECTIONS : un fait, un texte ou une source qui change avec le temps
@@ -25,31 +25,33 @@ const copie = (o) => JSON.parse(JSON.stringify(o));
 
 /* ------------------------------------------------------------ les formats */
 
-// Le socle de tous les formats : huit questions écrites et trois orales. Un format ne précise que ce qui
+// Le socle de tous les formats : dix questions écrites et trois orales. Un format ne précise que ce qui
 // en diffère (50 min rend quatre écrites facultatives ; deux périodes ajoute les questions de reprise).
-const ECRITES_STANDARD = ['F1.2', 'F2.1', 'F2.4', 'F3.2', 'F4.3', 'F5.1', 'F5.4', 'F6.1'];
+const ECRITES_STANDARD = ['F1.2', 'F2.1', 'F2.4', 'F3.2', 'F4.3', 'F5.1', 'F5.4', 'F6.1', 'F8.1', 'F8.2'];
 const ORALES_STANDARD = ['F7.1', 'F7.2', 'F7.5'];
 
 // 50 minutes est le standard : une période de 75 minutes est déjà trop longue dans bien des écoles.
 const QUESTIONS_50 = { 'F1.2': 'requise', 'F2.1': 'facultative', 'F2.4': 'facultative', 'F3.2': 'requise', 'F4.3': 'requise',
-  'F5.1': 'facultative', 'F5.4': 'requise', 'F6.1': 'facultative', 'F7.1': 'on', 'F7.2': 'on', 'F7.5': 'off' };
-const MINUTES_50 = { arrivee: 3, marche: 7, dossier: 8, trace: 7, comp: 8, bilan: 3, debrief: 9, avis: 3 };
+  'F5.1': 'facultative', 'F5.4': 'requise', 'F6.1': 'facultative', 'F8.1': 'facultative', 'F8.2': 'requise',
+  'F7.1': 'on', 'F7.2': 'on', 'F7.5': 'off' };
+// « Agir aujourd'hui » (retours d'expert, 4 déc. 2026) : ses minutes sont prises sur le retour sur la démarche
+const MINUTES_50 = { arrivee: 3, marche: 7, dossier: 8, trace: 7, comp: 8, bilan: 3, agir: 4, debrief: 5, avis: 3 };
 
 export const FORMATS = {
   courte: {
     nom: 'Courte · 35 min', resume: 'Le cœur du jeu : trois questions requises et une seule à l\'oral.',
-    miseEnRoute: 3, minutes: { arrivee: 2, marche: 5, dossier: 6, trace: 5, comp: 6, bilan: 2, debrief: 6, avis: 3 },
+    miseEnRoute: 3, minutes: { arrivee: 2, marche: 5, dossier: 6, trace: 5, comp: 6, bilan: 2, agir: 3, debrief: 3, avis: 3 },
     questions: { 'F1.2': 'requise', 'F2.1': 'off', 'F2.4': 'off', 'F3.2': 'facultative', 'F4.3': 'requise',
-      'F5.1': 'off', 'F5.4': 'requise', 'F6.1': 'off', 'F7.1': 'on', 'F7.2': 'off', 'F7.5': 'off' }
+      'F5.1': 'off', 'F5.4': 'requise', 'F6.1': 'off', 'F8.1': 'off', 'F8.2': 'facultative', 'F7.1': 'on', 'F7.2': 'off', 'F7.5': 'off' }
   },
   standard: {
-    nom: 'Standard · 50 min', resume: 'Une période : quatre questions requises, quatre facultatives, deux à l\'oral.',
+    nom: 'Standard · 50 min', resume: 'Une période : cinq questions requises, cinq facultatives, deux à l\'oral.',
     miseEnRoute: 5, minutes: MINUTES_50, questions: QUESTIONS_50
   },
   deux: {
-    nom: 'Deux périodes · 100 min', resume: 'Les 28 questions : huit requises, les questions de reprise facultatives. Coupure conseillée après le tracé.',
+    nom: 'Deux périodes · 100 min', resume: 'Les 30 questions : dix requises, les questions de reprise facultatives. Coupure conseillée après le tracé.',
     miseEnRoute: 10, coupure: 'trace',
-    minutes: { arrivee: 4, marche: 13, dossier: 15, trace: 11, comp: 16, bilan: 9, debrief: 22, avis: 3 },
+    minutes: { arrivee: 4, marche: 13, dossier: 15, trace: 11, comp: 16, bilan: 9, agir: 10, debrief: 12, avis: 3 },
     questions: { 'F2.2': 'facultative', 'F2.3': 'facultative', 'F2.5': 'facultative', 'F2.6': 'facultative',
       'F3.3': 'facultative', 'F4.1': 'facultative', 'F4.2': 'facultative', 'F4.4': 'facultative',
       'F5.2': 'facultative', 'F5.3': 'facultative', 'F6.2': 'facultative', 'F6.3': 'facultative',
@@ -96,8 +98,29 @@ export function modeQuestion(q) {
   return 'ecrite';
 }
 
+// Le chiffre d'une question de la banque dit son étape : F2.x, l'exploration… F7.x, le retour sur la démarche (huitième
+// étape depuis « Agir aujourd'hui ») ; F8.x, « Agir aujourd'hui » (septième). Les identifiants enregistrés ne changent pas.
+const ETAPE_DU_CHIFFRE = { 1: 'arrivee', 2: 'marche', 3: 'dossier', 4: 'trace', 5: 'comp', 6: 'bilan', 7: 'debrief', 8: 'agir' };
+
 /** L'étape d'une question de la banque : F2.x → l'exploration, etc. */
-export const etapeQuestion = (c, q) => q.etape || c.etapes[Number(q.id[1]) - 1]?.id;
+export const etapeQuestion = (c, q) => q.etape || ETAPE_DU_CHIFFRE[String(q.id)[1]] || c.etapes[Number(q.id[1]) - 1]?.id;
+
+/**
+ * Le numéro affiché d'une question de la banque : le numéro de son étape, puis son rang dans l'étape (« 2.4 »).
+ * F8.1, posée à la septième étape, s'affiche 7.1 ; F7.1, au retour sur la démarche (huitième), 8.1. Sans
+ * contenu, ou pour une question qui n'est pas de la banque (avant / après, ajout) : '' (à chacun son libellé).
+ */
+export function numeroQuestion(c, id) {
+  const m = /^F(\d)\.(\d+)$/.exec(String(id));
+  if (!m) return '';
+  const banque = c?.banqueTous || c?.banque || [];
+  const q = banque.find((b) => b.id === id);
+  if (!q || !c?.etapes) return `${m[1]}.${m[2]}`;
+  const et = etapeQuestion(c, q);
+  const x = c.etapes.find((y) => y.id === et);
+  const k = banque.filter((b) => /^F\d\.\d+$/.test(b.id) && etapeQuestion(c, b) === et).findIndex((b) => b.id === id) + 1;
+  return x && k ? `${x.n}.${k}` : `${m[1]}.${m[2]}`;
+}
 
 // Des documents en plus, au choix de l'enseignant·e : ils entrent dans le dossier (étape 3) avec leurs questions.
 // Un document ou une question de la banque qui porte `option` n'existe dans la séance que si l'option est choisie.
@@ -177,6 +200,7 @@ const CHAMPS = {
   complications: [['t', 'Titre'], ['x', 'Texte', 1], ['s', 'Source'], ['quoi', 'Consigne', 1]],
   secteurs: [['fait', 'Fait affiché', 1], ['src', 'Source']],
   bilan: [['texte', 'Texte', 1], ['src', 'Source', 1]],
+  ailleurs: [['t', 'Titre'], ['x', 'Texte', 1], ['s', 'Source']],
   banque: [['eleve', 'Question posée aux élèves', 1], ['attendu', 'Ce qu\'on attend (sous la question, chez les équipes)', 1], ['reponse', 'Réponse attendue', 1]]
 };
 const corrigeable = (groupe, champ) => Object.hasOwn(CHAMPS, groupe) && CHAMPS[groupe].some(([k]) => k === champ);
@@ -193,6 +217,7 @@ export function corrigeables(base) {
     { t: 'Points de vue (étape 5)', items: base.complications.map((x) => item('complications', x.id, x.t, x)) },
     { t: 'Secteurs de la carte', items: base.secteurs.map((s) => item('secteurs', s.id, s.nom, s)) },
     { t: 'La décision de 1970 (étape 6)', items: base.bilan.map((b, i) => item('bilan', i, b.t, b)) },
+    { t: 'Ailleurs dans le monde (étape 7)', items: (base.ailleurs || []).map((a) => item('ailleurs', a.id, `${a.pays} · ${a.t}`, a)) },
     { t: 'Questions et réponses attendues', items: base.banque.map((q) => item('banque', q.id, `${q.id} · ${q.eleve || q.q}`,
       { ...q, eleve: q.eleve || q.q })) }
   ];
