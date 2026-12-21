@@ -1,4 +1,4 @@
-// relecture_gespeg.mjs — le dossier de relecture pour la Nation Micmac de Gespeg (nom officiel ; le jeu écrit « la Nation mi'gmaq de Gespeg »).
+// relecture_gespeg.mjs — le dossier de relecture pour la Nation Micmac de Gespeg (nom officiel ; le jeu écrit « la Nation Mi'gmaq de Gespeg »).
 //
 //   node outils/relecture_gespeg.mjs      (ou : npm run relecture)
 //

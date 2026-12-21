@@ -113,14 +113,15 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
   - **la source nommée sous chaque relevé, document, point de vue et parc d'ailleurs** (« Source : … », sans lien :
     les liens restent dans le dossier) : on prend l'habitude qu'une affirmation a une référence. Cela revient en
     partie sur un choix du Playtest 2 (« plus de sources à l'écran des équipes ») ;
-  - **les textes** : Forillon se trouve DANS Gespe'gewa'gi, territoire mi'gmaq de la Gaspésie et du nord du
+  - **les textes** : Forillon se trouve DANS Gespe'gewa'gi, territoire Mi'gmaq de la Gaspésie et du nord du
     Nouveau-Brunswick (relevé 1, Q2.1), et l'apostrophe allonge la voyelle d'avant ; « Nation » avec une majuscule
-    (expliquée par un astérisque au document de l'accord de 2024) ; une réserve définie (une terre de la Couronne
+    et « Mi'gmaq » avec une majuscule, même comme adjectif (« le territoire Mi'gmaq ») (expliquées par un astérisque
+    au document de l'accord de 2024) ; une réserve définie (une terre de la Couronne
     mise de côté pour une Première Nation : pas une question de mérite), sans « assise territoriale » ; la
     gouvernance plutôt que la possession (« n'en possède rien » retiré, Q7.3 réécrite) ; reconnue en 1973 par le
     gouvernement du Canada ; le mawiomi est celui de la Nation Micmac de Gespeg (chaque communauté tient le sien) et
     les droits ancestraux sont nommés ; le laissez-passer jusqu'à la 6e génération, avec « est-ce juste ? » à
-    discuter ; « 2 millions de dollars » en toutes lettres ; Chic-Chocs, du mi'gmaq Sigusoq ;
+    discuter ; « 2 millions de dollars » en toutes lettres ; Chic-Chocs, du Mi'gmaq Sigusoq ;
   - côté enseignant·e : la place de l'activité dans le programme (territoire protégé ; lien avec le territoire
     autochtone), une note pour faire le lien avec un parc local, et la réponse attendue de Q1.2 corrigée (« Oui »,
     et non « Non ») ;
