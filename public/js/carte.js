@@ -128,7 +128,7 @@ export function carte(c, e, o = {}) {
       stroke-linejoin="round" pointer-events="none" opacity=".92"/>
     ${mini ? '' : `<text x="150" y="62" class="mono" font-size="12" fill="var(--gespeg)" pointer-events="none"
       font-weight="600">GESPE'GEWA'GI</text>
-    <text x="150" y="76" font-size="10" fill="var(--gespeg)" pointer-events="none">territoire mi'gmaq · depuis des temps immémoriaux</text>`}` : '';
+    <text x="150" y="76" font-size="10" fill="var(--gespeg)" pointer-events="none">territoire Mi'gmaq · depuis des temps immémoriaux</text>`}` : '';
 
   // Les relevés, comme des jetons posés sur le plateau : blancs et numérotés tant qu'ils restent à faire, retournés
   // (vert, ✓) une fois lus ; le jeton qu'on vient de lire se retourne une fois (o.jetonNeuf).
@@ -242,7 +242,7 @@ export function blocReleve(c, e, court = false) {
       <span class="v ${r.gardes.length ? 'v--ok' : ''}">${r.gardes.length}</span></div>
     <div class="l"><span class="k">Corridor écologique</span><span class="v ${cls}">${esc(r.corridor)}</span></div>
     ${court ? '' : `<div class="l"><span class="k">Visiteurs</span><span class="v" style="font-size:13.5px">${r.visiteurs}</span></div>
-    <div class="l"><span class="k">Territoire ancestral mi'gmaq</span>
+    <div class="l"><span class="k">Territoire ancestral Mi'gmaq</span>
       <span class="v" style="font-size:14px;color:var(--gespeg)">non découpé</span></div>`}
   </div>
   ${court ? '' : `<p class="avert" style="margin-top:11px">La dernière ligne ne bouge jamais :
