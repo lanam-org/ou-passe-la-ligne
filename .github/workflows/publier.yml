@@ -31,7 +31,9 @@ concurrency:
 jobs:
   verifier:
     name: Vérifier le site
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 fixé : « ubuntu-latest » est passé à 26.04, que Playwright 1.56 ne prend pas en charge
+    # (« Playwright does not support chromium on ubuntu26.04-x64 », décembre 2026)
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -73,7 +75,7 @@ jobs:
     name: Mettre en ligne (toutes les versions)
     needs: verifier
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     concurrency:
       group: pages-publication     # une mise en ligne à la fois
       cancel-in-progress: false
