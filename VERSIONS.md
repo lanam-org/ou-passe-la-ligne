@@ -8,9 +8,13 @@ une bande « version en cours de développement ». La version s'affiche en bas 
 Une version publiée = une étiquette git `playtest-N`, dont le message est le titre de la version. La version en
 préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l'affiche. Publier : README, « Versions ».
 
-## Playtest 4 — retours des deux premiers essais, suite · en préparation
+## Playtest 5 · en préparation
 
-À `…/dev/` seulement : les lots 2 et 3 des retours des deux premiers essais de la ronde 2 (entretiens du 21 et du
+À `…/dev/` seulement : le travail après Playtest 4.
+
+## Playtest 4 — retours des deux premiers essais, suite · 28 décembre 2026
+
+Étiquette `playtest-4`. Les lots 2 et 3 des retours des deux premiers essais de la ronde 2 (entretiens du 21 et du
 22 décembre 2026).
 
 Lot 2 (la structure, côté équipes) :
