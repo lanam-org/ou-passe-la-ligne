@@ -88,6 +88,7 @@ SENS = [  # couleur de sens, et les fonds où elle s'écrit
     ('--action', ['--fond', '--surface', 'color-mix(in srgb,var(--action) 6%,var(--surface))', 'color-mix(in srgb,var(--action) 8%,var(--surface))']),
     ('--gespeg', ['--surface', 'color-mix(in srgb,var(--gespeg) 8%,var(--surface))']),
     ('--roche', ['--mer', '--terre', '--surface']),
+    ('--doux', ['--brume']), ('--encre', ['--brume']),   # les noms de la carte dans la brume (étape 2, Playtest 5)
     # familles de questions du dossier documentaire (pastilles)
     ('--fam-hab', ['--surface', '--fond']), ('--fam-pro', ['--surface', '--fond']),
     ('--fam-dec', ['--surface', '--fond']), ('--fam-cpt', ['--surface', '--fond']),

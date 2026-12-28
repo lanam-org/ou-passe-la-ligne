@@ -1144,7 +1144,8 @@ body[data-espace="prof"] .aide-b:focus-visible{outline-color:var(--prof-txt)}
 .carnet .comp{margin:0;padding:14px 16px}
 .carnet .comp h3{font-size:17px;margin:4px 0 7px}
 .carnet .comp .serif{font-size:15px;line-height:1.6}
-.comp--neuf{animation:pose .55s ease-out}
+.comp--neuf{animation:comp-tourne .6s ease-out}   /* Playtest 5 : la carte du point de vue se retourne */
+@keyframes comp-tourne{0%{transform:perspective(900px) rotateY(80deg);opacity:.3}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.comp--neuf{animation:none}}
 .fige summary b{font-weight:700}
 
@@ -1987,3 +1988,63 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .enq-conseils{color:var(--doux)}
 .enq-import{cursor:pointer}
 .enq-msg{min-height:1.4em;margin-top:6px}
+
+/* =============================================================================
+   Playtest 5 — ludifier sans score (retours d'essai, 21 et 22 déc. 2026 : « on dirait très peu un jeu »).
+   La brume de l'étape 2 (carte.js), puis les petits effets de jeu (js/eleve/effets.js). Décoratifs, jamais bloquants ;
+   rien ne bouge si l'appareil demande moins d'animations ; en contraste élevé, ni brume ni curseur dessiné.
+   ========================================================================== */
+/* la brume : des volutes floues sur les secteurs pas encore dévoilés ; les noms restent lisibles (la tâche les nomme) */
+:root{--brume:#F8FAF9;--brume-v:#D9E1DD}
+:root[data-theme="dark"]{--brume:#2C3A36;--brume-v:#41514C}
+.brume-s{fill:url(#m-brume);stroke:var(--brume);stroke-width:16;stroke-linejoin:round;filter:url(#f-brume);opacity:.9}
+.brume-s--leve{animation:brume-leve 1.2s ease-out forwards}
+@keyframes brume-leve{to{opacity:0}}
+.sect-nom--brume{fill:var(--doux)}
+.brume{transition:opacity .2s}
+.carte:has(.sect--reperer:focus-visible) .brume{opacity:.35}   /* au clavier, le contour du secteur choisi se voit */
+.brume-t{margin:8px 0 0}
+:root[data-theme="contrast"] .brume{display:none}
+:root[data-theme="contrast"] .sect-nom--brume{fill:var(--encre)}
+@media print{.brume{display:none}}
+
+/* au tracé : la zone posée balaie son secteur, de l'ouest vers l'est (l'ancienne reste dessous le temps du geste) */
+.sect--balaye{animation:balaye .7s ease-out}
+@keyframes balaye{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* « Ligne arrêtée » : un sceau qui se pose, un instant */
+.sceau-z{position:fixed;inset:0;z-index:76;display:grid;place-items:center;pointer-events:none;padding:16px}
+.sceau{margin:0;padding:12px 30px;border:5px double var(--encre);border-radius:12px;color:var(--encre);
+  background:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:0 14px 40px rgba(0,0,0,.22);
+  font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  animation:sceau-pose .5s cubic-bezier(.3,.7,.4,1) both,sceau-part .4s ease-in 1.4s forwards}
+@keyframes sceau-pose{0%{transform:rotate(-10deg) scale(2.2);opacity:0}70%{transform:rotate(-10deg) scale(.95);opacity:1}
+  100%{transform:rotate(-10deg) scale(1);opacity:1}}
+@keyframes sceau-part{to{transform:rotate(-10deg) scale(1.04);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .brume-s--leve,.sceau-z{display:none}
+  .sect--balaye,.comp--neuf{animation:none}
+}
+
+/* le curseur forestier : sur la carte seulement (jamais dans les réponses) ; l'équipe peut l'enlever */
+:root[data-curseur-foret]:not([data-theme="contrast"]) .carte{cursor:url(../images/curseur-fleche.svg) 3 2,auto}
+:root[data-curseur-foret]:not([data-theme="contrast"]) .carte :is([role="button"],.pin){cursor:url(../images/curseur-main.svg) 16 2,pointer}
+
+/* « Sons et curseur », à côté de l'affichage : un haut-parleur, et un petit menu de deux cases */
+.effets-c{position:relative;flex:none}
+.effets-c > summary{display:grid;place-items:center;width:38px;height:38px;border-radius:999px;border:1px solid currentColor;
+  color:var(--doux);list-style:none;cursor:pointer}
+.effets-c > summary::-webkit-details-marker{display:none}
+.effets-c > summary:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.effets-c > summary:focus-visible{outline:3px solid var(--primaire);outline-offset:2px}
+.effets-i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.effets-c .effets-ondes{display:none}
+.effets-c--sons .effets-ondes{display:inline}
+.effets-c--sons .effets-muet{display:none}
+.effets-m{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:280px;display:grid;gap:6px;padding:12px 14px;
+  border-radius:var(--r-s);border:1px solid var(--trait);background:var(--surface);color:var(--encre);box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.effets-m label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;font-weight:600;cursor:pointer}
+.effets-m input{width:20px;height:20px;margin:0;accent-color:var(--primaire);flex:none}
+.effets-m .hint{margin:2px 0 0;font-size:13px}
+@media print{.effets-c{display:none}}

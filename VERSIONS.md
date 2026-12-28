@@ -10,7 +10,18 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
 
 ## Playtest 5 · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 4.
+À `…/dev/` seulement : le travail après Playtest 4. Ludifier sans score (constat des essais : « on dirait très peu un
+jeu ») ; aucun score, aucun classement, aucune minuterie. Maquettes : les six mécaniques retenues le 28 décembre 2026.
+
+- **La brume sur la carte (étape 2)** : le territoire est dans la brume au départ. Un lieu trouvé la dissipe sur son
+  secteur ; les six trouvés, elle se lève partout. Les noms restent lisibles (la tâche les nomme). Décorative : rien en
+  contraste élevé ; au clavier, elle s'éclaircit pour laisser voir le secteur choisi.
+- **Petits effets de jeu** : un sceau « Ligne arrêtée » ; au tracé, la zone posée balaie son secteur ; la carte du
+  point de vue se retourne en arrivant. Rien ne bouge si l'appareil demande moins d'animations.
+- **Sons et curseur** (le haut-parleur, en haut à droite) : des sons courts, **coupés par défaut**, fabriqués par le
+  navigateur (aucun fichier) ; jamais de son pour une erreur. Le curseur forestier (une flèche d'écorce, une épinette
+  sur ce qui se touche) sur la carte seulement, jamais dans les réponses, coupé en contraste élevé ; l'équipe peut
+  l'enlever. Ces choix restent dans le navigateur (rien n'est envoyé). Aucune donnée nouvelle.
 
 ## Playtest 4 — retours des deux premiers essais, suite · 28 décembre 2026
 

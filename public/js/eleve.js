@@ -26,9 +26,11 @@ import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante } from './ele
 import { signalLu, relireAnnonces, dire, direEffet, sansBalises, fermerBravo, annoncer, bravosRecus, rendreSignal } from './eleve/annonces.js';
 import { sauver, sauverTout, remettreEnvoi } from './eleve/envoi.js';
 import { carteEntree, carteEtape, sautiller } from './eleve/anime.js';
+import { son, sceau, monterReglagesEffets } from './eleve/effets.js';
 import { sentier, miniCarte, collecte, comptes } from './eleve/sentier.js';
 
 validationEnFrancais();
+monterReglagesEffets();   // « Sons et curseur », en haut de la page (sons coupés par défaut)
 
 const CLE = 'forillon:equipe';
 
@@ -267,6 +269,7 @@ function rendre() {
   }
   ui.collecte = comptes(c, E);
   ui.jetonNeuf = null;   // le jeton du relevé qu'on vient d'ouvrir s'est retourné une fois
+  ui.pose = null;        // la zone posée à l'instant a balayé son secteur une fois
   $('#carnet').innerHTML = typo(blocs.join(''));
   $('#carnet').hidden = !$('#carnet').innerHTML.trim();
   $('#corps').classList.toggle('seul', $('#carnet').hidden);
@@ -515,9 +518,11 @@ document.addEventListener('click', async (ev) => {
     const i = ui.releveVu, r = c.releves[i];
     if (etapeIci() !== 'marche' || i == null || !r?.lieu || E.releves.includes(i)) return;
     if (r.lieu.cibles.includes(rp.dataset.reperer)) {
-      ui.jetonNeuf = i; ui.rate = null;   // trouvé : le jeton se pose et se retourne, le pion y saute
+      ui.jetonNeuf = i; ui.rate = null;   // trouvé : le jeton se pose et se retourne, le pion y saute, la brume se lève
       const nouvelles = J.ouvrirReleve(c, E, i);
-      dire(`Trouvé ! Le relevé ${i + 1} est posé sur la carte. ${c.releves.length - E.releves.length ? `Encore ${c.releves.length - E.releves.length}.` : 'Les six sont faits.'}`);
+      son('trouve');
+      const reste = c.releves.length - E.releves.length;
+      dire(`Trouvé ! ${reste ? 'La brume se lève sur ce lieu.' : 'La brume se lève sur tout le territoire.'} Le relevé ${i + 1} est posé sur la carte. ${reste ? `Encore ${reste}.` : 'Les six sont faits.'}`);
       return apres(nouvelles);
     }
     ui.essais[i] = (ui.essais[i] || 0) + 1; ui.rate = i;
@@ -551,8 +556,9 @@ document.addEventListener('click', async (ev) => {
   const zone = ev.target.closest('[data-zone]');
   if (zone && ui.secteur) {
     const premier = !J.decide(E, ui.secteur);
+    const avantZone = { id: ui.secteur, avant: E.zones[ui.secteur], etaitDecide: !premier };
     const r = J.peindre(c, E, ui.secteur, zone.dataset.zone);
-    if (r) { ui.effet = r.effet; direEffet(r.effet); }
+    if (r) { ui.effet = r.effet; ui.pose = avantZone; son('zone'); direEffet(r.effet); }   // la zone balaie son secteur
     // au tracé, un secteur tout juste décidé : on passe au suivant à décider (et on le dit)
     const suivant = r && premier && c.etapes[E.etape].id === 'trace' ? J.aDecider(c, E)[0] : null;
     ui.secteurDecide = true;
@@ -568,6 +574,7 @@ document.addEventListener('click', async (ev) => {
     if (etapeIci() !== 'trace' || !J.ligneArretee(E) || E.comps >= c.complications.length) return;
     premierGeste();   // entendre un point de vue est un geste de l'étape
     E.comps += 1; ui.povVoir = null; ui.effet = null; ui.secteur = null;
+    son('carte');   // la carte du point de vue se retourne (le son, si l'équipe l'a allumé)
     const x = c.complications[E.comps - 1];
     dire(`Point de vue ${E.comps} sur ${c.complications.length}, ${x.t} : ${sansBalises(x.x)} ${sansBalises(x.quoi)}`);
     apres();
@@ -626,6 +633,7 @@ document.addEventListener('click', async (ev) => {
       marquerEnvoyees();   // la question du tracé réécrite après les points de vue : une révision (le journal)
       dire(`Ligne arrêtée. ${c.complications.length} autres points de vue vont arriver, un à la fois.`);
       apres();
+      sceau('Ligne arrêtée');   // le geste qui compte a son moment : un sceau, puis les points de vue
       window.scrollTo({ top: 0 }); $('#titre').focus({ preventScroll: true });
       return;
     }

@@ -250,11 +250,21 @@ await suivant(eleve);
 const LIEUX = ['gespeg', 'grave', 'morris', 'rosiers', 'foret', 'foret'];
 dit(await eleve.locator('#carnet [data-releve]').count() === 6 && !(await eleve.locator('svg.carte .jeton').count()),
   'étape 2 : six relevés dans la liste, à droite ; aucun jeton sur la carte avant d’en repérer le lieu');
+// Playtest 5 : la carte dans la brume ; un lieu trouvé la dissipe sur son secteur (les noms restent lisibles)
+dit(await eleve.locator('svg.carte .brume .brume-s').count() === 8 && (await eleve.textContent('.brume-t')).includes('7 secteurs sur 7')
+  && await eleve.locator('svg.carte .sect-nom--brume').count() === 7,
+  'étape 2 : la carte dans la brume (sept secteurs et Gespe’gewa’gi), les noms restent lisibles (Playtest 5)');
 await eleve.click('#carnet [data-releve="0"]'); await eleve.waitForTimeout(60);
 dit(await eleve.isVisible('#carnet .reperer') && !(await eleve.locator('[data-rep="F2.1"]').count())
   && (await eleve.textContent('#carnet .trouve')).includes('Gespe'),
   'étape 2 : un relevé ouvert se lit à droite, avec sa tâche : repérer son lieu (sa question attend)');
 dit(await eleve.locator('#carnet .decor svg').count() === 1, 'étape 2 : un décor dessiné en tête du relevé (lot 3)');
+// « Sons et curseur » : les sons coupés par défaut ; le curseur forestier sur la carte seulement, jamais dans les réponses
+const curseurs = await eleve.evaluate(() => [getComputedStyle(document.querySelector('svg.carte')).cursor,
+  getComputedStyle(document.querySelector('svg.carte [data-reperer="grave"]')).cursor, getComputedStyle(document.querySelector('#carnet .trouve p, #app p')).cursor]);
+dit(await eleve.locator('.effets-c [data-effet="sons"]:not(:checked)').count() === 1 && await eleve.locator('.effets-c [data-effet="curseur"]:checked').count() === 1
+  && curseurs[0].includes('curseur-fleche') && curseurs[1].includes('curseur-main') && !curseurs[2].includes('curseur'),
+  'équipe : « Sons et curseur » en haut ; sons coupés par défaut ; le curseur forestier sur la carte, pas dans les réponses');
 await eleve.click('svg.carte [data-reperer="grave"]'); await eleve.waitForTimeout(40);
 await eleve.click('svg.carte [data-reperer="ship"]'); await eleve.waitForTimeout(40);
 dit((await eleve.textContent('#carnet .reperer-rate')).includes('Indice'), 'étape 2 : après deux essais ratés, un indice précis');
@@ -262,10 +272,15 @@ await eleve.click('svg.carte [data-reperer="gespeg"]'); await eleve.waitForTimeo
 dit(await eleve.locator('svg.carte .jeton').count() === 1 && await eleve.locator('svg.carte .carte-pion').count() === 1
   && await eleve.locator('.q-sous [data-rep="F2.1"]').count() === 1,
   'étape 2 : le lieu trouvé, le jeton se pose, le pion de l’équipe y saute, et la question arrive sous la carte');
+dit(await eleve.locator('svg.carte .brume-s--leve').count() === 1 && await eleve.locator('svg.carte .brume-s:not(.brume-s--leve)').count() === 7
+  && (await eleve.textContent('#guide-txt')).includes('La brume se lève'),
+  'étape 2 : le lieu trouvé, la brume s’y lève ; elle reste sur les secteurs pas encore trouvés');
 for (let i = 1; i < 6; i++) {
   await eleve.click(`#carnet [data-releve="${i}"]`); await eleve.waitForTimeout(40);
   await eleve.click(`svg.carte [data-reperer="${LIEUX[i]}"]`); await eleve.waitForTimeout(40);
 }
+dit(!(await eleve.locator('svg.carte .brume-s:not(.brume-s--leve)').count()) && (await eleve.textContent('.brume-t')).includes('tout le territoire'),
+  'étape 2 : les six lieux trouvés, la brume se lève sur tout le territoire');
 dit(!(await eleve.locator('#app a[href^="http"]').count()) && /^Source\s:/.test(await eleve.textContent('#carnet .trouve .ref-src')),
   'étape 2 : la source nommée sous le relevé (retour d’expert, 4 déc.), mais aucun lien externe chez les équipes (ils restent dans le dossier)');
 // la carte est dessinée pour le jeu (pas une image à faire autoriser) : toujours là, qui change avec la ligne
@@ -318,6 +333,7 @@ dit((await eleve.textContent('.panneau-s')).includes('Cap-des-Rosiers') && await
   'étape 4 : toucher un secteur ouvre ses cinq choix, chacun avec un exemple concret, à côté de la carte');
 await eleve.click('[data-zone="village"]');
 dit(await eleve.locator('.effet').count() === 1, 'étape 4 : le geste affiche aussitôt sa conséquence');
+dit(await eleve.locator('svg.carte .sect--balaye[data-sect="rosiers"]').count() === 1, 'étape 4 : la zone posée balaie son secteur (Playtest 5)');
 dit((await eleve.textContent('.panneau-s')).includes('L\'Anse-au-Griffon'), 'étape 4 : un secteur décidé, le suivant à décider se présente');
 await zoner('foret', 'sauvage');
 await zoner('morris', 'hors');
@@ -343,6 +359,7 @@ dit(vus4.every(Boolean), 'étape 4 : la carte, ses choix, la conséquence et la 
 await capture(eleve, '06-trace');
 await auditer(eleve, 'équipe · étape 4, tracé et conséquence');
 await suivant(eleve);   // « Arrêter cette ligne »
+dit((await eleve.textContent('.sceau-z .sceau').catch(() => '')).includes('Ligne arrêtée'), 'étape 4 : la ligne arrêtée, un sceau se pose (Playtest 5)');
 
 // ---------------------------------------------------------------- étape 4, suite : les points de vue (étapes 4 et 5 fusionnées)
 dit((await eleve.textContent('#titre')).includes('Entendre d\'autres points de vue') && await eleve.isDisabled('#suivant')
