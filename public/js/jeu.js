@@ -34,15 +34,18 @@ export function nouvelEtat(c, nom, appareil) {
  *   aideOu, aideManque              « Où chercher » et le lien de ce qui manque, touchés
  *   blocages                        « Suivant » touché alors que l'étape n'est pas finie, par étape
  *   sansZone, changeZone            au tracé : un secteur touché puis laissé sans zone ; une zone changée
+ *   reperesRates                    à l'étape 2 : les essais ratés pour repérer le lieu d'un relevé sur la carte
  *   premiere                        le temps avant le premier geste, par étape (-1 : aucun geste avant d'en partir)
  *   bulles                          les bulles d'aide vues, le « ? » touché, « Arrêter l'aide »
- *   ligneTrace, lignePdv            la ligne arrêtée au tracé, puis après les quatre points de vue (première fois)
+ *   ligneTrace, lignePdv            la ligne arrêtée, puis celle d'après les quatre points de vue (première fois). Depuis
+ *                                   le Playtest 4, les deux moments sont dans la même étape, « Prendre position » : la
+ *                                   ligne arrêtée ouvre les points de vue (ligneArretee, plus bas)
  */
 export const nouveauxCompteurs = () => ({ retours: 0, sauts: 0, clicsVides: 0, gestesTrace: 0, gestesComp: 0,
   apresComp: [0, 0, 0, 0], premierGeste: null, t0Trace: null,
   povRelus: 0, docsLus: [], relireDocs: 0, inactif: {}, inactifN: 0, envoyees: [], revisions: {},
   aideOu: 0, aideManque: 0, blocages: {}, sansZone: 0, changeZone: 0, premiere: {},
-  bulles: { vues: 0, guide: 0, arret: 0 }, ligneTrace: null, lignePdv: null, depuis: Date.now() });
+  bulles: { vues: 0, guide: 0, arret: 0 }, ligneTrace: null, lignePdv: null, reperesRates: 0, depuis: Date.now() });
 
 /**
  * Les compteurs d'une fiche, complétés : une fiche d'avant n'a pas les nouveaux. `depuis` dit quand le journal a
@@ -70,6 +73,13 @@ export const nbVillages = (c) => c.secteurs.filter((s) => s.habite).length;
 export const decide = (e, id) => e.zones?.[id] != null || (e.historique?.[id] || []).length > 0;
 /** Les secteurs encore à décider, dans l'ordre de la carte. */
 export const aDecider = (c, e) => c.secteurs.filter((s) => !decide(e, s.id));
+
+/**
+ * La ligne est arrêtée : « Prendre position » passe aux autres points de vue (les étapes 4 et 5 fusionnées, retours
+ * d'essai des 21 et 22 déc. 2026). Aucune nouvelle clé dans la fiche : la ligne arrêtée est gardée dans le journal
+ * (compteurs.ligneTrace), et un point de vue déjà entendu le dit aussi.
+ */
+export const ligneArretee = (e) => (e?.comps || 0) > 0 || e?.compteurs?.ligneTrace != null;
 
 /**
  * Le minimum avant d'arrêter la ligne (retours des enseignant·es, Playtest 2) : il n'y a pas de bonne réponse,
@@ -123,6 +133,7 @@ export function peindre(c, e, idSecteur, outil, maintenant = Date.now()) {
   const premier = !decide(e, idSecteur);
   if (e.zones[idSecteur] === cible && !premier) return null;
   const avant = releve(c, e);
+  const dejaRompu = !!e.corridorRompu;
   const avantZone = e.zones[idSecteur];
   e.zones[idSecteur] = cible;
   // l'historique d'abord : un secteur tout juste décidé compte comme décidé dans le relevé d'après
@@ -132,14 +143,16 @@ export function peindre(c, e, idSecteur, outil, maintenant = Date.now()) {
   const nouvelles = [];
 
   // le journal de l'enseignant·e (anonyme, jamais montré à l'élève)
+  // (le tracé, puis les points de vue : deux moments de la même étape, comptés à part comme avant la fusion)
   const ici = c.etapes[e.etape].id;
   const k = e.compteurs;
-  if (ici === 'trace') {
+  const pdv = ici === 'trace' && ligneArretee(e);
+  if (ici === 'trace' && !pdv) {
     k.gestesTrace += 1;
     if (k.premierGeste == null && k.t0Trace != null) k.premierGeste = maintenant - k.t0Trace;
     if (!premier && !e.fini) k.changeZone = (k.changeZone || 0) + 1;   // une zone déjà donnée, changée : l'équipe hésite ou révise
   }
-  if (ici === 'comp') {
+  if (pdv) {
     k.gestesComp += 1;
     if (e.comps > 0) k.apresComp[e.comps - 1] += 1;
   }
@@ -156,12 +169,14 @@ export function peindre(c, e, idSecteur, outil, maintenant = Date.now()) {
   return {
     nouvelles,
     effet: {
-      id: sec.id, secteur: sec.nom, fait: sec.fait, src: sec.src, de: avantZone, a: cible, premier, etape: ici, comps: e.comps,
+      id: sec.id, secteur: sec.nom, fait: sec.fait, src: sec.src, de: avantZone, a: cible, premier, etape: ici, comps: e.comps, pdv,
       dans: apres.dans - avant.dans,
       vides: apres.vides.length - avant.vides.length,
       gardes: apres.gardes.length - avant.gardes.length,
       dehors: apres.dehors.length - avant.dehors.length,
-      corridor: apres.corridor, corridorChange: apres.corridor !== avant.corridor
+      corridor: apres.corridor, corridorChange: apres.corridor !== avant.corridor,
+      // la seule relance du tracé (retour d'essai, 21 déc. 2026) : la première fois que le corridor casse
+      relance: !dejaRompu && apres.corridor === 'rompu'
     }
   };
 }
@@ -299,11 +314,11 @@ export function analyseTextes(c, e) {
   };
 }
 
-/** Les secteurs dont la zone a changé entre la ligne arrêtée au tracé et la ligne d'après les points de vue. */
+/** Les secteurs dont la zone a changé entre la ligne arrêtée et la ligne d'après les quatre points de vue. */
 export function ligneChangee(c, e) {
   const k = e.compteurs || {};
   if (!k.ligneTrace) return null;
-  const fin = k.lignePdv || (e.atteinte > c.etapes.findIndex((x) => x.id === 'comp') ? e.zones : null);
+  const fin = k.lignePdv || (e.atteinte > c.etapes.findIndex((x) => x.id === 'trace') ? e.zones : null);
   if (!fin) return null;
   return c.secteurs.filter((s) => (k.ligneTrace[s.id] ?? null) !== (fin[s.id] ?? null)).map((s) => s.nom);
 }
@@ -354,7 +369,7 @@ export function indicateurs(c, e, maintenant = Date.now()) {
       ok: e.atteinte >= idx('bilan') ? rezone : null },
     { g: 'Apprentissage', k: 'Gestes après chaque point de vue', v: e.comps ? apresComp.join(' · ') : '' },
     { g: 'Apprentissage', k: 'Zones dans la ligne', v: e.atteinte >= idx('trace') ? String(zones) : '',
-      ok: e.atteinte >= idx('comp') ? zones >= 3 : null },
+      ok: e.atteinte > idx('trace') || ligneArretee(e) ? zones >= 3 : null },
     { g: 'Apprentissage', k: 'Corridor', v: e.atteinte >= idx('trace') ? r.corridor : '' },
     { g: 'Apprentissage', k: 'Secteurs changés après les points de vue', v: changee ? (changee.length ? `${changee.length} (${changee.join(', ')})` : '0') : '' },
     { g: 'Apprentissage', k: 'Mots par réponse (moyenne)', v: tx.n ? String(tx.motsMoy) : '' },
@@ -380,6 +395,7 @@ export function indicateurs(c, e, maintenant = Date.now()) {
     j({ g: 'Utilisabilité', k: 'Premier geste dans une étape (le plus long)', v: prMax ? `${Math.round(prMax[1] / 1000)} s (${nomEtape(prMax[0])})` : '',
       ok: prMax ? prMax[1] < 60000 : null }),
     { g: 'Utilisabilité', k: 'Clics dans le vide sur la carte', v: String(k.clicsVides || 0), ok: (k.clicsVides || 0) <= 3 },
+    j({ g: 'Utilisabilité', k: 'Lieux des relevés : essais ratés', v: e.releves.length ? String(k.reperesRates || 0) : '' }),
     { g: 'Utilisabilité', k: 'Retours en arrière', v: String(k.retours || 0), ok: (k.retours || 0) <= 2 },
     j({ g: 'Utilisabilité', k: '« Suivant » touché trop tôt', v: blocs ? `${blocs} (surtout : ${nomEtape(blocPire[0])})` : '0', ok: blocs <= 3 }),
     j({ g: 'Utilisabilité', k: 'Hésitation au tracé', v: e.atteinte >= idx('trace') ? `${k.sansZone || 0} secteur${(k.sansZone || 0) > 1 ? 's' : ''} sans zone · ${k.changeZone || 0} zone${(k.changeZone || 0) > 1 ? 's' : ''} changée${(k.changeZone || 0) > 1 ? 's' : ''}` : '' }),

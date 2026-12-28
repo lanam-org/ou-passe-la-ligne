@@ -8,11 +8,61 @@ une bande « version en cours de développement ». La version s'affiche en bas 
 Une version publiée = une étiquette git `playtest-N`, dont le message est le titre de la version. La version en
 préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l'affiche. Publier : README, « Versions ».
 
-## Playtest 4 — retours des deux premiers essais, suite · en préparation
+## Playtest 5 · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 3 (lots 2 et 3 des retours des deux premiers essais : la mise en
-contexte, les étapes 4 et 5 fusionnées, le choc gardé pour 1970, le repérage des relevés ; puis le décor, le pion qui
-voyage et « Créer ma propre enquête »).
+À `…/dev/` seulement : le travail après Playtest 4.
+
+## Playtest 4 — retours des deux premiers essais, suite · 28 décembre 2026
+
+Étiquette `playtest-4`. Les lots 2 et 3 des retours des deux premiers essais de la ronde 2 (entretiens du 21 et du
+22 décembre 2026).
+
+Lot 2 (la structure, côté équipes) :
+
+- **Sept étapes au lieu de huit** : « Prendre position » réunit le tracé et les autres points de vue (anciennes
+  étapes 4 et 5). On trace, on arrête la ligne, puis les quatre points de vue arrivent, chacun avec son propre bouton
+  (« Entendre le point de vue suivant »), séparé du bouton du bas qui change d'étape. La mesure « ligne avant / après
+  les points de vue » est gardée telle quelle (ligne arrêtée, puis ligne après le quatrième point de vue). Les
+  minutes des deux anciennes étapes s'additionnent ; une version de l'enseignant·e enregistrée avant suit d'elle-même.
+  Deux périodes : la coupure conseillée passe après le dossier (étape 3).
+- **« Où sommes-nous ? »** : avant la question du jeu, un écran court et la carte du Québec (Forillon au bout de la
+  péninsule gaspésienne ; ce qu'est un parc national ; tout est réel, sauf la garde-parc). Données de la carte :
+  Natural Earth (domaine public).
+- **Le tracé** : il commence par deux encadrés, le corridor écologique défini et la règle de 1970 (« la loi […]
+  interdisait de pouvoir conserver des familles dans le parc »), donnée comme information, pas comme règle du jeu ;
+  repliés après le premier secteur. Chaque zone du menu a un exemple concret (des falaises aux plantes rares, la
+  forêt et ses sentiers, un camping, la ville de Banff). Une seule relance : la première fois que le corridor casse.
+- **Après chaque point de vue** : « Changez-vous votre tracé ? », avec les secteurs que ce point de vue touche (des
+  boutons, et un contour en tirets sur la carte). Le quatrième (Gespe'gewa'gi) dit qu'il ne se règle pas en changeant
+  une zone.
+- **Le choc gardé pour l'étape 5** : à l'étape 2, les familles sont là, leur départ reste caché. Le relevé 4 dit les
+  maisons sans leur incendie ; le relevé 5 devient « Les terres à bois ». Le laissez-passer (l'ancien relevé 5 et le
+  document « Un laissez-passer… en 2010 ») passe à l'étape 5, dans « Et les familles, après ? », avec ses deux
+  questions (5.3 et 5.4). Le dossier compte donc onze documents.
+- **L'étape 2** : les six relevés dans une liste, en haut à droite ; chacun se lit, puis son lieu se repère sur la
+  carte (le nord, l'ouest, la côte ; un indice après deux essais ratés). Le jeton se pose sur le lieu trouvé, et le
+  pion de l'équipe y saute. Les questions restent sous la carte, toujours au même endroit ; une question à venir garde
+  sa place et dit ce qui l'amène. Le journal compte les essais ratés.
+- **« Pour aller plus loin »** : à chaque étape, les questions facultatives sont à part, en bas, dans un encadré qui
+  dit qu'elles ne bloquent rien.
+- **L'étape 3** : avant « Voir le verdict », l'équipe dit pourquoi ses trois documents (nouvelle question 3.2, requise
+  en 50 et 100 min, facultative en 35 min) ; le verdict rappelle ce qu'elle avait écrit.
+
+Lot 3 :
+
+- **Jeanne plus vivante** : ses répliques réécrites ; elle réagit à la ligne qui se dessine, au tri des documents,
+  et a une réplique par relevé et par point de vue (personnage fictif : ses souvenirs aussi).
+- **Un décor par lieu** : six petits dessins originaux en tête des relevés (la pointe de la presqu'île, Grande-Grave
+  et ses vigneaux, le passage dans la forêt, une rue de village, les terres à bois, le lever du soleil au
+  Cap-Bon-Ami), dans les couleurs neutres de la charte.
+- **Le pion qui voyage** : sur la carte de Forillon, de relevé en relevé.
+- **« Créer ma propre enquête »**, première version (`enquete.html`, depuis « Plus d'outils ») : le modèle vide d'une
+  enquête sur un autre territoire protégé, en sept parties qui suivent le jeu (le territoire et sa question, « Où
+  sommes-nous ? », le territoire autochtone, de 3 à 8 secteurs et le corridor, de 3 à 6 relevés et leur lieu, de 6 à 12
+  documents à trier, de 2 à 4 points de vue, la vraie décision et sa chronologie). La carte se dessine d'office (des
+  cases). La page dit ce qui manque pour jouer ; une fois complète, « Essayer comme une équipe » joue l'enquête dans
+  l'aperçu des équipes. Le brouillon reste dans le navigateur, et s'exporte ou s'importe en fichier. À venir : jouer
+  une enquête créée en séance, avec une classe.
 
 ## Playtest 3 — retours des deux premiers essais · 27 décembre 2026
 

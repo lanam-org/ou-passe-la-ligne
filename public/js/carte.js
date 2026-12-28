@@ -65,10 +65,14 @@ function maison(x, y, etatV) {
  * @param e   l'état de l'équipe
  * @param o   { releves: bool (les jetons des relevés), jetonNeuf: indice du relevé lu à l'instant, cliquable: bool,
  *              choisi: id du secteur choisi, neutre: bool (avant le tracé : le territoire sans zones),
- *              mini: bool, titre: texte de l'étiquette (lecteur d'écran), sansLegende: bool }
+ *              mini: bool, titre: texte de l'étiquette (lecteur d'écran), sansLegende: bool,
+ *              touches: ids des secteurs qu'un point de vue touche (un contour en tirets),
+ *              seulsLus: bool (seulement les jetons des relevés déjà repérés), reperer: bool (les secteurs et le nom
+ *              Gespe'gewa'gi se touchent pour repérer le lieu d'un relevé), pion: { a, de, emoji } (le pion de l'équipe
+ *              sur le jeton du relevé a, qui saute depuis celui du relevé de) }
  */
 export function carte(c, e, o = {}) {
-  const { releves: avecReleves = false, cliquable = false, choisi = null, neutre = false, mini = false } = o;
+  const { releves: avecReleves = false, cliquable = false, choisi = null, neutre = false, mini = false, reperer = false } = o;
 
   const fill = (s) => {
     if (neutre) return 'var(--terre)';
@@ -86,6 +90,9 @@ export function carte(c, e, o = {}) {
 
   const zones = c.secteurs.map((s) => {
     const hors = !neutre && decide(e, s.id) && !e.zones[s.id];
+    // repérer le lieu d'un relevé (étape 2) : chaque secteur se touche, sans rien dire de plus que son nom
+    if (reperer) return `<path class="sect sect--reperer" d="${s.d}" data-reperer="${s.id}" fill="${fill(s)}" stroke="var(--surface)"
+      stroke-width="2.5" stroke-linejoin="round" role="button" tabindex="0" aria-label="${esc(s.nom)}"><title>${esc(s.nom)}</title></path>`;
     return `<path class="sect${s.id === choisi ? ' sect--choisi' : ''}" d="${s.d}" ${cliquable ? `data-sect="${s.id}"` : ''}
       fill="${fill(s)}" stroke="${hors ? 'var(--fort)' : 'var(--surface)'}" stroke-width="2.5" stroke-linejoin="round"
       ${hors ? 'stroke-dasharray="5 4"' : ''}
@@ -96,8 +103,14 @@ export function carte(c, e, o = {}) {
   const sc = choisi && c.secteurs.find((s) => s.id === choisi);
   const contour = sc ? `<path d="${sc.d}" fill="none" stroke="var(--encre)" stroke-width="4" stroke-linejoin="round" pointer-events="none"/>
     <path d="${sc.d}" fill="none" stroke="var(--surface)" stroke-width="1.5" stroke-dasharray="4 4" stroke-linejoin="round" pointer-events="none"/>` : '';
+  // les secteurs que le point de vue affiché touche (« Changez-vous votre tracé ? ») : un contour en tirets, sans couleur de sens
+  const touches = (o.touches || []).map((id) => c.secteurs.find((s) => s.id === id)).filter((s) => s && s.id !== choisi)
+    .map((s) => `<path class="sect-touche" d="${s.d}" fill="none" stroke="var(--encre)" stroke-width="2.5" stroke-dasharray="7 5"
+      stroke-linejoin="round" pointer-events="none"/>`).join('');
 
-  const maisons = c.secteurs.filter((s) => s.habite && MAISONS[s.id]).map((s) => maison(...MAISONS[s.id], etatVillage(c, e, s, neutre))).join('');
+  // la maison d'un village : sa place dans le contenu (une enquête créée par l'enseignant·e), sinon celle du schéma
+  const place = (s) => s.maison || MAISONS[s.id];
+  const maisons = c.secteurs.filter((s) => s.habite && place(s)).map((s) => maison(...place(s), etatVillage(c, e, s, neutre))).join('');
 
   // le nom écrit sur la carte : déjà dit par le secteur lui-même (aria-label), pas deux fois au lecteur d'écran
   const noms = mini ? '' : c.secteurs.map((s) =>
@@ -109,8 +122,17 @@ export function carte(c, e, o = {}) {
   const etatLien = (id) => (neutre ? 'continu' : !decide(e, id) ? 'à décider' : !e.zones[id] ? 'rompu'
     : ['preservation', 'sauvage'].includes(e.zones[id]) ? 'continu' : 'affaibli');
   const pire = (a, b) => ['rompu', 'à décider', 'affaibli', 'continu'].find((x) => [a, b].includes(x));
-  const eMorris = etatLien('morris');
-  const liens = [[[6, 226], [92, 232], eMorris], [[92, 232], [300, 224], pire(eMorris, etatLien('foret'))]];
+  // Forillon : de la Gaspésie à Rivière-Morris, puis à la forêt ; une enquête créée : ses segments (contenu, carte.liens),
+  // chacun aussi abîmé que le pire des secteurs déjà traversés
+  const G = c.carte || {};
+  let liens;
+  if (G.liens) {
+    let cumul = 'continu';
+    liens = G.liens.map(([a, b, sid]) => { cumul = pire(cumul, etatLien(sid)); return [a, b, cumul]; });
+  } else {
+    const eMorris = etatLien('morris');
+    liens = [[[6, 226], [92, 232], eMorris], [[92, 232], [300, 224], pire(eMorris, etatLien('foret'))]];
+  }
   const trait = liens.map(([a, b, x]) => {
     const coul = x === 'continu' ? 'var(--env)' : x === 'affaibli' ? 'var(--eco)' : x === 'rompu' ? 'var(--action)' : 'var(--pale)';
     const tiret = x === 'continu' ? '0' : x === 'affaibli' ? '3 5' : x === 'rompu' ? '7 6' : '2 4';
@@ -118,23 +140,29 @@ export function carte(c, e, o = {}) {
     // du fond, dessous : le trait se lit sur le vert foncé de la préservation, dans les trois affichages.
     const l = `x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-dasharray="${tiret}" stroke-linecap="round" pointer-events="none"`;
     return `<line ${l} stroke="var(--surface)" stroke-width="7"/><line ${l} stroke="${coul}" stroke-width="3.5"/>`;
-  }).join('') + (mini ? '' : `<text class="carte-corr" x="170" y="243" aria-hidden="true">corridor ${neutre ? '' : esc(corridor)}</text>`);
+  }).join('') + (mini || !liens.length ? '' : `<text class="carte-corr" x="${G.corrTexte?.[0] ?? 170}" y="${G.corrTexte?.[1] ?? 243}" aria-hidden="true">corridor ${neutre ? '' : esc(corridor)}</text>`);
 
   // Gespe'gewa'gi entoure TOUS les secteurs, dedans comme dehors : la ligne de
   // l'équipe ne le découpe pas, parce qu'elle ne parle pas de la même chose.
-  const enveloppe = e.gespeg ? `
-    <path d="M0,84 L150,90 L300,110 L404,160 L452,238 L404,290 L292,326 L150,352 L0,364"
+  // (une enquête créée nomme son territoire ancestral, ou n'en dessine pas : G.enveloppe)
+  const env = G.enveloppe === undefined ? { d: 'M0,84 L150,90 L300,110 L404,160 L452,238 L404,290 L292,326 L150,352 L0,364',
+    nom: 'GESPE\'GEWA\'GI', sous: 'territoire Mi\'gmaq · depuis des temps immémoriaux' } : G.enveloppe;
+  const enveloppe = e.gespeg && env ? `
+    <path d="${env.d}"
       fill="none" stroke="var(--gespeg)" stroke-width="3" stroke-dasharray="11 7"
       stroke-linejoin="round" pointer-events="none" opacity=".92"/>
-    ${mini ? '' : `<text x="150" y="62" class="mono" font-size="12" fill="var(--gespeg)" pointer-events="none"
-      font-weight="600">GESPE'GEWA'GI</text>
-    <text x="150" y="76" font-size="10" fill="var(--gespeg)" pointer-events="none">territoire Mi'gmaq · depuis des temps immémoriaux</text>`}` : '';
+    ${mini ? '' : `<g ${reperer ? `class="reperer-g" data-reperer="gespeg" role="button" tabindex="0" aria-label="${esc(env.titre || env.nom)}"` : 'pointer-events="none"'}>
+      ${reperer ? '<rect x="142" y="48" width="196" height="34" rx="6" class="reperer-zone"/>' : ''}
+      <text x="150" y="62" class="mono" font-size="12" fill="var(--gespeg)" pointer-events="none"
+      font-weight="600">${esc(env.nom)}</text>
+    ${env.sous ? `<text x="150" y="76" font-size="10" fill="var(--gespeg)" pointer-events="none">${esc(env.sous)}</text>` : ''}</g>`}` : '';
 
   // Les relevés, comme des jetons posés sur le plateau : blancs et numérotés tant qu'ils restent à faire, retournés
   // (vert) une fois lus, avec un petit ✓ ; ils gardent leur numéro (retour d'essai, 22 déc. 2026) ; le jeton qu'on
   // vient de lire se retourne une fois (o.jetonNeuf).
   const pins = avecReleves ? c.releves.map((a, i) => {
     const vu = e.releves.includes(i);
+    if (o.seulsLus && !vu) return '';   // à l'étape 2, un jeton se pose quand l'équipe a trouvé le lieu
     return `<g class="pin jeton${vu ? ' jeton--lu' : ''}${o.jetonNeuf === i ? ' jeton--neuf' : ''}" data-releve="${i}" role="button" tabindex="0" aria-pressed="${vu}"
       aria-label="Relevé ${i + 1}${vu ? ` (lu) : ${esc(a.t)}` : ''}"><title>Relevé ${i + 1}${vu ? ` : ${esc(a.t)}` : ''}</title>
       <circle class="jeton-ep" cx="${a.cx}" cy="${a.cy + 3}" r="16"/>
@@ -146,26 +174,41 @@ export function carte(c, e, o = {}) {
     </g>`;
   }).join('') : '';
 
+  // Le pion de l'équipe (son animal ; un pion dessiné dans l'aperçu), au-dessus du jeton du dernier lieu repéré ; il
+  // saute depuis le lieu d'avant (retour d'essai, 21 déc. 2026 : « le pion pourrait voyager sur la carte »)
+  const pn = o.pion && c.releves[o.pion.a];
+  const pd = o.pion && o.pion.de != null ? c.releves[o.pion.de] : pn;
+  const pion = pn ? (() => {
+    const x1 = pn.cx, y1 = pn.cy - 31, x0 = pd.cx, y0 = pd.cy - 31;
+    const corps = o.pion.emoji ? `<text class="carte-pion-e" x="0" y="6" text-anchor="middle">${esc(o.pion.emoji)}</text>`
+      : '<g fill="var(--primaire)"><circle cx="0" cy="-4" r="4.5"/><path d="M-7,9 Q-7,-1 0,-1 Q7,-1 7,9 Z"/></g>';
+    return `<g class="carte-pion${pd === pn ? ' carte-pion--fixe' : ''}" aria-hidden="true" pointer-events="none"
+      style="--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--xm:${(x0 + x1) / 2}px;--ym:${Math.min(y0, y1) - 40}px">
+      <circle r="13" class="carte-pion-f"/>${corps}</g>`;
+  })() : '';
+
   // Une image en lecture seule ; un groupe dès qu'elle contient des secteurs ou des relevés à toucher
   // (une « image » ne peut pas contenir de boutons : les lecteurs d'écran ne les verraient pas).
-  const role = cliquable || avecReleves ? 'group' : 'img';
-  const etiquette = o.titre || (neutre ? 'Carte schématique de la presqu\'île de Forillon en 1970 : sept secteurs, six villages habités'
+  const role = cliquable || avecReleves || reperer ? 'group' : 'img';
+  const etiquette = o.titre || (neutre ? c.textes?.carteTitre || 'Carte schématique de la presqu\'île de Forillon en 1970 : sept secteurs, six villages habités'
     : `Carte schématique de votre ligne : ${r.dans} secteur${r.dans > 1 ? 's' : ''} sur ${r.total} dans le parc, ${r.vides.length} village${r.vides.length > 1 ? 's' : ''} vidé${r.vides.length > 1 ? 's' : ''}, corridor ${corridor}`);
   const svg = `<svg class="carte${mini ? ' carte--mini' : ''}" viewBox="0 0 460 380" role="${role}" aria-label="${esc(etiquette)}">
     ${MOTIFS}
     <rect x="0" y="0" width="460" height="380" fill="var(--mer)"/>
-    <path d="M0,96 L40,108 L40,332 L0,344 Z" fill="var(--terre)" pointer-events="none"/>
-    ${mini ? '' : `<text x="22" y="150" class="mono" font-size="9" fill="var(--roche)" text-anchor="middle"
+    <path d="${G.terre || 'M0,96 L40,108 L40,332 L0,344 Z'}" fill="var(--terre)" pointer-events="none"/>
+    ${mini ? '' : G.etiquettes ? G.etiquettes.map((x) => `<text x="${x.x}" y="${x.y}" class="mono" font-size="10" fill="var(--roche)">${esc(x.t)}</text>`).join('')
+    : `<text x="22" y="150" class="mono" font-size="9" fill="var(--roche)" text-anchor="middle"
       transform="rotate(-90 22 150)" pointer-events="none">GASPÉSIE</text>
     <text x="230" y="36" class="mono" font-size="10" fill="var(--roche)">GOLFE DU SAINT-LAURENT</text>
     <text x="300" y="366" class="mono" font-size="10" fill="var(--roche)">BAIE DE GASPÉ</text>`}
-    ${zones}${contour}${trait}${maisons}${enveloppe}${noms}${pins}
+    ${zones}${touches}${contour}${trait}${maisons}${enveloppe}${noms}${pins}${pion}
     ${mini ? '' : `<g transform="translate(414,36)" aria-hidden="true"><path d="M0,-16 L5,4 L0,0 L-5,4 Z" fill="var(--encre)"/>
       <text x="0" y="18" text-anchor="middle" class="mono" font-size="9" fill="var(--doux)">N</text></g>`}
   </svg>`;
 
   if (o.sansLegende || mini) return svg;
-  return svg + legende(c, e, { neutre, bascule: cliquable || avecReleves, court: o.legendeCourte });
+  // o.entre : ce qui se lit juste sous la carte, avant la légende (au tracé : la conséquence du dernier geste)
+  return svg + (o.entre || '') + legende(c, e, { neutre, bascule: cliquable || avecReleves, court: o.legendeCourte });
 }
 
 /**
@@ -184,6 +227,9 @@ export function legendeComplete(c, e) {
 
 /** Sous la carte : ce que veulent dire les maisons et le trait ; Gespe'gewa'gi à afficher ou masquer. */
 function legende(c, e, { neutre, bascule, court = false }) {
+  const G = c.carte || {};
+  const env = G.enveloppe === undefined ? { nom: 'Gespe\'gewa\'gi' } : G.enveloppe;
+  const nomEnv = env ? env.titre || env.nom : '';
   return `<div class="legende">
       <span><svg width="18" height="16" viewBox="-9 -8 18 18" aria-hidden="true">${maison(0, 0, 'habite')}</svg> village habité</span>
       ${neutre ? '' : `<span><svg width="18" height="16" viewBox="-9 -8 18 18" aria-hidden="true">${maison(0, 0, 'vide')}</svg> village vidé</span>
@@ -191,13 +237,16 @@ function legende(c, e, { neutre, bascule, court = false }) {
       <span><i style="border-top:3px solid var(--env)" aria-hidden="true"></i> corridor continu</span>
       ${neutre ? '' : `<span><i style="border-top:3px dashed var(--eco)" aria-hidden="true"></i> affaibli</span>
       <span><i style="border-top:3px dashed var(--action)" aria-hidden="true"></i> rompu</span>`}
-      ${bascule ? `<button class="bascule" data-gespeg="1" aria-pressed="${e.gespeg}">
+      ${bascule && env ? `<button class="bascule" data-gespeg="1" aria-pressed="${e.gespeg}">
         <i style="border-top:3px dashed var(--gespeg);width:16px" aria-hidden="true"></i>
-        Gespe'gewa'gi : ${e.gespeg ? 'affiché' : 'masqué'}</button>` : ''}
+        ${esc(nomEnv)} : ${e.gespeg ? 'affiché' : 'masqué'}</button>` : ''}
     </div>
-    ${court ? '<p class="avert avert--court">Carte schématique : positions justes, pas les formes ni les tailles.</p>'
-    : `<p class="avert">Carte schématique : les positions sont justes, pas les formes ni les tailles. Les six villages
-      sont les principaux secteurs expropriés en 1970, selon Parcs Canada.</p>`}`;
+    ${G.note ? `<p class="avert${court ? ' avert--court' : ''}">${esc(G.note)}</p>`
+    : court ? '<p class="avert avert--court">Carte schématique : positions justes, pas les formes ni les tailles.</p>'
+    : `<p class="avert">Carte schématique : les positions sont justes, pas les formes ni les tailles. ${neutre
+      // avant la décision de 1970, rien ne dit encore le départ des familles (le choc reste pour l'étape 5)
+      ? 'Les six villages sont les principaux du territoire en 1970, selon Parcs Canada.'
+      : 'Les six villages sont les principaux secteurs expropriés en 1970, selon Parcs Canada.'}</p>`}`;
 }
 
 /**
@@ -207,7 +256,7 @@ function legende(c, e, { neutre, bascule, court = false }) {
  */
 export function panneauSecteur(c, e, id) {
   const s = id && c.secteurs.find((x) => x.id === id);
-  const liste = `<div class="choix-liste" role="group" aria-label="Les sept secteurs">${c.secteurs.map((x) => {
+  const liste = `<div class="choix-liste" role="group" aria-label="Les ${c.secteurs.length} secteurs">${c.secteurs.map((x) => {
     const d = decide(e, x.id);
     return `<button type="button" class="choix-sect${d ? '' : ' choix-sect--decider'}" data-sect="${x.id}" aria-pressed="${x.id === id}">
       <b>${esc(x.nom)}</b><small>${d ? esc(nomZone(c, e.zones[x.id])) : 'à décider'}</small></button>`;
@@ -224,17 +273,20 @@ export function panneauSecteur(c, e, id) {
     const nom = z === 'hors' ? 'Hors de la ligne' : c.zones[z].nom;
     const motif = z === 'hors' ? 'var(--sable)' : c.zones[z].motif;
     const suite = !s.habite ? '' : (z === 'hors' || c.zones[z].habite) ? 'le village reste' : 'le village est vidé';
+    // un exemple concret pour chaque zone (retour d'essai, 22 déc. 2026 : « c'est quoi, du plein air ? »)
+    const ex = z === 'hors' ? c.position?.horsEx : c.zones[z].ex;
     return `<button type="button" class="choix-z${z === zActuelle ? ' choix-z--on' : ''}" data-zone="${z}" aria-pressed="${z === zActuelle}">
       <svg width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="4" fill="${motif}"
         stroke="${z === 'hors' ? 'var(--fort)' : 'var(--z-trait)'}" stroke-width="1.5" ${z === 'hors' ? 'stroke-dasharray="3 2"' : ''}/></svg>
-      <span><b>${esc(nom)}</b><small>${esc(REGLES[z])}</small></span>
+      <span><b>${esc(nom)}</b><small>${esc(REGLES[z])}</small>${ex ? `<small class="choix-ex">${esc(ex)}</small>` : ''}</span>
       ${suite ? `<em class="choix-suite${suite.includes('vidé') ? ' choix-suite--vide' : ''}">${suite}</em>` : ''}</button>`;
   }).join('');
   return `<div class="panneau-s">
     <p class="choix-sur">Secteur choisi</p>
     <h3 class="choix-t">${esc(s.nom)}</h3>
-    <p class="choix-h">${s.habite ? 'Un village habité en 1970.' : 'La forêt, sans village.'} ${zActuelle ? `Votre choix : <b>${esc(nomZone(c, e.zones[s.id]))}</b>.` : 'Pas encore décidé.'}</p>
+    <p class="choix-h">${s.habite ? c.textes?.habitesEn || 'Un village habité en 1970.' : c.textes?.sansVillage || 'La forêt, sans village.'} ${zActuelle ? `Votre choix : <b>${esc(nomZone(c, e.zones[s.id]))}</b>.` : 'Pas encore décidé.'}</p>
     <div class="choix-g" role="group" aria-label="La zone de ${esc(s.nom)}">${choix}</div>
+    ${c.position?.exSource ? `<p class="ref-src choix-src">Exemples : ${esc(c.position.exSource)}</p>` : ''}
     <p class="choix-fait">${esc(s.fait)}</p>
     <details class="choix-autres"><summary>Choisir un autre secteur</summary>${liste}</details>
   </div>`;
@@ -259,15 +311,18 @@ export function blocReleve(c, e, court = false) {
       <span class="v ${r.gardes.length ? 'v--ok' : ''}">${r.gardes.length}</span></div>
     <div class="l"><span class="k">Corridor écologique</span><span class="v ${cls}">${esc(r.corridor)}</span></div>
     ${court ? '' : `<div class="l"><span class="k">Visiteurs</span><span class="v" style="font-size:13.5px">${r.visiteurs}</span></div>
-    <div class="l"><span class="k">Territoire ancestral Mi'gmaq</span>
-      <span class="v" style="font-size:14px;color:var(--gespeg)">non découpé</span></div>`}
+    ${c.textes && !c.textes.territoireAncestral ? '' : `<div class="l"><span class="k">${esc(c.textes?.territoireAncestral || 'Territoire ancestral Mi\'gmaq')}</span>
+      <span class="v" style="font-size:14px;color:var(--gespeg)">non découpé</span></div>`}`}
   </div>
-  ${court ? '' : `<p class="avert" style="margin-top:11px">La dernière ligne ne bouge jamais :
-    Gespe'gewa'gi couvre les sept secteurs, dedans comme dehors.</p>`}`;
+  ${court || (c.textes && !c.textes.ancestralNote) ? '' : `<p class="avert" style="margin-top:11px">La dernière ligne ne bouge jamais :
+    ${esc(c.textes?.ancestralNote || 'Gespe\'gewa\'gi couvre les sept secteurs, dedans comme dehors.')}</p>`}`;
 }
 
-/** La conséquence du dernier geste, en clair et tout de suite, avec un fait réel. */
-export function effetRecent(c, effet) {
+/**
+ * La conséquence du dernier geste, en clair et tout de suite, avec un fait réel. `relance` : la seule relance du
+ * tracé, dite la première fois que le corridor casse (retour d'essai, 21 déc. 2026).
+ */
+export function effetRecent(c, effet, relance = '') {
   if (!effet) return `<p class="avert">Chaque secteur que vous décidez affiche ici ce que ça change.</p>`;
   const bouts = [];
   const signe = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
@@ -284,5 +339,6 @@ export function effetRecent(c, effet) {
     <p class="effet-t">${quoi}</p>
     <div class="effet-c">${bouts.join('') || '<span class="ch">rien d\'autre ne bouge</span>'}</div>
     <p class="effet-f">${esc(effet.fait)}</p>
+    ${effet.relance && relance ? `<p class="relance" role="note">${esc(relance)}</p>` : ''}
   </div>`;
 }

@@ -31,7 +31,7 @@ const surligne = (t) => esc(texte(t)).replace(REPERES, (m) => `<mark>${m}</mark>
 const norme = (t) => texte(t).replace(/\s+/g, ' ').trim();   // deux formulations qui ne diffèrent que par les espaces
 const etape = (id) => { const x = c.etapes.find((e) => e.id === id); return x ? `Étape ${x.n} · ${x.t}` : ''; };
 // le chiffre d'une question dit son étape (F7.x : le retour sur la démarche ; F8.x : « Agir aujourd'hui »), comme reglages.js
-const ETAPE_DU_CHIFFRE = { 1: 'arrivee', 2: 'marche', 3: 'dossier', 4: 'trace', 5: 'comp', 6: 'bilan', 7: 'debrief', 8: 'agir' };
+const ETAPE_DU_CHIFFRE = { 1: 'arrivee', 2: 'marche', 3: 'dossier', 4: 'trace', 5: 'trace', 6: 'bilan', 7: 'debrief', 8: 'agir' };
 const etapeQuestion = (q) => q.etape || ETAPE_DU_CHIFFRE[q.id[1]] || c.etapes[Number(q.id[1]) - 1]?.id;
 
 const remarques = '<div class="rem"><p>Vos remarques</p><div class="lignes"></div></div>';
@@ -59,7 +59,7 @@ const documents = c.documents.filter(touche).map((d) => passage({
     <p class="verdict"><b>Verdict affiché après le tri (${d.utile ? 'utile' : 'hors sujet'})</b> : ${surligne(d.v)}</p>${copies(d.copie)}${questionsLiees(d.sert)}`
 }));
 const pointsDeVue = c.complications.filter(touche).map((x) => passage({
-  ou: `${etape('comp')} · ${texte(x.sur)}`, titre: x.t,
+  ou: `${etape('trace')} · les autres points de vue · ${texte(x.sur)}`, titre: x.t,
   corps: `<p class="x">${surligne(x.x)}</p><p class="consigne"><b>La consigne</b> : ${surligne(x.quoi)}</p>
     <p class="src">Source citée : ${esc(x.s)}</p>${copies(x.copie)}${questionsLiees(x.sert)}`
 }));
@@ -90,7 +90,7 @@ const INTERFACE = [
   { ou: 'La carte, étapes 2 à 5 : la couche Gespe\'gewa\'gi, affichée au départ', fichier: 'js/carte.js',
     texte: 'Sur la carte dessinée : « GESPE\'GEWA\'GI — territoire mi\'gmaq · depuis des temps immémoriaux », un trait qui entoure les sept secteurs, dedans comme dehors de la ligne de l\'équipe. Un bouton l\'affiche ou la masque : « Gespe\'gewa\'gi : affiché » / « masqué ».',
     preuves: ['GESPE\'GEWA\'GI', 'territoire mi\'gmaq · depuis des temps immémoriaux', 'Gespe\'gewa\'gi : '] },
-  { ou: 'Le relevé de la ligne, à côté de la carte (étapes 4 et 5)', fichier: 'js/carte.js',
+  { ou: 'Le relevé de la ligne, à côté de la carte (étape 4)', fichier: 'js/carte.js',
     texte: 'Une ligne du relevé : « Territoire ancestral mi\'gmaq : non découpé ». Dessous : « La dernière ligne ne bouge jamais : Gespe\'gewa\'gi couvre les sept secteurs, dedans comme dehors. »',
     preuves: ['Territoire ancestral mi\'gmaq', 'Gespe\'gewa\'gi couvre les sept secteurs, dedans comme dehors.'] }
 ];

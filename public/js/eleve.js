@@ -20,7 +20,7 @@ import { $, esc, typo, messageErreur, validationEnFrancais, icone } from './outi
 import * as J from './jeu.js';
 import * as Rg from './reglages.js';
 import { NOMS_EQUIPES, EMOJIS_EQUIPES, texteRetour, retourDe, rejoindre, cheminSeance, cheminEquipe, normaliserCode, codeValide, expiration, CLE_APERCU } from './seance.js';
-import { etat, ui, page, appliquerReglages, idx, avisActif, etapesVisibles, remettreUi } from './eleve/etat.js';
+import { etat, ui, page, appliquerReglages, idx, avisActif, etapesVisibles, remettreUi, enEnquete } from './eleve/etat.js';
 import { ECRANS, gabarit, rendreFin } from './eleve/ecrans.js';
 import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante } from './eleve/questions.js';
 import { signalLu, relireAnnonces, dire, direEffet, sansBalises, fermerBravo, annoncer, bravosRecus, rendreSignal } from './eleve/annonces.js';
@@ -159,7 +159,7 @@ function entrerApercu() {
   let lu = null;
   try { lu = JSON.parse(localStorage.getItem(CLE_APERCU) || 'null'); } catch { /* vide : le jeu d'origine */ }
   etat.apercu = true;
-  appliquerReglages(lu?.config || null);
+  appliquerReglages(enEnquete ? null : lu?.config || null);   // une enquête créée : ses questions, sans les réglages de Forillon
   const E = J.nouvelEtat(etat.c, 'Aperçu', 'apercu');
   E.atteinte = etat.c.etapes.length - 1;
   const etape = Number(params.get('etape'));   // depuis le détail d'une équipe : l'étape où elle se trouve
@@ -167,8 +167,9 @@ function entrerApercu() {
   Object.assign(etat, { code: null, idEq: 'apercu', E, S: { etat: 'ouverte', config: lu?.config || null, chrono: null } });
   $('#retour-accueil').hidden = true;
   document.body.dataset.ecran = 'jeu';
-  $('#app').innerHTML = `<div class="apercu-bande" role="status"><p><b>Aperçu enseignant·e</b> : le jeu tel que les équipes le
-      voient, avec vos réglages. Rien n'est enregistré. Toutes les étapes sont ouvertes : touchez une case du sentier, en haut, pour y aller.</p>
+  $('#app').innerHTML = `<div class="apercu-bande" role="status"><p>${enEnquete
+      ? `<b>Aperçu de votre enquête</b> : « ${esc(etat.c.enquete?.titre || '')} », le brouillon gardé dans ce navigateur. Rien n'est enregistré.`
+      : '<b>Aperçu enseignant·e</b> : le jeu tel que les équipes le voient, avec vos réglages. Rien n\'est enregistré.'} Toutes les étapes sont ouvertes : touchez une case du sentier, en haut, pour y aller.</p>
       <button class="btn btn--f btn--s" type="button" data-fermer-apercu>${icone('croix')} Fermer l'aperçu</button></div>` + gabarit();
   $('#equipe').textContent = 'Aperçu enseignant·e';
   rendre();
@@ -230,7 +231,8 @@ function rendre() {
   const actif = document.activeElement?.dataset?.rep
     ? { id: document.activeElement.dataset.rep, a: document.activeElement.selectionStart, b: document.activeElement.selectionEnd } : null;
 
-  $('#titre').textContent = v.titre || e.t;
+  // « Prendre position » a deux moments (tracer, puis entendre les autres points de vue) : le second titre les nomme
+  $('#titre').innerHTML = esc(v.titre || e.t) + (v.sousTitre ? ` <small class="titre-s">· ${esc(v.sousTitre)}</small>` : '');
   $('#bandeau-q').hidden = !!v.sansBandeau;   // l'écran « La question du jeu » la montre déjà, en grand
   majMinutes();
   $('#guide-txt').innerHTML = typo(v.guide);
@@ -260,7 +262,7 @@ function rendre() {
       : '<p class="hint">Aucun cette fois-ci : ils viennent en faisant, pas en réussissant.</p>'}</div>`;
   // ce que l'équipe a rassemblé (des cases qui se remplissent), au bas du carnet, des relevés au retour sur la démarche
   const blocs = [...(v.carnet || []).map((b) => b.brut ?? `<div class="bloc"><h3>${esc(b.t)}</h3>${b.h}</div>`), mentions];
-  if (blocs.some((b) => b.trim()) && ['marche', 'dossier', 'trace', 'comp', 'debrief'].includes(e.id)) {
+  if (blocs.some((b) => b.trim()) && ['marche', 'dossier', 'trace', 'debrief'].includes(e.id)) {
     blocs.push(collecte(c, E, ui.collecte));
   }
   ui.collecte = comptes(c, E);
@@ -283,7 +285,8 @@ function retenue() {
   const r = S?.rythme;
   if (!r || etat.apercu || !E || E.fini || S.etat === 'fermee') return false;
   const e = c.etapes[E.etape];
-  if (e.id === 'avis' || (e.id === 'dossier' && !E.juge) || (e.id === 'comp' && E.comps < c.complications.length)) return false;
+  // ce qui se fait dans l'étape reste possible : juger les documents, arrêter la ligne (puis entendre les points de vue)
+  if (e.id === 'avis' || (e.id === 'dossier' && !E.juge) || (e.id === 'trace' && !J.ligneArretee(E))) return false;
   if (e.id === 'arrivee' && ECRANS.arrivee().ecran) return false;   // « La question du jeu » et l'avant font partie de l'arrivée
   return E.etape >= r.etape;
 }
@@ -337,6 +340,7 @@ function majPied(v) {
   const manque = !v.peut && v.hint && v.lien !== false && reponseManquante();
   $('.pied')?.classList.toggle('pied--attend', !!attend);
   $('#hint').innerHTML = attend ? '<span class="attend">En attente de votre enseignant·e : c\'est fait, elle ou il ouvrira l\'étape suivante.</span>'
+    : v.versPov && v.hint ? `<button type="button" class="lien lien-manque" data-vers-pov>${esc(v.hint)}</button>`
     : manque ? `<button type="button" class="lien lien-manque" data-aller="${esc(manque.id)}">${esc(v.hint)}</button>`
       : esc(v.hint || '');
 }
@@ -447,11 +451,11 @@ document.addEventListener('click', async (ev) => {
   const { c, E, S, code } = etat;
   if (!E) return;
   // le journal : un geste dans l'étape (la scène ou le carnet ; pas la barre du bas), l'aide « Où chercher »
-  if (ev.target.closest('#scene :is(button, textarea, summary, [data-sect], [data-releve]), #carnet :is(button, textarea, summary)')) premierGeste();
+  if (ev.target.closest('#scene :is(button, textarea, summary, [data-sect], [data-releve], [data-reperer]), #carnet :is(button, textarea, summary)')) premierGeste();
   if (ev.target.closest('.lien-ou') && journal()) E.compteurs.aideOu += 1;
   if (ev.target.closest('[data-fermer-bravo]')) return fermerBravo();
   // fermer l'onglet de l'aperçu ; si le navigateur refuse, revenir à l'espace enseignant
-  if (ev.target.closest('[data-fermer-apercu]')) { window.close(); setTimeout(() => { location.href = 'enseignant.html'; }, 300); return; }
+  if (ev.target.closest('[data-fermer-apercu]')) { window.close(); setTimeout(() => { location.href = enEnquete ? 'enquete.html' : 'enseignant.html'; }, 300); return; }
   if (ev.target.closest('[data-imprimer-fin]')) return window.print();
   if (ev.target.closest('[data-quitter-demander]')) { const d = $('#d-quitter'); d.returnValue = ''; return d.showModal(); }
   const al = ev.target.closest('[data-aller]');
@@ -459,6 +463,15 @@ document.addEventListener('click', async (ev) => {
     if (journal()) { E.compteurs.aideManque += 1; sauver(); }
     const t = document.querySelector(`[data-rep="${CSS.escape(al.dataset.aller)}"]`);
     if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); }
+    return;
+  }
+  // un encadré du tracé ouvert ou replié à la main le reste quand l'écran se redessine (le clic précède le basculement)
+  const enc = ev.target.closest('details[data-encadre] > summary')?.parentElement;
+  if (enc) ui.encadres[enc.dataset.encadre] = !enc.open;
+  // la phrase sous le bouton, aux points de vue : elle mène au bouton du point de vue suivant
+  if (ev.target.closest('[data-vers-pov]')) {
+    const b = document.querySelector('[data-pov-suivant]');
+    if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.focus({ preventScroll: true }); }
     return;
   }
   const fs = ev.target.closest('[data-fermer-signal]');
@@ -484,14 +497,33 @@ document.addEventListener('click', async (ev) => {
     if (i !== E.etape && i <= E.atteinte) { E.compteurs.sauts += 1; marquerEnvoyees(); J.allerA(c, E, i); sauverTout(); }
     return rendre();
   }
+  // Étape 2 : un relevé choisi dans la liste (ou son jeton sur la carte) s'ouvre à droite ; il compte comme fait quand
+  // l'équipe a repéré son lieu sur la carte (retours d'essai, 21 et 22 déc. 2026 : une tâche par relevé)
   const rl = ev.target.closest('[data-releve]');
   if (rl) {
     const i = Number(rl.dataset.releve);
-    if (!E.releves.includes(i)) ui.jetonNeuf = i;   // un relevé lu pour la première fois : son jeton se retourne
-    const nouvelles = J.ouvrirReleve(c, E, i);
-    ui.releveVu = i;   // le carnet montre CE relevé, même déjà lu
-    dire(`Relevé ${i + 1}, ${c.releves[i].t} : ${c.releves[i].x}`);
-    return apres(nouvelles);
+    const r = c.releves[i];
+    ui.releveVu = i; ui.rate = null;   // le carnet montre CE relevé, même déjà repéré
+    if (!r.lieu && !E.releves.includes(i)) { ui.jetonNeuf = i; return apres(J.ouvrirReleve(c, E, i)); }   // sans lieu à repérer
+    dire(`Relevé ${i + 1}, ${r.t} : ${r.x}${!E.releves.includes(i) && r.lieu ? ` Votre tâche : ${r.lieu.consigne}` : ''}`);
+    rendre();
+    if (ev.detail === 0) document.querySelector('#carnet .releve-c')?.focus?.();
+    return;
+  }
+  const rp = ev.target.closest('[data-reperer]');
+  if (rp) {
+    const i = ui.releveVu, r = c.releves[i];
+    if (etapeIci() !== 'marche' || i == null || !r?.lieu || E.releves.includes(i)) return;
+    if (r.lieu.cibles.includes(rp.dataset.reperer)) {
+      ui.jetonNeuf = i; ui.rate = null;   // trouvé : le jeton se pose et se retourne, le pion y saute
+      const nouvelles = J.ouvrirReleve(c, E, i);
+      dire(`Trouvé ! Le relevé ${i + 1} est posé sur la carte. ${c.releves.length - E.releves.length ? `Encore ${c.releves.length - E.releves.length}.` : 'Les six sont faits.'}`);
+      return apres(nouvelles);
+    }
+    ui.essais[i] = (ui.essais[i] || 0) + 1; ui.rate = i;
+    if (journal()) { E.compteurs.reperesRates = (E.compteurs.reperesRates || 0) + 1; sauver(); }   // le journal : un essai raté
+    dire(`Pas là. ${ui.essais[i] >= 2 ? `Indice : ${r.lieu.indice}` : 'Relisez la tâche, et regardez la flèche du nord.'}`);
+    return rendre();
   }
   const doc = ev.target.closest('[data-doc]');
   if (doc) { J.basculerDoc(E, doc.dataset.doc); return apres(); }
@@ -500,7 +532,7 @@ document.addEventListener('click', async (ev) => {
   const sect = ev.target.closest('[data-sect]');
   if (sect) {
     // au tracé, un secteur touché par l'équipe puis laissé sans zone pour un autre : une hésitation (le journal)
-    if (etapeIci() === 'trace' && ui.secteur && ui.secteurTouche && !ui.secteurDecide && !J.decide(E, ui.secteur)
+    if (etapeIci() === 'trace' && !J.ligneArretee(E) && ui.secteur && ui.secteurTouche && !ui.secteurDecide && !J.decide(E, ui.secteur)
       && ui.secteur !== sect.dataset.sect && journal()) {
       E.compteurs.sansZone += 1; sauver();
     }
@@ -530,6 +562,19 @@ document.addEventListener('click', async (ev) => {
     (document.querySelector('.choix-z[aria-pressed="true"]') || document.querySelector('.choix-z'))?.focus({ preventScroll: true });
     return;
   }
+  // « Entendre le point de vue suivant » : son propre bouton, à côté du point de vue (retours d'essai, 21 et 22 déc. 2026 :
+  // le bouton du bas, qui sert aussi à changer d'étape, mêlait les deux)
+  if (ev.target.closest('[data-pov-suivant]')) {
+    if (etapeIci() !== 'trace' || !J.ligneArretee(E) || E.comps >= c.complications.length) return;
+    premierGeste();   // entendre un point de vue est un geste de l'étape
+    E.comps += 1; ui.povVoir = null; ui.effet = null; ui.secteur = null;
+    const x = c.complications[E.comps - 1];
+    dire(`Point de vue ${E.comps} sur ${c.complications.length}, ${x.t} : ${sansBalises(x.x)} ${sansBalises(x.quoi)}`);
+    apres();
+    // le point de vue arrive à droite, en haut du carnet : on le montre
+    document.querySelector('#carnet .comp')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return;
+  }
   const pov = ev.target.closest('[data-pov]');
   if (pov) {
     const affiche = Math.min(ui.povVoir ?? E.comps - 1, E.comps - 1);
@@ -555,6 +600,7 @@ document.addEventListener('click', async (ev) => {
     if (ecran?.ecran) {
       if (!ecran.peut) return;
       premierGeste();
+      if (ecran.ecran === 'contexte') ui.contexteVu = true;
       if (ecran.ecran === 'question') ui.questionLue = true;
       if (ecran.ecran === 'avant') { ui.avantPasse = true; marquerEnvoyees(); }
       // le temps de ces écrans compte à part (« avant ») : l'arrivée repart de zéro, avec son temps prévu
@@ -570,17 +616,21 @@ document.addEventListener('click', async (ev) => {
     }
     if (!ECRANS[e.id]().peut || retenue()) return;
     if (e.id === 'dossier' && !E.juge) return apres(J.juger(c, E));
-    if (e.id === 'trace' && J.releve(c, E).corridor === 'continu') ui.nouvelles.push(...J.mentionner(E, 'corridor'));
-    // la ligne arrêtée, puis la ligne d'après les quatre points de vue (la première fois) : ce que les points de vue changent
-    if (e.id === 'trace' && journal() && !E.compteurs.ligneTrace) E.compteurs.ligneTrace = { ...E.zones };
-    if (e.id === 'comp' && E.comps < c.complications.length) {
-      premierGeste();   // entendre un point de vue est un geste de l'étape
-      E.comps += 1; ui.povVoir = null; ui.effet = null;
-      const x = c.complications[E.comps - 1];
-      dire(`Point de vue ${E.comps} sur ${c.complications.length}, ${x.t} : ${sansBalises(x.x)} ${sansBalises(x.quoi)}`);
-      return apres();
+    // « Arrêter cette ligne » : la ligne arrêtée est gardée (la mesure « ligne avant / après les points de vue »), et
+    // « Prendre position » passe aux autres points de vue, dans la même étape (étapes 4 et 5 fusionnées)
+    if (e.id === 'trace' && !J.ligneArretee(E)) {
+      premierGeste();
+      if (J.releve(c, E).corridor === 'continu') ui.nouvelles.push(...J.mentionner(E, 'corridor'));
+      E.compteurs.ligneTrace = { ...E.zones };
+      ui.effet = null; ui.secteur = null;
+      marquerEnvoyees();   // la question du tracé réécrite après les points de vue : une révision (le journal)
+      dire(`Ligne arrêtée. ${c.complications.length} autres points de vue vont arriver, un à la fois.`);
+      apres();
+      window.scrollTo({ top: 0 }); $('#titre').focus({ preventScroll: true });
+      return;
     }
-    if (e.id === 'comp' && journal() && !E.compteurs.lignePdv) E.compteurs.lignePdv = { ...E.zones };
+    // la ligne d'après les quatre points de vue (la première fois) : ce que les points de vue changent
+    if (e.id === 'trace' && journal() && !E.compteurs.lignePdv) E.compteurs.lignePdv = { ...E.zones };
     marquerEnvoyees();
     if (e.id === 'debrief') {
       if (avisActif()) { J.allerA(c, E, idx('avis')); }
@@ -616,6 +666,7 @@ document.addEventListener('toggle', (ev) => {
     return;
   }
   if (ev.target.classList?.contains('d-tous') && ev.target.open && k) { k.relireDocs += 1; sauver(); }
+
   const { E } = etat;
   if (ev.target.id === 'd-sources' && ev.target.open && E && !E.mentions.includes('origine')) apres(J.mentionner(E, 'origine'));
 }, true);
@@ -623,7 +674,7 @@ document.addEventListener('toggle', (ev) => {
 // la carte au clavier : secteurs et pastilles sont des boutons
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Enter' && ev.key !== ' ') return;
-  const cible = ev.target.closest && ev.target.closest('[data-sect],[data-releve]');
+  const cible = ev.target.closest && ev.target.closest('[data-sect],[data-releve],[data-reperer]');
   if (!cible || !etat.E) return;
   ev.preventDefault();
   cible.dispatchEvent(new MouseEvent('click', { bubbles: true }));

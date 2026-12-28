@@ -136,6 +136,8 @@ export async function afficherAccueil(erreur = '') {
         ${vignette('data-trousse="retroaction"', 'imprimer', 'Animer la rétroaction', 'Cinq temps, et les pièges à éviter')}
         <a class="vignette" href="ecoles.html" target="_blank" rel="noopener">${icone('lien')}<b>Fiche pour l'école</b>
           <span class="hint">Ce que le site fait des données, pour la direction</span></a>
+        <a class="vignette" href="enquete.html">${icone('plus')}<b>Créer ma propre enquête</b>
+          <span class="hint">Le même jeu, sur un autre territoire : un modèle à remplir (première version)</span></a>
       </div>
       <h3>Votre version du jeu</h3>
       <p class="p-txt">${v ? esc(resumeReglages(v)) : 'Aucune pour l’instant : chaque séance part de la version d’origine.'}</p>

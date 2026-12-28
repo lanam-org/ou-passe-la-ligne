@@ -2,7 +2,7 @@
 //
 //   · la DURÉE : trois formats prêts (35, 50 et 100 min) ou sur mesure, puis chaque
 //     étape à la minute près, avant ou pendant la séance ;
-//   · les QUESTIONS : chacune des 32 questions de la banque se pose (requise ou
+//   · les QUESTIONS : chacune des 33 questions de la banque se pose (requise ou
 //     facultative) ou non, et l'enseignant·e peut en ajouter ;
 //   · les OPTIONS : des documents en plus (un article de magazine), avec leurs questions ;
 //   · les CORRECTIONS : un fait, un texte ou une source qui change avec le temps
@@ -27,32 +27,35 @@ const copie = (o) => JSON.parse(JSON.stringify(o));
 
 // Le socle de tous les formats : dix questions écrites et quatre orales. Un format ne précise que ce qui
 // en diffère (50 min rend quatre écrites facultatives ; deux périodes ajoute les questions de reprise).
-const ECRITES_STANDARD = ['F1.2', 'F2.1', 'F2.4', 'F3.2', 'F4.3', 'F5.1', 'F5.4', 'F6.1', 'F8.1', 'F8.2'];
+// F3.4 : pourquoi ces trois documents, avant le verdict (retour d'essai, 21 déc. 2026)
+const ECRITES_STANDARD = ['F1.2', 'F2.1', 'F2.4', 'F3.4', 'F3.2', 'F4.3', 'F5.1', 'F5.4', 'F6.1', 'F8.1', 'F8.2'];
 const ORALES_STANDARD = ['F7.1', 'F7.2', 'F7.5', 'F7.8'];
 
 // 50 minutes est le standard : une période de 75 minutes est déjà trop longue dans bien des écoles.
-const QUESTIONS_50 = { 'F1.2': 'requise', 'F2.1': 'facultative', 'F2.4': 'facultative', 'F3.2': 'requise', 'F4.3': 'requise',
+const QUESTIONS_50 = { 'F1.2': 'requise', 'F2.1': 'facultative', 'F2.4': 'facultative', 'F3.4': 'requise', 'F3.2': 'requise', 'F4.3': 'requise',
   'F5.1': 'facultative', 'F5.4': 'requise', 'F6.1': 'facultative', 'F8.1': 'facultative', 'F8.2': 'requise',
   'F2.7': 'facultative', 'F6.2': 'facultative', 'F7.1': 'on', 'F7.2': 'on', 'F7.5': 'off', 'F7.8': 'on' };
 // « Agir aujourd'hui » (retours d'expert, 4 déc. 2026) : ses minutes sont prises sur le retour sur la démarche
-const MINUTES_50 = { arrivee: 3, marche: 7, dossier: 8, trace: 7, comp: 8, bilan: 3, agir: 4, debrief: 5, avis: 3 };
+// les étapes 4 et 5 fusionnées (retours d'essai, 21 et 22 déc. 2026) : « Prendre position » garde le temps des deux
+const MINUTES_50 = { arrivee: 3, marche: 7, dossier: 8, trace: 15, bilan: 3, agir: 4, debrief: 5, avis: 3 };
 
 export const FORMATS = {
   courte: {
     nom: 'Courte · 35 min', resume: 'Le cœur du jeu : trois questions requises et une seule à l\'oral.',
-    miseEnRoute: 3, minutes: { arrivee: 2, marche: 5, dossier: 6, trace: 5, comp: 6, bilan: 2, agir: 3, debrief: 3, avis: 3 },
-    questions: { 'F1.2': 'requise', 'F2.1': 'off', 'F2.4': 'off', 'F3.2': 'facultative', 'F4.3': 'requise',
+    miseEnRoute: 3, minutes: { arrivee: 2, marche: 5, dossier: 6, trace: 11, bilan: 2, agir: 3, debrief: 3, avis: 3 },
+    questions: { 'F1.2': 'requise', 'F2.1': 'off', 'F2.4': 'off', 'F3.4': 'facultative', 'F3.2': 'facultative', 'F4.3': 'requise',
       'F5.1': 'off', 'F5.4': 'requise', 'F6.1': 'off', 'F8.1': 'off', 'F8.2': 'facultative', 'F7.1': 'on', 'F7.2': 'off', 'F7.5': 'off',
       'F2.7': 'off', 'F6.2': 'off', 'F7.8': 'off' }
   },
   standard: {
-    nom: 'Standard · 50 min', resume: 'Une période : cinq questions requises, sept facultatives, trois à l\'oral.',
+    nom: 'Standard · 50 min', resume: 'Une période : six questions requises, sept facultatives, trois à l\'oral.',
     miseEnRoute: 5, minutes: MINUTES_50, questions: QUESTIONS_50
   },
   deux: {
-    nom: 'Deux périodes · 100 min', resume: 'Les 32 questions : dix requises, les questions de reprise facultatives. Coupure conseillée après le tracé.',
-    miseEnRoute: 10, coupure: 'trace',
-    minutes: { arrivee: 4, marche: 13, dossier: 15, trace: 11, comp: 16, bilan: 9, agir: 10, debrief: 12, avis: 3 },
+    nom: 'Deux périodes · 100 min', resume: 'Les 33 questions : onze requises, les questions de reprise facultatives. Coupure conseillée après le dossier (étape 3).',
+    // la coupure : après le dossier ; la ligne et les points de vue se font dans la même période (étapes 4 et 5 fusionnées)
+    miseEnRoute: 10, coupure: 'dossier',
+    minutes: { arrivee: 4, marche: 13, dossier: 15, trace: 27, bilan: 9, agir: 10, debrief: 12, avis: 3 },
     questions: { 'F2.2': 'facultative', 'F2.3': 'facultative', 'F2.5': 'facultative', 'F2.6': 'facultative', 'F2.7': 'facultative',
       'F3.3': 'facultative', 'F4.1': 'facultative', 'F4.2': 'facultative', 'F4.4': 'facultative',
       'F5.2': 'facultative', 'F5.3': 'facultative', 'F6.2': 'facultative', 'F6.3': 'facultative',
@@ -89,7 +92,21 @@ export function reglagesSurMesure(base, total, garder = {}) {
 export const formatProche = (t) => (t < 40 ? 'courte' : t >= 90 ? 'deux' : null);
 /** La durée totale de réglages (mise en route comprise, sans le questionnaire). */
 export const totalReglages = (r) => (Number(r?.miseEnRoute) || 0)
-  + Object.entries(r?.minutes || {}).filter(([k]) => k !== 'avis').reduce((s, [, m]) => s + (Number(m) || 0), 0);
+  + Object.entries(migrerMinutes(r?.minutes)).filter(([k]) => k !== 'avis' && Object.hasOwn(MINUTES_50, k)).reduce((s, [, m]) => s + (Number(m) || 0), 0);
+
+/**
+ * Des minutes d'avant le Playtest 4 (deux étapes, « trace » et « comp ») : les deux s'additionnent dans « Prendre
+ * position », la nouvelle étape 4. Ne modifie pas `m`.
+ */
+export function migrerMinutes(m) {
+  const x = { ...(m || {}) };
+  if (!Object.hasOwn(x, 'comp')) return x;
+  const t = Number(x.trace), k = Number(x.comp);
+  const somme = (Number.isFinite(t) ? t : 0) + (Number.isFinite(k) ? k : 0);
+  if (somme > 0) x.trace = Math.min(90, somme);
+  delete x.comp;
+  return x;
+}
 
 /** Le mode d'une question de la banque : 'ecrite', 'orale', 'geste' (F3.1, le tri) ou 'enseignant' (F1.1). */
 export function modeQuestion(q) {
@@ -99,16 +116,18 @@ export function modeQuestion(q) {
   return 'ecrite';
 }
 
-// Le chiffre d'une question de la banque dit son étape : F2.x, l'exploration… F7.x, le retour sur la démarche (huitième
-// étape depuis « Agir aujourd'hui ») ; F8.x, « Agir aujourd'hui » (septième). Les identifiants enregistrés ne changent pas.
-const ETAPE_DU_CHIFFRE = { 1: 'arrivee', 2: 'marche', 3: 'dossier', 4: 'trace', 5: 'comp', 6: 'bilan', 7: 'debrief', 8: 'agir' };
+// Le chiffre d'une question de la banque dit son étape : F2.x, l'exploration… F4.x et F5.x, « Prendre position » (les
+// étapes 4 et 5 sont fusionnées depuis le Playtest 4) ; F6.x, la décision de 1970 (cinquième) ; F8.x, « Agir aujourd'hui »
+// (sixième) ; F7.x, le retour sur la démarche (septième). Les identifiants enregistrés ne changent pas ; une question
+// peut aussi dire son étape elle-même (champ `etape` du contenu : F2.5 et F2.7 se posent à la cinquième).
+const ETAPE_DU_CHIFFRE = { 1: 'arrivee', 2: 'marche', 3: 'dossier', 4: 'trace', 5: 'trace', 6: 'bilan', 7: 'debrief', 8: 'agir' };
 
 /** L'étape d'une question de la banque : F2.x → l'exploration, etc. */
 export const etapeQuestion = (c, q) => q.etape || ETAPE_DU_CHIFFRE[String(q.id)[1]] || c.etapes[Number(q.id[1]) - 1]?.id;
 
 /**
  * Le numéro affiché d'une question de la banque : le numéro de son étape, puis son rang dans l'étape (« 2.4 »).
- * F8.1, posée à la septième étape, s'affiche 7.1 ; F7.1, au retour sur la démarche (huitième), 8.1. Sans
+ * F8.1, posée à la sixième étape, s'affiche 6.1 ; F7.1, au retour sur la démarche (septième), 7.1. Sans
  * contenu, ou pour une question qui n'est pas de la banque (avant / après, ajout) : '' (à chacun son libellé).
  */
 export function numeroQuestion(c, id) {
@@ -156,7 +175,11 @@ export function reglagesDuFormat(base, format = 'standard', garder = {}) {
   const questions = {};
   for (const q of base.banque) {
     if (etatStandard(q) === 'fixe') continue;
-    questions[q.id] = q.option ? (options.includes(q.option) ? etatOption(q) : 'off') : f.questions[q.id] || etatStandard(q);
+    // une enquête créée par l'enseignant·e (enquete/modele.js) dit l'état de chacune de ses questions (`defaut`) ;
+    // en version courte, ses facultatives se retirent
+    questions[q.id] = q.option ? (options.includes(q.option) ? etatOption(q) : 'off')
+      : q.defaut ? (format === 'courte' && q.defaut === 'facultative' ? 'off' : q.defaut)
+        : f.questions[q.id] || etatStandard(q);
   }
   return {
     format, miseEnRoute: f.miseEnRoute, minutes: { ...f.minutes }, questions,
@@ -175,7 +198,8 @@ export function completer(base, r) {
   return {
     format: r.format || d.format,
     miseEnRoute: Number.isFinite(r.miseEnRoute) ? r.miseEnRoute : d.miseEnRoute,
-    minutes: { ...d.minutes, ...(r.minutes || {}) },
+    // seulement les étapes du jeu : une version d'avant la fusion des étapes 4 et 5 garde ses minutes, additionnées
+    minutes: Object.fromEntries(Object.entries({ ...d.minutes, ...migrerMinutes(r.minutes) }).filter(([k]) => Object.hasOwn(d.minutes, k))),
     questions: { ...d.questions, ...(r.questions || {}) },
     ajouts: Array.isArray(r.ajouts) ? r.ajouts : [],
     corrections: r.corrections || {},
@@ -215,10 +239,10 @@ export function corrigeables(base) {
   return [
     { t: 'Documents de terrain (les relevés, étape 2)', items: base.releves.map((r, i) => item('releves', i, `Relevé ${i + 1} · ${r.t}`, r)) },
     { t: 'Documents du dossier (étape 3)', items: base.documents.map((d) => item('documents', d.id, d.t, d)) },
-    { t: 'Points de vue (étape 5)', items: base.complications.map((x) => item('complications', x.id, x.t, x)) },
+    { t: 'Points de vue (étape 4)', items: base.complications.map((x) => item('complications', x.id, x.t, x)) },
     { t: 'Secteurs de la carte', items: base.secteurs.map((s) => item('secteurs', s.id, s.nom, s)) },
-    { t: 'La décision de 1970 (étape 6)', items: base.bilan.map((b, i) => item('bilan', i, b.t, b)) },
-    { t: 'Ailleurs dans le monde (étape 7)', items: (base.ailleurs || []).map((a) => item('ailleurs', a.id, `${a.pays} · ${a.t}`, a)) },
+    { t: 'La décision de 1970 (étape 5)', items: base.bilan.map((b, i) => item('bilan', i, b.t, b)) },
+    { t: 'Ailleurs dans le monde (étape 6)', items: (base.ailleurs || []).map((a) => item('ailleurs', a.id, `${a.pays} · ${a.t}`, a)) },
     { t: 'Questions et réponses attendues', items: base.banque.map((q) => item('banque', q.id, `${q.id} · ${q.eleve || q.q}`,
       { ...q, eleve: q.eleve || q.q })) }
   ];
@@ -294,7 +318,8 @@ export function appliquer(base, reglages) {
   }
   for (const a of r.ajouts || []) {
     if (!a || !a.id || !a.q) continue;
-    const q = { id: a.id, etape: a.etape, eleve: a.q, reponse: a.reponse || '', sources: a.source ? [a.source] : [],
+    // une question ajoutée aux « autres points de vue » d'avant le Playtest 4 se pose à « Prendre position »
+    const q = { id: a.id, etape: a.etape === 'comp' ? 'trace' : a.etape, eleve: a.q, reponse: a.reponse || '', sources: a.source ? [a.source] : [],
       requise: !!a.requise, ajout: true };
     if (a.mode === 'orale') orales.push(q); else ecrites.push(q);
   }
@@ -324,16 +349,18 @@ export function debloquee(q, e, c) {
   if (!m) {
     if (q.etape === 'dossier') return !!e.juge;
     if (q.etape === 'marche') return e.releves.length >= (c?.releves.length ?? 0);
-    if (q.etape === 'comp') return e.comps >= (c?.complications.length ?? 0);
     return true;
   }
   const n = Number(m[1]), k = Number(m[2]);
-  // F2.n : après le relevé qui la sert (son champ « sert ») ; à défaut, le relevé n
-  if (n === 2) {
+  // F2.n, posée à l'exploration : après le relevé qui la sert (son champ « sert ») ; à défaut, le relevé n.
+  // (F2.5 et F2.7 se posent à la décision de 1970 depuis le Playtest 4 : leur étape le dit, elles sont libres.)
+  if (n === 2 && (q.etape || 'marche') === 'marche') {
     const i = (c?.releves || []).findIndex((r) => (r.sert || []).includes(q.id));
     return e.releves.includes(i >= 0 ? i : k - 1);
   }
-  if (n === 3) return !!e.juge;
+  // F3.x : après le verdict ; sauf F3.4, la justification du choix, posée AVANT (retour d'essai, 21 déc. 2026)
+  if (n === 3) return q.id === 'F3.4' || !!e.juge;
+  // F5.n : après le point de vue n (dans « Prendre position », une fois la ligne arrêtée)
   if (n === 5) return e.comps >= k;
   return true;
 }

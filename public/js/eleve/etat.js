@@ -6,11 +6,24 @@
 import { mesure } from '../config.js';
 import { chargerContenu } from '../outils.js';
 import * as Rg from '../reglages.js';
+import { completerModele, versContenu, CLE_ENQUETE } from '../enquete/modele.js';
 
 // Le contenu d'origine, puis le contenu tel que la séance le règle (questions,
 // minutes, corrections). Les réglages arrivent avec la séance et peuvent
 // changer en cours de partie : le contenu est alors recalculé et l'écran redessiné.
-export const base = await chargerContenu();
+// L'aperçu d'une enquête créée par l'enseignant·e (eleve.html?apercu=1&enquete=1) joue son brouillon, gardé dans
+// ce navigateur (enquete.html) : son contenu remplace celui de Forillon.
+export const enEnquete = (() => { const p = new URLSearchParams(location.search); return p.get('apercu') === '1' && p.get('enquete') === '1'; })();
+async function chargerBase() {
+  const forillon = await chargerContenu();
+  if (!enEnquete) return forillon;
+  try {
+    const m = completerModele(JSON.parse(localStorage.getItem(CLE_ENQUETE) || 'null'));
+    if (m) return versContenu(m, forillon);
+  } catch (e) { console.warn('Brouillon d\'enquête illisible : le jeu d\'origine', e); }
+  return forillon;
+}
+export const base = await chargerBase();
 
 export const etat = {
   code: null, idEq: null,   // la séance et l'équipe
@@ -28,7 +41,11 @@ export const etat = {
 const uiDepart = () => ({ secteur: null, questionLue: false, avantPasse: false, povVoir: null, effet: null, nouvelles: [], avis: {}, avisEnvoye: false, avisPasse: false,
   secteurTouche: false, secteurDecide: false, ecran: null,
   rendue: -1, erreur: '', lus: new Set(), compVu: 0, compNeuf: false, bravos: '{}', releveVu: null,
-  rythme: undefined, attend: undefined, finFetee: false, collecte: null, jetonNeuf: null });
+  rythme: undefined, attend: undefined, finFetee: false, collecte: null, jetonNeuf: null,
+  // étape 2 : les essais ratés pour repérer le lieu de chaque relevé (un indice après deux), le relevé du dernier raté
+  essais: {}, rate: null, contexteVu: false,
+  // étape 4 : les encadrés du tracé ouverts ou repliés à la main (sinon : ouverts tant qu'aucun secteur n'est décidé)
+  encadres: {} });
 export const ui = { ...uiDepart(), signalFerme: 0, bravoVu: 0 };
 /** Une autre équipe va jouer sur cet appareil : rien de l'écran de la précédente ne passe chez elle. */
 export const remettreUi = () => Object.assign(ui, uiDepart());

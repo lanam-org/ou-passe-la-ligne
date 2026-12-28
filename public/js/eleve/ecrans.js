@@ -14,16 +14,21 @@ import * as Rg from '../reglages.js';
 import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete } from '../carte.js';
 import { aUnBravo, retourDe, texteRetour, EMOJIS_EQUIPES } from '../seance.js';
 import { etat, ui, avisActif, etapesVisibles } from './etat.js';
-import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo } from './questions.js';
+import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo, plusLoin, questionsSous } from './questions.js';
 import { confettis } from './anime.js';
+import { DECORS } from './decors.js';
+import { carteQuebec } from './quebec.js';
 
 // les quatre degrés de l'échelle : une couleur ET une forme chacun (comme les tuiles de Kahoot)
 const FORMES = ['▲', '◆', '●', '■'];
 
 const MOTS = ['aucun', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'];
-// le nombre de documents du dossier, et de ceux qui ne servent pas : douze et quatre, plus avec les documents en option
-const EN_LETTRES = { 12: 'douze', 13: 'treize', 14: 'quatorze' };
-const lettres = (n) => EN_LETTRES[n] || MOTS[n] || String(n);
+// le nombre de documents du dossier, et de ceux qui ne servent pas : onze et quatre, plus avec les documents en option
+const EN_LETTRES = { 11: 'onze', 12: 'douze', 13: 'treize', 14: 'quatorze' };
+const lettres = (n, maj = false) => {
+  const t = EN_LETTRES[n] || MOTS[n] || String(n);
+  return maj ? t[0].toUpperCase() + t.slice(1) : t;
+};
 const horsSujet = (c) => c.documents.filter((d) => !d.utile).length;
 // La référence sous chaque affirmation (retour d'expert, 4 déc. 2026) : on prend l'habitude qu'une information a
 // une source. Le nom seulement : les liens restent dans le dossier documentaire.
@@ -51,17 +56,23 @@ function suivante() {
   return vis[i + 1] ? `Suivant : ${vis[i + 1].t}` : 'Terminer la partie';
 }
 
-/** La ligne telle que la décision de 1970 l'a tracée : les sept secteurs dans le parc, les six villages vidés. */
-const ligne1970 = (c, E) => ({ zones: Object.fromEntries(c.secteurs.map((s) => [s.id, 'sauvage'])),
-  historique: Object.fromEntries(c.secteurs.map((s) => [s.id, ['sauvage']])), gespeg: E.gespeg, releves: [] });
+/**
+ * La ligne telle que la décision de 1970 l'a tracée : les sept secteurs dans le parc, les six villages vidés. Une
+ * enquête créée par l'enseignant·e dit sa décision, secteur par secteur (c.decision.zones).
+ */
+const zoneDecision = (c, s) => { const z = c.decision?.zones?.[s.id] || 'sauvage'; return z === 'hors' ? null : z; };
+const ligne1970 = (c, E) => ({ zones: Object.fromEntries(c.secteurs.map((s) => [s.id, zoneDecision(c, s)])),
+  historique: Object.fromEntries(c.secteurs.map((s) => [s.id, [zoneDecision(c, s) || 'hors']])), gespeg: E.gespeg, releves: [] });
+/** L'année de la décision (1970 à Forillon). */
+const annee = (c) => c.textes?.annee || '1970';
 
 /**
  * La carte et le panneau de choix, côte à côte : on touche un secteur, puis on choisit sa zone. Sous la carte, ce que
  * le dernier geste vient de changer : carte, choix, conséquence et (à droite) la question, d'un seul regard.
  */
-const carteEtChoix = (c, E, effet) => `<div class="trace-g">
-    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true })}
-      <div class="bloc bloc--effet trace-effet">${effet}</div></div>
+const carteEtChoix = (c, E, effet, o = {}) => `<div class="trace-g">
+    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches,
+      entre: `<div class="bloc bloc--effet trace-effet">${effet}</div>` })}</div>
     <div class="trace-choix">${panneauSecteur(c, E, ui.secteur)}</div>
   </div>`;
 
@@ -76,15 +87,150 @@ function minimum(c, E) {
     <span>${esc(t)}${k ? ` <small>(${esc(k)})</small>` : ''}<span class="cache-visuel">${fait ? ' : fait' : ' : à faire'}</span></span></li>`).join('')}</ul>`;
 }
 
+/**
+ * Les deux encadrés du début du tracé : le corridor écologique défini, la règle de 1970 (une information). Ouverts
+ * tant qu'aucun secteur n'est décidé ; repliés ensuite (la carte, ses choix et la question restent d'un seul regard),
+ * ils se rouvrent d'un clic et le restent.
+ */
+function encadresTrace(c, E) {
+  const l = c.position?.encadres || [];
+  const debut = J.aDecider(c, E).length === c.secteurs.length;
+  return l.length ? `<div class="encadres">${l.map((x) => `<details class="encadre encadre--${esc(x.id)}" data-encadre="${esc(x.id)}"
+      ${(ui.encadres[x.id] ?? debut) ? 'open' : ''}><summary class="encadre-t">${esc(x.t)}</summary><p>${esc(x.x)}</p>${refSource(x)}</details>`).join('')}</div>` : '';
+}
+
+/**
+ * Ce que dit Jeanne pendant le tracé : la mission d'abord, puis elle réagit à la ligne qui se dessine (retour d'essai
+ * et idée d'Ana : une garde-parc plus vivante). Jamais de jugement sur la ligne : elle fait regarder la carte.
+ */
+function guideTrace(c, E, reste, pres) {
+  const n = c.secteurs.length;
+  if (reste === n) return `Voici le territoire en ${annee(c)}. <b>À vous de tracer la limite du parc</b> : touchez un secteur, puis choisissez sa zone.
+    Il n'y a pas de bonne réponse, mais chaque secteur doit avoir une zone, et au moins un doit être en préservation.`;
+  const r = J.releve(c, E);
+  if (reste) return `Encore ${reste} secteur${reste > 1 ? 's' : ''}. ${r.vides.length
+    ? `<b>Regardez les maisons barrées :</b> ${r.vides.length === 1 ? 'un village que votre ligne vide' : `${lettres(r.vides.length)} villages que votre ligne vide`}.`
+    : '<b>Regardez les maisons sur la carte</b> : chaque zone dit si le village reste.'}`;
+  if (!pres) return 'Tous vos secteurs ont une zone. <b>Mais aucun n\'est en préservation</b> : votre ligne doit en protéger au moins un.';
+  return `${r.vides.length ? `Votre ligne vide ${r.vides.length === 1 ? 'un village' : `${lettres(r.vides.length)} villages`}, et le corridor est ${esc(r.corridor)}.`
+    : `Aucun village vidé, et le corridor est ${esc(r.corridor)}.`} <b>Vous la gardez ainsi ?</b> Dites pourquoi, à droite, puis arrêtez la ligne.`;
+}
+
+/** Tracer la ligne (la première partie de « Prendre position »). */
+function tracer(c, E) {
+  const manque = J.manqueLigne(c, E);
+  const reste = J.aDecider(c, E).length;
+  const pres = c.secteurs.some((s) => E.zones[s.id] === 'preservation');
+  return {
+    guide: guideTrace(c, E, reste, pres),
+    sousTitre: 'Tracer votre ligne',
+    h: encadresTrace(c, E) + carteEtChoix(c, E, effetRecent(c, ui.effet, c.position?.relance)),
+    // à droite, sans défiler : ce qu'il faut pour arrêter la ligne, puis la question
+    carnet: [{ t: 'Avant d\'arrêter votre ligne', h: minimum(c, E) },
+      ...(Rg.questionsVisibles(c, E, 'trace').length ? [{ brut: `<div class="bloc">${blocQuestions('trace', undefined, { court: true })}${plusLoin('trace', { court: true })}</div>` }] : []),
+      { t: 'Votre ligne', h: blocReleve(c, E, true) }],
+    btn: 'Arrêter cette ligne', fleche: false,
+    peut: !manque.length && ok('trace'),
+    // la phrase sous le bouton : courte ; elle ne mène à la case de la réponse que si c'est elle qui manque
+    hint: reste ? `Encore ${reste} secteur${reste > 1 ? 's' : ''} à décider.` : !pres ? 'Mettez au moins un secteur en préservation.'
+      : ok('trace') ? '' : 'Répondez à la question.',
+    lien: !reste && pres
+  };
+}
+
+/**
+ * « Changez-vous votre tracé ? » (retour d'essai, 22 déc. 2026) : sous le point de vue, les secteurs qu'il touche,
+ * chacun un bouton qui l'ouvre dans le panneau de choix. Un point de vue qui ne se règle pas sur la carte le dit.
+ */
+function changez(c, E, pv) {
+  const t = pv?.touche;
+  if (!t) return '';
+  const secteurs = (t.secteurs || []).map((id) => c.secteurs.find((s) => s.id === id)).filter(Boolean);
+  return `<div class="changez"><p class="changez-t">Changez-vous votre tracé ?</p>
+    <p class="changez-p">${esc(t.pourquoi)}</p>
+    ${secteurs.length ? `<div class="choix-liste changez-s" role="group" aria-label="Les secteurs que ce point de vue touche">${secteurs.map((s) =>
+      `<button type="button" class="choix-sect" data-sect="${s.id}" aria-pressed="${s.id === ui.secteur}"><b>${esc(s.nom)}</b>
+        <small>${esc(J.nomZone(c, E.zones[s.id]))}</small></button>`).join('')}</div>
+    <p class="hint">Touchez un secteur pour changer sa zone. Vous pouvez aussi garder votre ligne.</p>` : ''}</div>`;
+}
+
+/** Les autres points de vue (la seconde partie de « Prendre position », une fois la ligne arrêtée). */
+function pointsDeVue(c, E) {
+  const n = c.complications.length;
+  // Le point de vue affiché : le dernier arrivé, ou celui qu'on relit (1, 2, 3, 4 : on peut revenir).
+  const iVoir = E.comps ? Math.min(ui.povVoir ?? E.comps - 1, E.comps - 1) : -1;
+  const pv = iVoir >= 0 ? c.complications[iVoir] : null;
+  const tous = E.comps >= n;
+  // « Ce que ça vient de changer » : seulement un geste fait après le point de vue affiché ; sinon, la consigne.
+  const effet = ui.effet && ui.effet.pdv && ui.effet.comps === E.comps ? ui.effet : null;
+  const sansProtection = !c.secteurs.some((s) => E.zones[s.id] === 'preservation');
+  const bouton = tous ? '' : `<button type="button" class="btn btn-pov" data-pov-suivant>${E.comps
+    ? `Entendre le point de vue ${E.comps + 1} sur ${n}` : 'Entendre le premier point de vue'}</button>`;
+  return {
+    guide: !E.comps ? `Votre ligne est arrêtée. Bon… maintenant, d'autres gens ont leur mot à dire : <b>${lettres(n)} points de vue.</b>
+        Touchez « Entendre le premier point de vue », à droite.`
+      : tous ? `Voilà les ${lettres(n)}.${c.enquete ? '' : ' Le dernier change la question elle-même, je sais.'} <b>Votre ligne vous convient-elle encore ?</b>
+        Répondez aux questions, puis passez à la suite.`
+        : `${esc(c.complications[E.comps - 1]?.jeanne || `Point de vue ${E.comps} sur ${n}.`)} <b>Lisez-le, regardez votre carte, puis décidez :</b> changez-vous votre tracé ?`,
+    sousTitre: 'Entendre d\'autres points de vue',
+    h: carteEtChoix(c, E, effet ? effetRecent(c, effet) : `<p class="avert">${pv
+      ? 'Chaque secteur que vous changez affiche ici ce que ça change.'
+      : 'Votre ligne est arrêtée. Elle reste modifiable : chaque point de vue peut vous faire changer d\'avis.'}</p>`,
+    { touches: pv?.touche?.secteurs })
+      + questionsSous('trace'),
+    carnet: [{ brut: pv ? `<div class="comp${ui.compNeuf && iVoir === E.comps - 1 ? ' comp--neuf' : ''}">
+        ${cartesPov(c, E, iVoir)}
+        <p class="sur">Point de vue ${iVoir + 1} sur ${n} · ${esc(pv.qui || '')}</p>
+        <h3>${esc(pv.t)}</h3><p class="serif">${pv.x}</p>${refSource(pv)}
+        <p class="quoi">${pv.quoi}</p>${changez(c, E, pv)}${bouton}</div>`
+      : `<div class="bloc"><h3>Votre ligne est arrêtée</h3><p class="hint" style="margin-bottom:12px">${lettres(n, true)} autres points de vue
+          vont arriver, un à la fois. Après chacun, regardez votre carte : vous pourrez la changer.</p>${bouton}</div>` },
+      { t: 'Votre ligne', h: blocReleve(c, E, true) }],
+    btn: suivante(),
+    // la ligne redessinée garde le minimum du tracé : au moins un secteur en préservation
+    peut: tous && ok('trace') && !sansProtection,
+    hint: !tous ? `Entendez les ${lettres(n)} points de vue (${E.comps} sur ${n}).` : sansProtection ? 'Gardez au moins un secteur en préservation.'
+      : ok('trace') ? '' : PAS_FINI,
+    // la phrase sous le bouton mène au bouton du point de vue suivant (à droite, parfois plus bas)
+    versPov: !tous,
+    lien: tous && !sansProtection
+  };
+}
+
+/** Ce que dit Jeanne au portrait du territoire : une réplique par relevé (le contenu), puis la tâche du moment. */
+function guideMarche(c, E, r, trouve, aReperer) {
+  const reste = c.releves.length - E.releves.length;
+  if (!reste) return `Les ${lettres(c.releves.length)} relevés sont faits, et vous avez trouvé chaque lieu. <b>Chacun va servir.</b> Répondez aux questions sous la carte, puis passez à la suite.`;
+  if (!r) return `Bienvenue sur le terrain ! Je fais cette tournée chaque matin. <b>Choisissez un relevé dans la liste, à droite.</b>
+    Lisez-le, puis trouvez son lieu sur la carte. ${lettres(c.releves.length, true)} relevés, ${lettres(c.releves.length)} lieux.`;
+  if (aReperer) return `${esc(r.jeanne || '')} <b>Maintenant, trouvez ce lieu sur la carte.</b>`;
+  return `Trouvé ! ${trouve && ui.jetonNeuf != null ? 'Votre pion y est. ' : ''}<b>Encore ${reste} relevé${reste > 1 ? 's' : ''}.</b> Choisissez le suivant dans la liste.`;
+}
+
+/** Le décor dessiné du lieu d'un relevé (lot 3) : rien tant qu'il n'existe pas. */
+const decorReleve = (i) => (!etat.c.enquete && DECORS[i] ? `<div class="decor" aria-hidden="true">${DECORS[i]}</div>` : '');
+
 export const ECRANS = {
   arrivee: () => {
     const { c, E } = etat;
     const aa = J.questionsAvantApres(c);
     const debut = E.atteinte === 0 && !R('F1.2') && !etat.apercu;
+    // Où sommes-nous ? Avant tout, un écran court et la carte du Québec (retour d'essai, 21 déc. 2026 : « mettre les
+    // élèves en contexte » ; « situer Forillon au Québec »). L'aperçu de l'enseignant·e le montre aussi.
+    const X = c.contexte;
+    if (X && !ui.contexteVu && !ui.questionLue && ((debut && !(aa.length && R(J.idAvant(0)))) || (etat.apercu && E.etape === 0 && !ui.avantPasse))) return {
+      ecran: 'contexte', titre: X.t, sansBandeau: true,
+      guide: esc(X.jeanne || ''),
+      h: `<div class="contexte">${X.sansCarte ? '' : `<figure class="contexte-carte">${carteQuebec()}
+          <figcaption class="avert avert--court">${esc(X.legende || '')}</figcaption></figure>`}
+        <ul class="contexte-l">${(X.lignes || []).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+        ${X.s ? refSource({ s: X.s }) : ''}</div>`,
+      btn: X.bouton || 'Continuer', peut: true, hint: ''
+    };
     // La question du jeu, AVANT l'arrivée (Playtest 2) : lue à voix haute, en équipe, puis on entre.
     if (debut && !ui.questionLue && !(aa.length && R(J.idAvant(0)))) return {
       ecran: 'question', titre: 'La question du jeu', sansBandeau: true,
-      guide: 'Avant de commencer, <b>lisez cette question à voix haute, en équipe.</b> Tout le jeu sert à y répondre.',
+      guide: 'Avant de partir, une question. <b>Lisez-la à voix haute, en équipe :</b> tout le jeu sert à y répondre. Moi, je me la pose encore.',
       h: `<div class="grande-q"><p class="grande-q-t">${esc(c.question)}</p>
         <p class="hint">Elle reviendra en haut de l'écran, à chaque étape.</p></div>`,
       btn: 'Nous avons lu la question', peut: true, hint: ''
@@ -97,28 +243,29 @@ export const ECRANS = {
       const fait = J.avantFait(c, E) || etat.apercu;
       return {
         ecran: 'avant', titre: 'Avant de commencer',
-        guide: 'Deux hypothèses, <b>avant de jouer.</b> Il n\'y a pas de bonne réponse : écrivez ce que vous pensez maintenant. Les mêmes questions reviendront à la fin, pour voir ce qui a changé.',
+        guide: 'Deux hypothèses, <b>avant de jouer.</b> Il n\'y a pas de bonne réponse : écrivez ce que vous pensez maintenant. Je vous reposerai les mêmes questions à la fin… pour voir ce qui a changé.',
         h: aa.map((q, i) => blocQuestion({ id: J.idAvant(i), eleve: q.q, requise: true })).join(''),
         btn: 'Commencer', peut: fait, hint: fait ? '' : 'Écrivez vos deux hypothèses.', lien: false
       };
     }
     return {
-      guide: `Bienvenue à Forillon, en Gaspésie. <b>Tout est réel ici</b> : le territoire, les chiffres, les documents.
-        Votre équipe va tracer la limite d'un parc. <b>D'abord, écrivez une hypothèse.</b>`,
+      guide: c.textes?.arriveeGuide || `Bienvenue à Forillon ! <b>Ici, tout est réel</b> : le territoire, les chiffres, les documents. Il n'y a que moi
+        d'inventée. Votre équipe va tracer la limite d'un parc. <b>D'abord, écrivez une hypothèse.</b>`,
       // la question tout de suite sous la mission : c'est ce qu'il y a à faire ; le reste se lit après.
-      h: `<p class="serif lead">En 1970, le gouvernement a tracé une ligne sur ce territoire. À l'intérieur :
-          un parc national. À l'extérieur : la vie continue.</p>
+      h: `<p class="serif lead">${c.textes?.arriveeLead ? esc(c.textes.arriveeLead) : `En 1970, le gouvernement a tracé une ligne sur ce territoire. À l'intérieur :
+          un parc national. À l'extérieur : la vie continue.`}</p>
         ${blocQuestions('arrivee')}
         ${IMAGES ? '' : `<img class="banniere" src="${IMAGE_TEMPORAIRE}" alt="" width="306" height="175">`}
         <p class="serif lead" style="margin-top:22px">Vous n'êtes pas des camps qui s'affrontent.
           Vous êtes <b>une équipe</b>. Vous avez la même question devant vous.</p>
         <div class="paires">
-          <div class="paire"><span class="v">7</span><span class="k">secteurs réels à zoner</span></div>
+          <div class="paire"><span class="v">${c.secteurs.length}</span><span class="k">secteurs réels à zoner</span></div>
           <div class="paire"><span class="v">${c.documents.length}</span><span class="k">documents, dont ${lettres(horsSujet(c))} qui ne servent pas</span></div>
           <div class="paire"><span class="v">1</span><span class="k">ligne à tracer : la vôtre</span></div>
         </div>
-        <p class="avert">Le lieu est réel : le parc national Forillon, en Gaspésie, créé le 8 juin 1970,
-          sur Gespe'gewa'gi. La limite que vous tracerez est la vôtre.</p>`,
+        <p class="avert">${c.textes?.arriveeAvert ? esc(c.textes.arriveeAvert) : `Le lieu est réel : le parc national Forillon, en Gaspésie, créé le 8 juin 1970,
+          sur Gespe'gewa'gi. La limite que vous tracerez est la vôtre.`}</p>
+        ${plusLoin('arrivee')}`,
       carnet: [{ t: 'Le parcours', h: `<ol class="parcours">${etapesVisibles().filter((x) => x.id !== 'avis')
         .map((x) => `<li><span>${esc(x.t)}</span></li>`).join('')}</ol>
         <p class="hint parcours-l">En haut, sous chaque case du sentier : un point par question de l'étape. Il se remplit quand vous répondez.</p>` }],
@@ -127,35 +274,47 @@ export const ECRANS = {
     };
   },
 
+  // Le portrait du territoire (retours d'essai, 21 et 22 déc. 2026) : les six relevés dans une liste, en haut à droite ;
+  // chacun se lit, puis son lieu se repère sur la carte (une tâche par relevé) ; le jeton s'y pose et le pion de
+  // l'équipe y saute. Les questions restent sous la carte, toujours au même endroit.
   marche: () => {
     const { c, E } = etat;
     const reste = c.releves.length - E.releves.length;
-    // le relevé touché en dernier (même déjà lu) ; après un rafraîchissement, le dernier ouvert
-    const iVu = E.releves.includes(ui.releveVu) ? ui.releveVu : E.releves[E.releves.length - 1];
-    const dernier = iVu != null ? c.releves[iVu] : null;
-    // On lit d'abord, on répond ensuite : la question d'un relevé vient sous ce relevé, à droite de la carte.
-    const qs = Rg.questionsVisibles(c, E, 'marche');
-    const ici = qs.filter((q) => (dernier?.sert || []).includes(q.id));
-    const ailleurs = qs.filter((q) => !ici.includes(q));
-    const manque = [reste ? `Encore ${reste} relevé${reste > 1 ? 's' : ''}` : '', ok('marche') ? '' : 'une question à répondre'].filter(Boolean);
+    // le relevé ouvert : celui choisi dans la liste (même pas encore repéré) ; sinon le dernier repéré
+    const iVu = ui.releveVu ?? E.releves[E.releves.length - 1] ?? null;
+    const r = iVu != null ? c.releves[iVu] : null;
+    const trouve = iVu != null && E.releves.includes(iVu);
+    const aReperer = r && !trouve ? r.lieu : null;
+    const essais = (iVu != null && ui.essais[iVu]) || 0;
+    const nomLieu = (id) => (id === 'gespeg' ? c.enquete?.ancestral || 'Gespe\'gewa\'gi' : c.secteurs.find((s) => s.id === id)?.nom || '');
+    const qsIci = Rg.questionsVisibles(c, E, 'marche').filter((q) => (r?.sert || []).includes(q.id));
+    const tache = !aReperer ? '' : `<div class="reperer" role="group" aria-label="Votre tâche">
+        <p class="reperer-t"><span aria-hidden="true">⌖</span> Votre tâche : repérez le lieu sur la carte</p>
+        <p>${esc(aReperer.consigne)}</p>
+        ${aReperer.cibles.includes('gespeg') && !E.gespeg ? `<p class="hint">${esc(nomLieu('gespeg'))} est masqué : affichez-le, sous la carte.</p>` : ''}
+        ${ui.rate === iVu ? `<p class="reperer-rate" role="status">Pas là. ${esc(essais >= 2 ? `Indice : ${aReperer.indice}` : 'Relisez la tâche, et regardez la flèche du nord.')}</p>` : ''}
+      </div>`;
+    const carteReleve = r ? `<div class="bloc releve-c${ui.jetonNeuf === iVu ? ' releve-c--trouve' : ''}">${decorReleve(iVu)}<div class="trouve">
+        <p class="sur">Relevé ${iVu + 1} · ${E.releves.length} sur ${c.releves.length} faits</p>
+        <h3>${esc(r.t)}</h3><p class="serif">${esc(r.x)}</p>${refSource(r)}</div>
+        ${tache}
+        ${trouve ? `<p class="reperer-ok"><span aria-hidden="true">✓</span> Lieu repéré${r.lieu ? ` : ${esc(r.lieu.cibles.map(nomLieu).join(', '))}` : ''}.${
+          qsIci.length ? ' Sa question est sous la carte.' : ''}</p>` : ''}</div>`
+      : `<div class="bloc"><h3>Carnet de terrain</h3><p class="hint">Choisissez un relevé dans la liste ci-dessus. Lisez-le, puis repérez son lieu sur la carte.</p></div>`;
+    // le pion de l'équipe, sur le dernier lieu repéré ; il saute du lieu d'avant quand l'équipe vient d'en trouver un
+    const dernier = E.releves[E.releves.length - 1];
+    const pionCarte = dernier != null ? { a: dernier, de: ui.jetonNeuf === dernier ? E.releves[E.releves.length - 2] ?? null : dernier } : null;
+    const manque = [reste ? `Encore ${reste} relevé${reste > 1 ? 's' : ''} à lire et à repérer` : '', ok('marche') ? '' : 'une question à répondre'].filter(Boolean);
     return {
-      guide: reste === 0
-        ? 'Vous avez fait les six relevés. <b>Chacun va servir.</b> Répondez aux questions, puis passez à la suite.'
-        : `Votre mission : <b>faire les six relevés.</b> Touchez un numéro sur la carte. Lisez ce que vous trouvez, à droite.
-           <b>Ensuite, répondez à la question qui l'accompagne.</b>`,
-      // la carte d'abord, toujours au même endroit ; ce qu'on y trouve s'affiche à côté, avec sa question
-      h: carte(c, E, { releves: true, neutre: true, jetonNeuf: ui.jetonNeuf }) + (ailleurs.length ? `<div class="q-autres">
-          <p class="sur">Les questions des autres relevés</p>${ailleurs.map((q) => blocQuestion(q)).join('')}</div>` : ''),
-      carnet: [{ brut: dernier ? `<div class="bloc"><div class="trouve">
-            <p class="sur">Relevé ${iVu + 1} · ${E.releves.length} sur ${c.releves.length} faits</p>
-            <h3>${esc(dernier.t)}</h3><p class="serif">${esc(dernier.x)}</p>${refSource(dernier)}</div>
-            ${ici.map((q) => blocQuestion(q, { court: true })).join('')}</div>`
-        : `<div class="bloc"><h3>Carnet de terrain</h3><p class="hint">Touchez le relevé 1 sur la carte : ce que vous y trouvez s'affiche ici.</p></div>` },
-      { t: 'Vos relevés', h: `<ol class="releves-l">${c.releves.map((r, i) => {
+      guide: guideMarche(c, E, r, trouve, aReperer),
+      h: carte(c, E, { releves: true, seulsLus: true, neutre: true, jetonNeuf: ui.jetonNeuf, reperer: !!aReperer,
+        pion: pionCarte && { ...pionCarte, emoji: etat.apercu ? '' : EMOJIS_EQUIPES[E.nom] || '' } }) + questionsSous('marche'),
+      // en haut à droite : la liste des six relevés ; dessous, celui qu'on lit et sa tâche
+      carnet: [{ t: 'Vos relevés', h: `<ol class="releves-l">${c.releves.map((x, i) => {
         const lu = E.releves.includes(i);
         return `<li><button type="button" class="lien${i === iVu ? ' lien--ici' : ''}" data-releve="${i}" ${i === iVu ? 'aria-current="true"' : ''}>
-          <span class="rl-i" aria-hidden="true">${lu ? '✓' : i + 1}</span>${lu ? esc(r.t) : `Relevé ${i + 1}`}</button></li>`;
-      }).join('')}</ol>` }],
+          <span class="rl-i${lu ? ' rl-i--fait' : ''}" aria-hidden="true">${lu ? '✓' : i + 1}</span>${lu || i === iVu ? esc(x.t) : `Relevé ${i + 1}`}</button></li>`;
+      }).join('')}</ol>` }, { brut: carteReleve }],
       btn: suivante(),
       peut: reste === 0 && ok('marche'),
       hint: manque.length ? manque.join(' · ') + '.' : ''
@@ -164,101 +323,61 @@ export const ECRANS = {
 
   dossier: () => {
     const { c, E, B } = etat;
+    const justif = Rg.questionsVisibles(c, E, 'dossier').find((q) => q.id === 'F3.4');
     if (!E.juge) return {
-      guide: `Votre mission : <b>choisir les trois documents les plus utiles</b> pour répondre à la question du jeu.
-        Ouvrez-les avec « Lire ». Certains sont vrais, mais ne servent pas à cette question. Ce n'est pas un piège.`,
+      guide: E.docs.length === 3 && justif?.requise && !R(justif.id)
+        ? 'Trois choix. <b>Dites-moi pourquoi ceux-là</b>, à droite, avant que je vous montre le verdict.'
+        : `Au bureau, maintenant. Mon tiroir déborde : <b>choisissez les trois documents les plus utiles</b> pour répondre à la
+          question du jeu. Ouvrez-les avec « Lire ». Certains sont vrais, mais ne servent pas à cette question : ce n'est pas un piège, c'est le métier.`,
       // chaque document tient en deux lignes (sa nature, son titre) ; « Lire » ouvre le reste
       h: `<div class="docs">${c.documents.map((d) => `<div class="doc-c">
             <button class="doc" data-doc="${d.id}" aria-pressed="${E.docs.includes(d.id)}">
               <span class="doc-k">${esc(d.genre)}</span><span class="doc-t">${esc(d.t)}</span></button>
             <details class="doc-plus" data-lire="${d.id}" ${ui.lus.has(d.id) ? 'open' : ''}><summary>Lire</summary>
               <p class="doc-x">${esc(d.x)}</p>${refSource(d)}</details></div>`).join('')}</div>`,
-      carnet: [{ t: 'Vos trois choix', h: E.docs.length
+      // pourquoi ces trois ? écrit AVANT le verdict (retour d'essai, 21 déc. 2026 : justifier, puis comparer)
+      carnet: [{ t: 'Vos trois choix', h: (E.docs.length
         ? `<ol class="carnet-l">${E.docs.map((id) => `<li>${esc(J.docParId(c, id)?.t || '')}</li>`).join('')}</ol>`
-        : '<p class="hint">Aucun pour l\'instant. Touchez un document pour le choisir.</p>' }],
+        : '<p class="hint">Aucun pour l\'instant. Touchez un document pour le choisir.</p>')
+        + (justif ? `<div class="justif">${blocQuestion(justif, { court: true })}</div>` : '') }],
       btn: 'Voir le verdict', fleche: false,
-      peut: E.docs.length === 3,
-      hint: `${E.docs.length} sur 3 choisis.`
+      peut: E.docs.length === 3 && (!justif?.requise || R(justif.id)),
+      hint: E.docs.length < 3 ? `${E.docs.length} sur 3 choisis.` : justif?.requise && !R(justif.id) ? 'Dites pourquoi ces trois documents.' : '',
+      lien: E.docs.length === 3
     };
     // Après le tri : un verdict net pour chacun des trois (bon choix ou pas), puis les bons documents manqués,
-    // et les douze à relire, chacun avec son verdict. Le vert dit « bon choix », et rien d'autre.
+    // et les onze à relire, chacun avec son verdict. Le vert dit « bon choix », et rien d'autre.
     const pris = E.docs.map((id) => J.docParId(c, id)).filter(Boolean);
+    const bons = pris.filter((d) => d.utile).length;
     const manques = c.documents.filter((d) => d.utile && !E.docs.includes(d.id));
     const marque = (d) => d.utile
       ? '<p class="verdict-m"><span aria-hidden="true">✓</span> Bon choix : ce document aide à répondre.</p>'
       : '<p class="verdict-m"><span aria-hidden="true">✗</span> Pas utile pour cette question.</p>';
     return {
-      guide: `Voici le verdict, <b>document par document.</b> Savoir mettre de côté, c'est la moitié du travail.`,
-      h: `<div class="verdicts">${pris.map((d) => `<div class="verdict verdict--${d.utile ? 'util' : 'hors'}">
+      guide: `${bons === 3 ? 'Trois sur trois ! ' : bons === 2 ? 'Deux sur trois : bien vu. ' : 'Pas facile, ce tri. '}Voici le verdict,
+        <b>document par document.</b> ${bons === 3 ? 'Savoir mettre de côté, c\'est la moitié du travail.' : 'Lisez surtout ceux qui étaient utiles : ils vont servir.'}`,
+      h: `${justif && R(justif.id) ? `<p class="aa-avant justif-avant"><span class="sur">Avant le verdict, vous aviez écrit :</span> « ${esc(E.reponses[justif.id])} »</p>` : ''}
+        <div class="verdicts">${pris.map((d) => `<div class="verdict verdict--${d.utile ? 'util' : 'hors'}">
             ${marque(d)}<p class="verdict-t">${esc(d.t)}</p><p>${esc(d.v)}</p></div>`).join('')}</div>
         ${manques.length ? `<p class="manques"><b>D'autres documents étaient utiles :</b> ${manques.map((d) => `« ${esc(d.t)} »`).join(', ')}.</p>` : ''}
         <details class="d-sources d-tous"><summary>Relire les ${lettres(c.documents.length)} documents, avec leur verdict</summary>
           <div class="verdicts verdicts--tous">${c.documents.map((d) => `<div class="verdict verdict--${d.utile ? 'util' : 'hors'}">
             ${marque(d)}<p class="verdict-t">${esc(d.t)}${E.docs.includes(d.id) ? ' <small>(votre choix)</small>' : ''}</p>
             <p>${esc(d.x)}</p>${refSource(d)}<p class="verdict-v">${esc(d.v)}</p></div>`).join('')}</div></details>
-        ${blocQuestions('dossier')}`,
+        ${blocQuestions('dossier', (q) => q.id !== 'F3.4')}${plusLoin('dossier', { filtre: (q) => q.id !== 'F3.4' })}`,
       btn: suivante(),
       peut: ok('dossier'),
       hint: ok('dossier') ? '' : 'Répondez à la question.'
     };
   },
 
+  // « Prendre position » : les étapes 4 et 5 fusionnées (retours d'essai, 21 et 22 déc. 2026). D'abord tracer la
+  // ligne (le corridor défini, la règle de 1970 en information, une seule relance si le corridor casse), puis
+  // l'arrêter ; ensuite, dans la même étape, quatre autres points de vue, chacun avec son propre bouton (pas celui
+  // du bas), et après chacun : « Changez-vous votre tracé ? », avec les secteurs que ce point de vue touche.
   trace: () => {
     const { c, E } = etat;
-    const manque = J.manqueLigne(c, E);
-    const reste = J.aDecider(c, E).length;
-    const pres = c.secteurs.some((s) => E.zones[s.id] === 'preservation');
-    return {
-      guide: `Votre mission : <b>tracer la limite du parc.</b> Touchez un secteur, puis choisissez sa zone.
-        Il n'y a pas de bonne réponse. <b>Mais chaque secteur doit avoir une zone, et au moins un doit être en préservation.</b>`,
-      h: carteEtChoix(c, E, effetRecent(c, ui.effet)),
-      // à droite, sans défiler : ce qu'il faut pour arrêter la ligne, puis la question
-      carnet: [{ t: 'Avant d\'arrêter votre ligne', h: minimum(c, E) },
-        ...(Rg.questionsVisibles(c, E, 'trace').length ? [{ brut: `<div class="bloc">${blocQuestions('trace', undefined, { court: true })}</div>` }] : []),
-        { t: 'Votre ligne', h: blocReleve(c, E, true) }],
-      btn: 'Arrêter cette ligne',
-      peut: !manque.length && ok('trace'),
-      // la phrase sous le bouton : courte ; elle ne mène à la case de la réponse que si c'est elle qui manque
-      hint: reste ? `Encore ${reste} secteur${reste > 1 ? 's' : ''} à décider.` : !pres ? 'Mettez au moins un secteur en préservation.'
-        : ok('trace') ? '' : 'Répondez à la question.',
-      lien: !reste && pres
-    };
-  },
-
-  comp: () => {
-    const { c, E } = etat;
-    const n = c.complications.length;
-    const bloque = !ok('comp');
-    // Le point de vue affiché : le dernier arrivé, ou celui qu'on relit (1, 2, 3, 4 : on peut revenir).
-    const iVoir = E.comps ? Math.min(ui.povVoir ?? E.comps - 1, E.comps - 1) : -1;
-    const pv = iVoir >= 0 ? c.complications[iVoir] : null;
-    const neuf = E.comps ? c.complications[E.comps - 1] : null;
-    const qs = Rg.questionsVisibles(c, E, 'comp');
-    const ici = qs.filter((q) => (pv?.sert || []).includes(q.id));
-    const ailleurs = qs.filter((q) => !ici.includes(q));
-    // « Ce que ça vient de changer » : seulement un geste fait après le point de vue affiché ; sinon, la consigne.
-    const effet = ui.effet && ui.effet.etape === 'comp' && ui.effet.comps === E.comps ? ui.effet : null;
-    const sansProtection = !c.secteurs.some((s) => E.zones[s.id] === 'preservation');
-    return {
-      guide: !neuf ? 'Votre ligne est arrêtée. <b>Maintenant, quatre autres points de vue.</b> Après chacun, regardez votre carte : vous pouvez la changer.'
-        : (E.comps < n ? '' : 'Voilà les quatre. ') + neuf.quoi,
-      h: (neuf ? '' : '<p class="hint" style="margin-bottom:12px">Touchez le bouton du bas pour entendre le premier.</p>')
-        + carteEtChoix(c, E, effet ? effetRecent(c, effet)
-          : '<p class="avert">Ce point de vue change-t-il votre ligne ? Touchez un secteur pour le modifier, ou passez au suivant.</p>')
-        + (ailleurs.length ? `<div class="q-autres"><p class="sur">Les questions des autres points de vue</p>${ailleurs.map((q) => blocQuestion(q)).join('')}</div>` : ''),
-      carnet: [...(pv ? [{ brut: `<div class="comp${ui.compNeuf && iVoir === E.comps - 1 ? ' comp--neuf' : ''}">
-          ${cartesPov(c, E, iVoir)}
-          <p class="sur">Point de vue ${iVoir + 1} sur ${n} · ${esc(pv.qui || '')}</p>
-          <h3>${esc(pv.t)}</h3><p class="serif">${pv.x}</p>${refSource(pv)}
-          ${iVoir === E.comps - 1 ? '' : `<p class="quoi">${pv.quoi}</p>`}
-          ${ici.map((q) => blocQuestion(q, { court: true })).join('')}</div>` }] : []),
-        { t: 'Votre ligne', h: blocReleve(c, E, true) }],
-      btn: E.comps === 0 ? 'Entendre le premier point de vue' : E.comps < n ? 'Point de vue suivant' : suivante(),
-      // la ligne redessinée garde le minimum du tracé : au moins un secteur en préservation
-      peut: !bloque && !sansProtection,
-      hint: sansProtection ? 'Gardez au moins un secteur en préservation.' : bloque ? PAS_FINI : '',
-      lien: !sansProtection
-    };
+    return J.ligneArretee(E) ? pointsDeVue(c, E) : tracer(c, E);
   },
 
   bilan: () => {
@@ -269,26 +388,36 @@ export const ECRANS = {
     const paires = (p) => p.length ? `<div class="paires">${p.map(([v, k]) =>
       `<div class="paire"><span class="v">${esc(v)}</span><span class="k">${esc(k)}</span></div>`).join('')}</div>` : '';
     const b0 = c.bilan[0];
+    const rd = J.releve(c, ligne1970(c, E));   // ce que la vraie ligne fait, comme la ligne de l'équipe
+    // après 1970-1975 : « Et les familles, après ? » (le laissez-passer, gardé pour ici : retour d'essai, 22 déc. 2026),
+    // puis les autres blocs ; chaque question suit le bloc qui la sert
+    const apres = c.bilan.find((b) => b.id === 'apres');
+    const suite = [apres, ...c.bilan.slice(1).filter((b) => b !== apres)].filter(Boolean);
     return {
-      guide: `Je ne vais pas vous dire si votre ligne est bonne. <b>Je vais vous montrer ce que la vraie ligne a fait, en 1970.</b>`,
+      guide: `Je ne vais pas vous dire si votre ligne est bonne. <b>Je vais vous montrer ce que la vraie ligne a fait, en ${annee(c)}.</b>
+        Prenez votre temps : c'est le moment le plus dur de la tournée.`,
       h: `<div class="deux-cartes">
           <figure><figcaption>Votre ligne</figcaption>${carte(c, E, { sansLegende: true })}
-            <p class="serif texte">${r.vides.length === nv ? 'Vous videz les six villages, comme en 1970. '
+            <p class="serif texte">${r.vides.length === nv && nv === rd.vides.length ? `Vous videz ${nv > 1 ? `les ${lettres(nv)} villages` : 'le village'}, comme en ${annee(c)}. `
               : r.vides.length ? `Vous videz ${liste(r.vides)}. ` : 'Vous ne videz aucun village. '}${r.gardes.length ? `Vous gardez ${liste(r.gardes)} dans le parc. ` : ''}${
               r.dehors.length ? `Vous laissez ${liste(r.dehors)} hors du parc. ` : ''}Votre corridor : ${esc(r.corridor)}.</p></figure>
-          <figure><figcaption>La ligne de 1970</figcaption>${carte(c, ligne1970(c, E), { sansLegende: true,
-            titre: 'Carte schématique de la ligne de 1970 : les sept secteurs dans le parc, les six villages vidés' })}
-            <p class="serif texte">Les sept secteurs entrent dans le parc. Les six villages sont vidés : 225 familles partent.
-              Le corridor reste continu, puisque tout est protégé.</p></figure>
+          <figure><figcaption>La ligne de ${annee(c)}</figcaption>${carte(c, ligne1970(c, E), { sansLegende: true,
+            titre: c.enquete ? `Carte schématique de la ligne de ${annee(c)} : ${rd.dans} secteurs dans le parc, ${rd.vides.length} villages vidés`
+              : 'Carte schématique de la ligne de 1970 : les sept secteurs dans le parc, les six villages vidés' })}
+            <p class="serif texte">${c.enquete ? `${rd.dans} secteur${rd.dans > 1 ? 's' : ''} sur ${rd.total} dans le parc. ${rd.vides.length
+              ? `Villages vidés : ${liste(rd.vides)}.` : 'Aucun village vidé.'}${c.corridor.length ? ` Corridor : ${esc(rd.corridor)}.` : ''}`
+              : `Les sept secteurs entrent dans le parc. Les six villages sont vidés : 225 familles partent.
+              Le corridor reste continu, puisque tout est protégé.`}</p></figure>
         </div>
         ${legendeComplete(c, E)}
-        <h3 class="sous">De 1970 à 1975</h3>
+        ${(b0.chrono || []).length ? `<h3 class="sous">${esc(b0.chronoTitre || 'De 1970 à 1975')}</h3>` : ''}
         <ol class="chrono">${(b0.chrono || []).map((x) => `<li><span class="chrono-d">${esc(x.d)}</span><span>${esc(x.t)}</span></li>`).join('')}</ol>
-        <h3 class="sous">${esc(b0.t)}</h3>${paires(b0.paires)}<p class="serif texte">${esc(b0.texte)}</p>
-        ${blocQuestions('bilan', (q) => q.id !== 'F6.2')}
-        ${c.bilan.slice(1).map((b) => `<details class="d-sources d-plus" open><summary>${esc(b.t)}</summary>${paires(b.paires)}
-          <p class="serif texte">${esc(b.texte)}</p></details>`).join('')}
-        ${blocQuestions('bilan', (q) => q.id === 'F6.2')}`,
+        <h3 class="sous">${esc(b0.t)}</h3>${paires(b0.paires)}<p class="serif texte">${esc(b0.texte)}</p>${c.enquete ? refSource({ s: b0.src }) : ''}
+        ${blocQuestions('bilan', (q) => !suite.some((b) => (b.sert || []).includes(q.id)))}
+        ${suite.map((b) => `<details class="d-sources d-plus" open><summary>${esc(b.t)}</summary>${paires(b.paires)}
+          <p class="serif texte">${esc(b.texte)}</p>${b.id === 'apres' || c.enquete ? refSource({ s: b.src }) : ''}</details>
+          ${blocQuestions('bilan', (q) => (b.sert || []).includes(q.id))}`).join('')}
+        ${plusLoin('bilan')}`,
       btn: suivante(), peut: ok('bilan'), hint: ok('bilan') ? '' : PAS_FINI
     };
   },
@@ -301,7 +430,7 @@ export const ECRANS = {
     const rep = A.repare;
     const premiere = (q) => q.id === 'F8.1';
     return {
-      guide: `1970 ne s'efface pas. <b>Mais on peut regarder ce qui a été réparé, ce qui se fait ailleurs dans le monde,
+      guide: `1970 ne s'efface pas. C'est ma partie préférée, pourtant : <b>on peut regarder ce qui a été réparé, ce qui se fait ailleurs dans le monde,
         et ce qui se passe près de chez vous.</b>`,
       h: `${rep ? `<h3 class="sous" style="margin-top:0;padding-top:0;border:0">${esc(rep.t)}</h3>
           <ol class="chrono chrono--repare">${rep.chrono.map((x) => `<li><span class="chrono-d">${esc(x.d)}</span><span>${esc(x.t)}</span></li>`).join('')}</ol>
@@ -311,7 +440,7 @@ export const ECRANS = {
           <p class="sur">${esc(a.pays)}</p><h4>${esc(a.t)}</h4><p class="serif">${esc(a.x)}</p>${refSource(a)}</article>`).join('')}</div>
         ${blocQuestions('agir', premiere)}
         ${A.pres ? `<h3 class="sous">${esc(A.pres.t)}</h3><p class="serif texte">${esc(A.pres.x)}</p>` : ''}
-        ${blocQuestions('agir', (q) => !premiere(q))}`,
+        ${blocQuestions('agir', (q) => !premiere(q))}${plusLoin('agir')}`,
       btn: suivante(), peut: ok('agir'), hint: ok('agir') ? '' : PAS_FINI
     };
   },
@@ -333,10 +462,10 @@ export const ECRANS = {
         ${aa.map((q, i) => `${blocQuestion({ id: J.idApres(i), eleve: q.q, requise: true })}${
           String(E.reponses?.[J.idAvant(i)] || '').trim() ? `<p class="aa-avant"><span class="sur">Au début, vous aviez écrit :</span> « ${esc(E.reponses[J.idAvant(i)])} »</p>` : ''}`).join('')}</div>` : '';
     return {
-      guide: `On range les cartes. <b>Ce qui reste, c'est ce que vous direz en classe.</b> Rappel de la question : ${esc(c.question)}`,
+      guide: `On range les cartes. Merci d'avoir marché avec moi. <b>Ce qui reste, c'est ce que vous direz en classe.</b> Rappel de la question : ${esc(c.question)}`,
       h: `${blocApres}${orales.length ? `<h3 class="sous"${aa.length ? '' : ' style="margin-top:0;padding-top:0;border:0"'}>Les questions, en classe entière</h3>
         <ol class="qlist">${orales.map((q) => `<li>${esc(q.eleve)}</li>`).join('')}</ol>` : ''}
-        ${blocQuestions('debrief')}
+        ${blocQuestions('debrief')}${plusLoin('debrief')}
         <details class="d-sources"><summary>Ce que votre équipe a écrit <span class="hint">(pour en parler)</span></summary>
           <dl class="vos-rep">${ecrites.map((q) => `<dt>${esc(q.eleve)}</dt><dd>${esc(E.reponses[q.id])}${
             aUnBravo(S, idEq, q.id) ? ` <span class="vos-bravo">✦ ${esc(texteRetour(retourDe(S, idEq, q.id).k, true))}</span>` : ''}</dd>`).join('')}</dl>

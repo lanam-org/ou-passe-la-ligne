@@ -35,8 +35,11 @@ const A = (u, classe = '') => `<a${classe ? ` class="${classe}"` : ''} href="${e
  */
 const AVANT_LA_LIGNE = ['arrivee', 'marche', 'dossier', 'trace'];
 function questionsActives(c, complet) {
+  // « Prendre position » réunit le tracé et les points de vue (étapes 4 et 5 fusionnées) : les questions des points
+  // de vue restent hors du dossier élève
+  const dePdv = (q) => (c.complications || []).some((x) => (x.sert || []).includes(q.id)) || /^F5\./.test(q.id);
   const l = [...(c.q?.ecrites || []), ...(complet ? (c.q?.orales || []) : [])]
-    .filter((q) => complet || AVANT_LA_LIGNE.includes(q.etape));
+    .filter((q) => complet || (AVANT_LA_LIGNE.includes(q.etape) && !dePdv(q)));
   return new Map(l.map((q) => [q.id, q]));
 }
 
@@ -141,7 +144,7 @@ export function dossierHTML(c, { version = 'devoir', pastilles: avec = true, ens
     ${legende}
     <section class="dd-sect"><h2>${esc(etape('marche'))} · les documents de terrain (relevés)</h2><div class="dd-g">${releves.join('')}</div></section>
     <section class="dd-sect"><h2>${esc(etape('dossier'))} · les documents du dossier</h2><div class="dd-g">${docs.join('')}</div></section>
-    ${complet ? `<section class="dd-sect"><h2>${esc(etape('comp'))}</h2><div class="dd-g">${vues.join('')}</div></section>
+    ${complet ? `<section class="dd-sect"><h2>${esc(etape('trace'))} · les autres points de vue</h2><div class="dd-g">${vues.join('')}</div></section>
       <section class="dd-sect"><h2>${esc(etape('bilan'))}, et depuis</h2><div class="dd-g">${bilan.join('')}</div></section>
       ${agir.length ? `<section class="dd-sect"><h2>${esc(etape('agir'))}</h2><div class="dd-g">${agir.join('')}</div></section>` : ''}` : ''}
     <p class="dd-pied">Jeanne Element, la garde-parc, est un personnage fictif ; tout le reste vient des sources citées.</p>

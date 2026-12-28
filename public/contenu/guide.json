@@ -26,12 +26,12 @@
    "dansLeJeu": "Fait apparaître l'indicateur « corridor » (continu, affaibli, rompu) utilisé au tracé."
   },
   "F2.4": {
-   "reponse": "214 résidences, 78 chalets, 22 bâtiments divers, 15 commerces, 3 églises, 2 écoles. Peu après le départ des familles, le gouvernement a brûlé presque tous les bâtiments.",
+   "reponse": "214 résidences, 78 chalets, 22 bâtiments divers, 15 commerces, 3 églises, 2 écoles. (Leur incendie, peu après le départ des familles, n'est dit qu'à l'étape 5.)",
    "dansLeJeu": "Fait apparaître le compte des villages à vider sur la carte."
   },
   "F2.5": {
    "reponse": "Oui, comme des visiteurs. Depuis 2010, un laissez-passer gratuit est offert aux expropriés et à leurs descendants (trois générations). En 2020, il est étendu aux 4e, 5e et 6e générations. Question de citoyenneté à poser : être visiteur là où sa famille a vécu, est-ce la même chose ? Est-ce juste ?",
-   "note": "L'information reste dans le relevé 5.",
+   "note": "L'information est à l'étape 5, dans l'encadré « Et les familles, après ? » (gardée pour la fin : retour d'essai, 22 déc. 2026).",
    "dansLeJeu": "Pose la question « qui a le droit de revenir ? », reprise à la rétroaction."
   },
   "F2.6": {
@@ -160,12 +160,17 @@
   "F2.7": {
    "reponse": "Pas de bonne réponse. Éléments à valoriser : la différence entre habiter et visiter ; les générations suivantes (jusqu'à la 6e depuis 2020) ; la réparation partielle (accès gratuit, mais pas le retour des villages).",
    "note": "Question de citoyenneté (retour d'expert, 4 déc. 2026, puis retour d'essai, 22 déc. 2026 : une case pour y répondre).",
-   "dansLeJeu": "Sous le relevé du kiosque d'accueil, facultative."
+   "dansLeJeu": "À l'étape 5, sous « Et les familles, après ? », facultative."
   },
   "F7.8": {
    "reponse": "Pistes : l'État (le Québec cède le territoire, le Canada crée et gère le parc, Parcs Canada), selon des lois (Loi sur les parcs nationaux, loi d'expropriation de 1970) et des ententes (Québec–Ottawa, 1968 et 1969). En 1970, ni les familles ni la Nation Mi'gmaq de Gespeg ne décident. Aujourd'hui : un accord de gouvernance partagée (2024) et des droits ancestraux reconnus par la Constitution (art. 35). Concepts : acteurs, intérêts, échelle.",
    "note": "Retour d'essai du 21 déc. 2026 (un enseignant) : faire réfléchir aux règles du jeu et aux acteurs, pas seulement à l'action citoyenne.",
    "dansLeJeu": "Question orale, au retour sur la démarche."
+  },
+  "F3.4": {
+   "reponse": "Pas une seule bonne réponse : une raison par document, liée à la question du jeu (qui habitait, qui a dû partir, qui décide, de qui parle le chiffre). Un document vrai mais hors sujet se reconnaît à ce que sa raison ne parle pas de qui a le droit d'habiter ici.",
+   "note": "Posée avant le verdict (retour d'essai, 21 déc. 2026) : l'équipe justifie son choix, puis le compare au verdict.",
+   "dansLeJeu": "Sous « Vos trois choix », avant « Voir le verdict »."
   }
  }
 }

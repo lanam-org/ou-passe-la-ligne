@@ -1888,3 +1888,102 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .col-l li.col--plus-tard .col-k,.col-l li.col--plus-tard .col-n{font-weight:400}
 .avis-passer{margin-top:10px}
 .decouverte{margin-bottom:16px}
+
+/* ===================================================== Playtest 4 : retours des essais 1 et 2 de la ronde 2, lots 2 et 3 */
+/* « Prendre position » (étapes 4 et 5 fusionnées) : le second titre nomme le moment (tracer, puis les points de vue) */
+.titre-s{font-size:.62em;font-weight:600;color:var(--doux);white-space:nowrap}
+/* deux encadrés au début du tracé : le corridor écologique défini, la règle de 1970 (une information, pas une règle du jeu) */
+.encadres{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}
+.encadre{padding:10px 13px;border-radius:var(--r-s);background:var(--fond-2);border-left:4px solid var(--roche);font-size:14px;line-height:1.5}
+.encadre-t{font-weight:800;font-size:14.5px;margin-bottom:3px;cursor:pointer}
+.encadre:not([open]){padding:7px 13px}
+.encadre:not([open]) .encadre-t{margin:0}
+.encadre .ref-src{margin-top:5px}
+/* la seule relance du tracé : la première fois que le corridor casse (l'ocre dit « attention ») */
+.relance{margin-top:8px;padding:8px 11px;border-left:4px solid var(--eco);border-radius:6px;background:var(--surface);
+  font-size:14px;line-height:1.5;font-weight:600}
+/* un exemple concret pour chaque zone, dans le panneau de choix */
+.choix-z .choix-ex{font-style:italic}
+.choix-src{margin:6px 0 0;font-size:13px}
+/* « Changez-vous votre tracé ? » sous chaque point de vue, avec les secteurs qu'il touche ; son bouton à lui */
+.changez{margin-top:12px;padding:10px 12px;border:1px dashed var(--bord);border-radius:var(--r-s);background:var(--surface)}
+.changez-t{font-weight:800;font-size:15px}
+.changez-p{font-size:14px;line-height:1.5;margin:3px 0 0}
+.changez-s{margin-top:8px}
+.changez .hint{margin-top:6px;font-size:13px}
+.btn-pov{display:flex;width:100%;justify-content:center;margin-top:12px}
+/* les questions de l'étape, sous la carte, toujours au même endroit ; celles à venir gardent leur place */
+.q-sous{margin-top:18px}
+.q-sous-t{margin-top:0}
+.qe--bientot{border:2px dashed var(--fort);background:var(--fond-2);box-shadow:none}
+.qe--bientot .qe-num{background:var(--doux);color:var(--surface)}
+.qe--bientot .hint{margin-top:4px}
+/* les facultatives, à part : « Pour aller plus loin » (elles ne bloquent rien) */
+.plus-loin{margin-top:18px;padding:10px 14px 4px;border:2px dashed var(--fort);border-radius:var(--r)}
+.plus-loin > summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
+.plus-loin-k{font-weight:600;font-size:14px;color:var(--doux)}
+.plus-loin > .hint{margin:2px 0 10px}
+.carnet .plus-loin{padding:8px 10px 2px}
+/* étape 2 : les six relevés dans une liste, en haut à droite ; chacun a sa tâche : repérer son lieu sur la carte */
+.rl-i--fait{background:var(--env);color:var(--surface)}
+.reperer{margin-top:12px;padding:10px 12px;border-radius:var(--r-s);border:2px solid var(--primaire);background:var(--primaire-doux)}
+.reperer-t{font-weight:800;font-size:15px;margin-bottom:3px}
+.reperer-t span{margin-right:4px}
+.reperer p{font-size:14.5px;line-height:1.5}
+.reperer-rate{margin-top:7px;padding:6px 9px;border-left:4px solid var(--eco);background:var(--surface);border-radius:6px;font-weight:600}
+.reperer-ok{margin-top:10px;font-size:14.5px;font-weight:700;color:var(--env)}
+.sect--reperer:hover,.sect--reperer:focus-visible{opacity:1;stroke:var(--primaire);stroke-width:4}
+.reperer-g{cursor:pointer}
+.reperer-zone{fill:var(--surface);fill-opacity:.55;stroke:var(--primaire);stroke-width:1.5;stroke-dasharray:4 3}
+.reperer-g:hover .reperer-zone,.reperer-g:focus-visible .reperer-zone{fill-opacity:.9;stroke-width:2.5}
+.reperer-g:focus-visible{outline:none}
+/* le pion de l'équipe sur la carte de Forillon : il saute de lieu en lieu */
+.carte-pion{transform:translate(var(--x1),var(--y1));animation:pion-saut .7s .15s cubic-bezier(.3,.7,.4,1) both}
+.carte-pion--fixe{animation:none}
+.carte-pion-f{fill:var(--surface);stroke:var(--primaire);stroke-width:2.5}
+.carte-pion-e{font-size:15px}
+@media (prefers-reduced-motion:reduce){.carte-pion{animation:none}}
+/* le décor dessiné du lieu, en tête du relevé (des dessins originaux, sans couleur de sens) */
+.decor{margin:-4px -4px 10px;border-radius:var(--r-s);overflow:hidden;line-height:0}
+.decor svg{display:block;width:100%;height:auto}
+.releve-c--trouve .trouve{animation:pose .55s ease-out}
+@media (prefers-reduced-motion:reduce){.releve-c--trouve .trouve{animation:none}}
+/* l'arrivée : « Où sommes-nous ? », la carte du Québec et quatre phrases */
+.contexte{display:grid;gap:14px}
+.contexte-carte{margin:0}
+.contexte .ref-src{grid-column:1/-1}
+.carte-qc{display:block;width:100%;height:auto;max-height:calc(100vh - 330px);min-height:240px;border-radius:var(--r-s);border:1px solid var(--trait)}
+.carte-qc-v{font-family:var(--f);font-size:13px;font-weight:700;fill:var(--encre);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.carte-qc-f{font-family:var(--f);font-size:14px;font-weight:800;fill:var(--encre);paint-order:stroke;stroke:var(--surface);stroke-width:3.5px}
+.contexte-l{margin:0;padding-left:20px;display:grid;gap:10px;font-size:16px;line-height:1.55}
+/* « Créer ma propre enquête » (enquete.html) : le modèle vide, étape par étape ; la carte dessinée d'office à côté */
+.enq-page{max-width:1100px}
+.enq-nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:14.5px}
+.enq-nav a{color:var(--primaire);font-weight:700}
+.enq-sect{scroll-margin-top:90px}
+.enq-champ{margin-top:12px}
+.enq-champ input,.enq-champ textarea,.enq-champ select{font:inherit;font-weight:400;font-size:15.5px;padding:9px 11px;border-radius:var(--r-s);
+  border:1px solid var(--bord);background:var(--surface);color:var(--encre);width:100%}
+.enq-champ textarea{resize:vertical;min-height:64px}
+.enq-champ input:focus,.enq-champ textarea:focus,.enq-champ select:focus{outline:3px solid var(--primaire);outline-offset:1px;border-color:var(--primaire)}
+.enq-champ small{font-weight:400}
+.enq-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;align-items:end}
+.enq-item,.enq-groupe,.enq-cases{border:1px solid var(--trait);border-radius:var(--r-s);padding:6px 14px 14px;margin:12px 0}
+.enq-item > legend,.enq-groupe > legend,.enq-cases > legend{font-weight:800;padding:0 6px}
+.enq-cases{display:flex;flex-wrap:wrap;gap:6px 16px}
+.enq-case{align-self:center;margin-top:30px}
+.enq-outils{display:flex;justify-content:flex-end;margin-top:10px}
+.enq-carte-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.enq-carte-g{grid-template-columns:1fr}}
+.enq-carte{margin:0;position:sticky;top:96px}
+.enq-carte .carte{width:100%;height:auto}
+.enq-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}
+.enq-chrono{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:0 12px}
+.enq-etat{margin-top:12px;padding:12px 14px;border-radius:var(--r-s);border-left:4px solid var(--eco);background:var(--surface)}
+.enq-etat--pret{border-left-color:var(--env)}
+.enq-etat-t{font-weight:800}
+.enq-etat ul{margin:6px 0 0;padding-left:20px;font-size:14.5px;line-height:1.5}
+.enq-etat summary{cursor:pointer;font-weight:700;color:var(--primaire);margin-top:4px}
+.enq-conseils{color:var(--doux)}
+.enq-import{cursor:pointer}
+.enq-msg{min-height:1.4em;margin-top:6px}
