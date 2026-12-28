@@ -648,7 +648,7 @@ await eleve.waitForTimeout(150);
 await capture(eleve, '11-debrief');
 await auditer(eleve, 'équipe · étape 8, retour sur la démarche');
 dit(await eleve.locator('.aa-fin [data-rep="AP1"]').count() === 1 && await eleve.isDisabled('#suivant')
-  && (await eleve.textContent('#hint')).includes('deux questions du début'),
+  && (await eleve.textContent('#hint')).includes('hypothèses du début'),
   'au retour sur la démarche, les deux questions du début reviennent : on ne termine pas sans y répondre');
 await ecrire(eleve, 'AP1', "Les familles, les pêcheurs, les Mi'gmaq, le gouvernement et les animaux.");
 await ecrire(eleve, 'AP2', 'Oui, si on garde des villages et la forêt.');
@@ -695,7 +695,7 @@ for (const o of ['questions', 'deroulement', 'mesures', 'questionnaire']) {
   await auditer(prof, `enseignant · onglet ${o}`);
 }
 await prof.click('[data-onglet="questions"]');
-dit(await prof.locator('.bq').count() === 31, 'les 30 questions de la banque et la question ajoutée sont dans l’onglet Questions');
+dit(await prof.locator('.bq').count() === 33, 'les 32 questions de la banque et la question ajoutée sont dans l’onglet Questions');
 const ongletQuestions = await prof.textContent('#prof');
 dit(ongletQuestions.includes('Toute réponse justifiée') && ongletQuestions.includes('Réponse attendue corrigée pour le test')
   && ongletQuestions.includes('À la pointe de la péninsule gaspésienne'),
@@ -762,7 +762,7 @@ await auditer(prof, 'enseignant · accueil « Vos séances »');
 {
   const sansInsecables = (s) => s.replace(/ /g, ' ');   // typo() pose des espaces insécables avant « ? » et « : »
   await prof.evaluate(() => { window.__trousse = 0; window.print = () => { window.__trousse += 1; }; });
-  dit(!(await prof.isVisible('[data-trousse="demarrer"]')) && await prof.isVisible('[data-dossier-avance="devoir"]'),
+  dit(!(await prof.isVisible('[data-trousse="demarrer"]')) && await prof.isVisible('.accueil-a [data-dossier-avance="devoir"]'),
     'accueil : le dossier élève en vue ; dossier complet, version du jeu, trousse et fiche sous « Plus d’outils »');
   await prof.click('details.plus-outils > summary');
   await prof.click('[data-trousse="demarrer"]');
@@ -854,9 +854,10 @@ dit((await prof.textContent('#prof')).includes('50 min en tout'), '« Votre vers
 
 // ---------------------------------------------------------------- la séance de démonstration (mode local)
 if (MODE === 'local') {
-  // démarrage rapide : une séance Standard en un clic, son code en grand
+  // démarrage rapide : une séance Standard en un clic, son code en grand ; le code QR petit, à agrandir (retour d'essai)
   await prof.click('#demarrage-rapide');
-  await prof.waitForSelector('[data-qr][aria-pressed="true"]');
+  await prof.waitForSelector('#code-seance');
+  dit(await prof.locator('[data-qr][aria-pressed="false"]').count() === 1, 'démarrage rapide : le code QR est petit au départ (« Agrandir le code QR »)');
   await prof.click('[data-onglet="reglages"]');
   await prof.waitForSelector('.rg-barre');
   dit(await prof.inputValue('[data-min="dossier"]') === '8', 'démarrage rapide : une séance Standard en un clic, son code en grand');

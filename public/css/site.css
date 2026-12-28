@@ -502,6 +502,8 @@ ul.obs li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:9px;align-it
 .accueil-photo figcaption{font-size:13px;color:var(--doux);margin-top:6px}
 @media (max-width:760px){.accueil-photo img{aspect-ratio:16 / 7}}
 .accueil .lead{font-size:18px;line-height:1.6;color:var(--doux);max-width:60ch}
+/* l'accueil : trois puces sur ce qu'on fait ici (retour d'essai, 21 déc. 2026) */
+.accueil-puces{margin:14px 0 4px;padding-left:20px;display:grid;gap:6px;max-width:70ch;font-size:16px;line-height:1.55}
 .portes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
 .porte{display:flex;flex-direction:column;gap:8px;padding:22px 24px;border-radius:var(--r);background:var(--surface);
   border:1px solid var(--trait);box-shadow:var(--ombre);color:inherit;text-decoration:none;min-height:150px}
@@ -1838,3 +1840,51 @@ button.pov-carte:hover{transform:translateY(-2px)}
 @media print{.ailleurs{grid-template-columns:1fr}.ailleurs-c{break-inside:avoid}}
 /* ce qui a été réparé : des points neutres (le rouge de 1970 dit la perte ; ici, ce n'est ni une perte ni un bravo) */
 .chrono--repare li::before{background:var(--doux)}
+
+/* =============================================================================
+   Retours des essais 1 et 2 de la ronde 2 (21 et 22 décembre 2026), lot 1
+   ========================================================================== */
+/* l'accueil de l'enseignant·e : « Démarrage rapide » en haut, pour qui connaît déjà le jeu */
+.p-tete--accueil{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.p-tete--accueil h2{margin-bottom:0}
+/* la première visite : quatre étapes numérotées (« tiens-moi par la main »), repliées ensuite */
+.decouverte > summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}
+.decouverte > summary::-webkit-details-marker{display:none}
+.decouverte > summary .plus-t{font-weight:700;font-size:17px}
+.decouverte > summary .plus-t::before{content:"▸ ";color:var(--primaire)}
+.decouverte[open] > summary .plus-t::before{content:"▾ "}
+.decouverte-l{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.decouverte-l > li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;
+  padding:12px 14px;border:1px solid var(--trait);border-radius:var(--r-s);background:var(--surface)}
+.decouverte-l b{display:block;font-size:16px;margin-bottom:2px}
+.decouverte-l .hint{margin:0 0 8px}
+.decouverte-l .p-actions{display:flex;flex-wrap:wrap;gap:6px}
+.decouvrir-h{margin-bottom:12px}
+/* le déroulement : quand l'utiliser ; voir chaque étape comme une équipe */
+.p-tete .quand{margin-top:8px;padding:8px 12px;border-left:4px solid var(--primaire);background:var(--primaire-doux);
+  color:var(--encre);border-radius:0 var(--r-s) var(--r-s) 0}
+.etape-apercu{font-size:14px;white-space:nowrap}
+/* le détail d'une équipe : toutes les équipes, celle-ci enfoncée, et « Équipe suivante » */
+.detail-nav{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 14px}
+.detail-nav [aria-pressed="true"]{background:var(--primaire);color:var(--sur-primaire);border-color:var(--primaire)}
+/* la fin de la séance : ce que fait chaque bouton */
+.fin-aide{margin:10px 0 0;padding-left:18px;display:grid;gap:3px}
+/* l'espace enseignant·e se redessine toutes les 5 s : pas d'ancrage du défilement, la position est gardée à la main */
+#prof{overflow-anchor:none}
+/* au retour sur la démarche : la réponse du début, sous la même question */
+.aa-avant{margin:-4px 0 14px;padding:8px 12px;border-left:3px solid var(--trait);font-size:15px;line-height:1.5;color:var(--doux)}
+.aa-avant .sur{display:block}
+.parcours-l{margin-top:8px}
+/* étape 3 : le document qui sert à la question des deux nombres, montré sous la question */
+.qe-docs{margin:6px 0 10px}
+.qe-doc{margin-top:6px;padding:10px 12px;border:1px solid var(--trait);border-radius:var(--r-s);background:var(--surface);font-size:15px;line-height:1.55}
+.qe-doc .doc-k{font-size:13px;color:var(--doux);margin:0}
+.qe-doc-t{font-weight:700;margin:2px 0 4px}
+/* étape 6 : la légende des zones, à côté des deux cartes */
+.legende--zones{margin-top:10px}
+/* « Ce que vous avez rassemblé » : l'étape de chaque rangée ; une rangée à venir, grisée */
+.col-e{font-weight:400}
+.col-l li.col--plus-tard .col-c{opacity:.45}
+.col-l li.col--plus-tard .col-k,.col-l li.col--plus-tard .col-n{font-weight:400}
+.avis-passer{margin-top:10px}
+.decouverte{margin-bottom:16px}

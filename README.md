@@ -40,11 +40,11 @@ Dans l'onglet « Réglages » d'une séance, avant ou pendant la partie (« Appl
 mène à chaque section ; les onglets Questions et Dossier y mènent aussi, ouverts au bon endroit :
 
 - La durée. Trois formats : courte (35 min), standard (50 min, par défaut), deux périodes (100 min, les
-  30 questions, coupure après le tracé) ; ou « Sur mesure » : la durée totale tapée à l'accueil, répartie
+  32 questions, coupure après le tracé) ; ou « Sur mesure » : la durée totale tapée à l'accueil, répartie
   comme le standard, puis l'onglet Réglages s'ouvre pour choisir les questions. Ensuite chaque étape à la
   minute près. En direct, « +5 min », « −5 min » (jusqu'à 1 min) ou « Terminer l'étape maintenant » pour
   l'étape où se trouvent la plupart des équipes.
-- Les questions. Chacune des 30 questions de la banque : requise, facultative ou retirée, trois choix visibles
+- Les questions. Chacune des 32 questions de la banque : requise, facultative ou retirée, trois choix visibles
   (et, sous chaque question de l'onglet Questions, « Rendre facultative ou retirer »). Et jusqu'à
   douze questions ajoutées (écrites en équipe ou orales au débrief). Une équipe déjà plus loin retrouve
   une nouvelle question requise dans « À rattraper ». Une réponse déjà écrite n'est jamais effacée.
@@ -338,7 +338,7 @@ On peut aussi tout héberger chez Firebase (`firebase deploy`).
 
 | Fichier | Rôle |
 |---|---|
-| `public/contenu/forillon.json` | Tout le contenu du jeu : secteurs, relevés, documents, complications, les 30 questions, le bilan, « Agir aujourd'hui » (ailleurs), les sources |
+| `public/contenu/forillon.json` | Tout le contenu du jeu : secteurs, relevés, documents, complications, les 32 questions, le bilan, « Agir aujourd'hui » (ailleurs), les sources |
 | `public/contenu/guide.json` | Le guide de l'enseignant·e : la réponse attendue et les notes de chaque question. Seul l'espace enseignant·e le charge |
 | `public/js/jeu.js` | Les règles, sans affichage : ce que la ligne protège, les villages, le corridor, les gestes reconnus, les indicateurs |
 | `public/js/reglages.js` | Les formats, les questions posées ou ajoutées, les corrections, le chrono : le contenu « réglé » d'une séance |

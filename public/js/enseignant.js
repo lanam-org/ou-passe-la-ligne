@@ -107,7 +107,7 @@ function retourAccueil(erreur = '') {
 
 function ouvrir(code) {
   if (ongletDemande) { etat.onglet = ongletDemande; ongletDemande = null; }
-  etat.code = code; etat.reponses = null; ui.ed = null; ui.comparer = []; ui.voir1970 = false;
+  etat.code = code; etat.reponses = null; ui.ed = null; ui.comparer = []; ui.voir1970 = false; ui.decouvrir = false;
   seanceGardee.garder(code);
   arrets.forEach((f) => f());
   arrets = [
@@ -124,6 +124,7 @@ function ouvrir(code) {
     donnees.ecouterCollection(`${cheminSeance(code)}/equipes`, (l) => { etat.EQ = l; lancerChrono(); rendre(); })
   ];
   if (mesure) arrets.push(donnees.ecouterCollection(`${cheminSeance(code)}/avis`, (l) => { etat.AV = l; if (etat.onglet === 'questionnaire') rendre(); }));
+  window.scrollTo({ top: 0 });   // une séance s'ouvre en haut (le code), même si l'accueil était défilé
   rendre();
 }
 
@@ -176,8 +177,12 @@ function rendre(force = false) {
   const actif = ['data-proj-prog', 'data-rythme', 'data-rythme-suivante', 'data-rythme-precedente', 'data-cmp', 'data-voir1970', 'data-obs']
     .find((a) => fa?.hasAttribute?.(a));
   const valeur = actif && fa.getAttribute(actif);
+  // la page ne bouge pas toute seule (retour d'essai, 21 déc. 2026 : « ça descend tout seul ») : le rafraîchissement
+  // des 5 s garde la position de lecture, et le bouton qu'on avait touché reprend le focus sans faire défiler
+  const y = window.scrollY;
   $('#prof').innerHTML = typo(VUES[onglet]());
-  if (actif) document.querySelector(`[${actif}="${CSS.escape(valeur)}"]`)?.focus();
+  if (actif) document.querySelector(`[${actif}="${CSS.escape(valeur)}"]`)?.focus({ preventScroll: true });
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y });
   const neuf = garde && $('#f-signal [name=texte]');
   if (neuf) {
     neuf.value = garde.v;
@@ -286,6 +291,15 @@ document.addEventListener('click', async (ev) => {
     // un retour (« bravo » ou retour précis) se donne, se change ou se reprend ; l'écran se redessine quand la séance change
     bv.disabled = true;
     await donnerRetour(code, bv.dataset.pour, bv.dataset.bravo, bv.getAttribute('aria-pressed') === 'true' ? null : (bv.dataset.k || 'bravo'));
+    return;
+  }
+  // « Équipe suivante » : ouvre la suivante, sans refermer le détail
+  const eqs = ev.target.closest('[data-equipe-suivante]');
+  if (eqs) {
+    etat.choisie = eqs.dataset.equipeSuivante;
+    Obs.compterDetail(code, etat.choisie);
+    rendre();
+    $('#detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   const eqb = ev.target.closest('[data-equipe]');

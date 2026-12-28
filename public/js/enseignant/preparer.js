@@ -89,8 +89,13 @@ export function vueDeroulement() {
   const { c, B, ecrites } = etat;
   const posees = (id) => [...(id === 'dossier' ? [B['F3.1']] : []), ...ecrites.filter((q) => q.etape === id),
     ...(id === 'debrief' ? c.q.orales : [])];
-  return `<div class="p-tete"><h2>Déroulement de la séance</h2>
-      <p>${c.miseEnRoute.min + Rg.totalPrevu(c)} minutes (${esc(Rg.FORMATS[c.reglages.format]?.nom || '')}) : ${c.miseEnRoute.min} de mise en route, puis huit étapes.</p>
+  const sansSeance = !etat.code;
+  const nEtapes = c.etapes.filter((x) => x.id !== 'avis').length;
+  return `<div class="p-tete"><h2>${sansSeance ? 'Découvrir le jeu : le déroulement' : 'Déroulement de la séance'}</h2>
+      <p>${c.miseEnRoute.min + Rg.totalPrevu(c)} minutes (${esc(Rg.FORMATS[c.reglages.format]?.nom || '')}) : ${c.miseEnRoute.min} de mise en route, puis ${nEtapes} étapes.
+        ${sansSeance ? 'La durée et les questions se règlent ensuite, à la création de la séance.' : ''}</p>
+      <p class="quand">Quand l'utiliser ? Idéal en fin de séquence sur le territoire protégé, comme étude de cas qui réinvestit
+        ce que les élèves ont vu. En amorce, présentez d'abord Forillon et le zonage d'un parc national.</p>
       ${c.coupure ? `<p class="hint">Deux périodes : coupure après « ${esc(c.etapes.find((x) => x.id === c.coupure).t)} ».
         Avec « Avancer ensemble », retenez les équipes à cette étape.</p>` : ''}
       <div class="p-actions"><button class="btn btn--f" data-trousse="retroaction">${icone('imprimer')} Animer la rétroaction</button>
@@ -109,7 +114,8 @@ export function vueDeroulement() {
       ${c.etapes.filter((x) => x.id !== 'avis' || mesure).map((x) => {
         const n = c.notes[x.id], pr = c.programme[x.id];
         return `<article class="etape-p"><header><span class="etape-n">${x.n}</span>
-          <div><h3>${esc(x.t)}</h3><span class="hint">${x.min} min${x.id === 'avis' ? " · hors du temps de la séance, séances d'essai seulement" : ''}</span></div></header>
+          <div><h3>${esc(x.t)}</h3><span class="hint">${x.min} min${x.id === 'avis' ? " · hors du temps de la séance, séances d'essai seulement" : ''}</span></div>
+          ${x.id === 'avis' ? '' : `<button class="lien etape-apercu" type="button" data-apercu-etape="${c.etapes.indexOf(x)}">${icone('oeil')} Voir cette étape comme une équipe</button>`}</header>
           <div class="etape-g"><div>
             <p class="sur">Intention</p><p class="p-t">${esc(n.t)}</p><p>${esc(n.p)}</p>
             ${n.l.length ? `<ul>${n.l.map((y) => `<li>${y}</li>`).join('')}</ul>` : ''}

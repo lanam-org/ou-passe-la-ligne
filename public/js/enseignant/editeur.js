@@ -157,7 +157,8 @@ function editeur() {
       <label class="bascule rg-temps"><input type="checkbox" role="switch" data-temps-equipes ${r.tempsEquipes ? 'checked' : ''}
           aria-describedby="rg-temps-d"><span class="bascule-p" aria-hidden="true"></span>
         <span>Montrer le temps qui reste aux équipes<br><span class="hint" id="rg-temps-d">Éteint par défaut : un compte à rebours stresse
-          les élèves. Vous gardez le chrono ; les équipes voient seulement « En pause » quand vous l'arrêtez.</span></span></label>
+          les élèves. Si vous imposez le temps, allumez-le : les équipes doivent le voir. Il s'affiche aussi quand « Avancer
+          ensemble » est coché. Sinon, elles voient seulement « En pause » quand vous arrêtez le chrono.</span></span></label>
       <label class="bascule rg-temps"><input type="checkbox" role="switch" data-avant-apres ${r.avantApres !== false ? 'checked' : ''}
           aria-describedby="rg-aa-d"><span class="bascule-p" aria-hidden="true"></span>
         <span>Deux questions au début, les mêmes à la fin<br><span class="hint" id="rg-aa-d">Allumé par défaut, environ deux minutes en tout.

@@ -203,11 +203,18 @@ export function vueDirect() {
       <div class="p-actions">
         <button class="btn" data-rapport="1" ${EQ.length ? '' : 'disabled'}>${icone('imprimer')} Imprimer le rapport de séance</button>
         <button class="btn btn--f" data-export-reponses="1" ${EQ.length ? '' : 'disabled'}>${icone('tableur')} Exporter les réponses</button>
+        <button class="btn btn--f" type="button" data-retour="1">Sauvegarder et quitter</button>
         ${S?.etat === 'ouverte' ? `<button class="btn btn--f danger" data-fermer="1">${icone('croix')} Fermer la séance</button>` : '<span class="hint">Séance fermée.</span>'}
         ${ui.effacer
           ? '<button class="btn btn--danger" data-effacer="oui">Oui, tout effacer</button><button class="btn btn--f" data-effacer="non">Annuler</button>'
           : '<button class="btn btn--f danger" data-effacer="demander">Effacer la séance et ses données</button>'}
       </div>
+      <ul class="hint fin-aide">
+        <li>Sauvegarder et quitter : tout est gardé, et les équipes peuvent continuer. Rouvrez la séance dans l'historique de
+          « Vos séances », par exemple à la période suivante.</li>
+        <li>Fermer : les équipes ne peuvent plus jouer ; les réponses et le rapport restent jusqu'à l'effacement.</li>
+        <li>Effacer : la séance et ses données disparaissent pour de bon.</li>
+      </ul>
     </section>`;
 }
 
@@ -300,9 +307,15 @@ function avantApres(e) {
 }
 
 function vueDetail(e) {
-  const { c, S, ecrites } = etat;
+  const { c, S, ecrites, EQ } = etat;
+  // passer d'une équipe à l'autre sans remonter (retour d'essai, 21 déc. 2026) : toutes les équipes, celle-ci enfoncée
+  const eqs = [...EQ].sort((a, b) => a.creeLe - b.creeLe);
+  const suite = eqs[(eqs.findIndex((x) => x.id === e.id) + 1) % eqs.length];
   return `<section class="p-sect detail" id="detail">
     <div class="p-sect-h"><h3>Équipe ${esc(e.nom)}</h3><button class="lien" data-equipe="">${icone('croix')} Fermer</button></div>
+    ${eqs.length > 1 ? `<nav class="detail-nav" aria-label="Changer d'équipe">${eqs.map((x) => `<button class="btn btn--f btn--s" type="button"
+        data-equipe="${esc(x.id)}" aria-pressed="${x.id === e.id}">${esc(x.nom)}</button>`).join('')}
+      ${suite && suite.id !== e.id ? `<button class="lien" type="button" data-equipe-suivante="${esc(suite.id)}">Équipe suivante : ${esc(suite.nom)} →</button>` : ''}</nav>` : ''}
     ${ouEnEst(e)}
     ${observer(e)}
     <h4 class="detail-tout">Toute sa partie</h4>
