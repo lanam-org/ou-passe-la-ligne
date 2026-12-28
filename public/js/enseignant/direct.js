@@ -9,6 +9,7 @@ import { SIGNAUX, texteSignal, MAX_MESSAGE, aUnBravo, retourDe, RETOURS, EMOJIS_
 import { encode } from '../vendor/uqr.js';
 import { etat, ui, qid, etapeDe, chronoDe, chronoTexte, autresReponses } from './etat.js';
 import { GRILLE, lire as lireObservation, indicateursEquipe } from './observation.js';
+import { DECORS } from '../eleve/decors.js';
 
 const lienEleve = () => new URL(`eleve.html?code=${etat.code}`, document.baseURI).href;
 
@@ -118,7 +119,36 @@ function vueProgression() {
         ? `${icone('cadenas')}<span class="cache-visuel">Pas encore ouverte : </span>` : ''}${esc(x.n)}. ${esc(x.t)}</p>
         <div class="piste-g">${eq.filter((e) => !e.fini && e.etape === i).map(animal).join('')}</div></li>`).join('')}
       <li class="piste--fin"><p class="piste-t">Terminé</p><div class="piste-g">${eq.filter((e) => e.fini || e.etape >= etapesJeu.length).map(animal).join('')}</div></li>
-    </ol></div>`;
+    </ol>${vueDefi(c, eq)}</div>`;
+}
+
+/**
+ * Le défi de la classe (Playtest 5), sous la progression projetée : toute la classe avance ensemble, sans nom d'équipe
+ * ni classement. Trois barres communes (lieux trouvés, points de vue entendus, lignes arrêtées), et une fresque : un
+ * dessin des lieux de l'étape 2 se dévoile chaque fois que la classe trouve autant de lieux qu'il y a d'équipes.
+ * Calculé à partir des fiches : aucune donnée nouvelle. Chez chaque équipe, une phrase seulement (sans comparaison).
+ */
+let defiVus = null;   // les dessins déjà dévoilés au dernier affichage : seul un dessin neuf s'anime (la vue se redessine souvent)
+export function vueDefi(c, eq) {
+  const n = eq.length;
+  if (!n) return '';
+  const lieux = eq.reduce((t, e) => t + (e.releves?.length || 0), 0), totLieux = n * c.releves.length;
+  const pov = eq.reduce((t, e) => t + (e.comps || 0), 0), totPov = n * c.complications.length;
+  const lignes = eq.filter((e) => J.ligneArretee(e)).length;
+  const dessins = c.enquete ? [] : DECORS.slice(0, c.releves.length);
+  const vus = Math.min(dessins.length, Math.floor(lieux / n));
+  const deja = defiVus ?? vus;
+  defiVus = vus;
+  const barre = (t, v, tot) => `<div class="defi-b"><p class="defi-bt"><b>${t}</b><span class="mono">${v} sur ${tot}</span></p>
+      <div class="defi-p" role="meter" aria-label="${t}" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${v}"><i style="width:${tot ? Math.round((100 * v) / tot) : 0}%"></i></div></div>`;
+  return `<section class="defi" aria-labelledby="defi-t">
+      <div class="defi-h"><h3 id="defi-t">Défi de la classe</h3><p class="hint">Toute la classe avance ensemble. Aucun nom d'équipe, aucun classement.</p></div>
+      <div class="defi-barres">${barre('Lieux trouvés', lieux, totLieux)}${barre('Points de vue entendus', pov, totPov)}${barre('Lignes arrêtées', lignes, n)}</div>
+      ${dessins.length ? `<p class="defi-f-t"><b>La fresque de la classe : ${vus} dessin${vus > 1 ? 's' : ''} sur ${dessins.length}.</b>
+        Un dessin se dévoile chaque fois que la classe trouve ${n} lieu${n > 1 ? 'x' : ''} de plus.</p>
+      <ol class="defi-f">${dessins.map((d, i) => `<li class="${i < vus && i >= deja ? 'defi-f--vu' : ''}">${i < vus ? `<div class="defi-f-d" aria-hidden="true">${d}</div>`
+        : `<div class="defi-f-c"><span>À ${(i + 1) * n} lieux trouvés</span></div>`}<p>${esc(i < vus ? c.releves[i].t : `Dessin ${i + 1}`)}</p></li>`).join('')}</ol>` : ''}
+    </section>`;
 }
 
 export function vueDirect() {

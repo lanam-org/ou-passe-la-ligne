@@ -80,7 +80,11 @@ export function exporterCSV() {
       inactif_s: n(Math.round(somme(k.inactif) / 1000)), inactif_n: n(k.inactifN),
       revisions: n(somme(k.revisions)), questions_revisees: n(Object.values(k.revisions).filter((x) => x > 0).length),
       aide_ou: n(k.aideOu), aide_manque: n(k.aideManque), blocages: n(somme(k.blocages)),
-      sans_zone: n(k.sansZone), change_zone: n(k.changeZone),
+      sans_zone: n(k.sansZone), change_zone: n(k.changeZone), reperes_rates: n(k.reperesRates || 0),
+      // Playtest 5 : la réaction à chaque point de vue (change ou garde, et la raison, un code) ; le cadenas des archives
+      reactions_pdv: n(Object.keys(k.reactions || {}).sort().map((i) => `${Number(i) + 1}:${k.reactions[i].r || ''}:${k.reactions[i].p || ''}`).join('|')),
+      reactions_change: n(Object.values(k.reactions || {}).filter((x) => x?.r === 'change').length),
+      cadenas_rates: n(k.cadenasRates || 0), cadenas_ouvert: n(k.cadenasOuvert || ''),
       bulles_vues: n(k.bulles?.vues || 0), bulles_guide: n(k.bulles?.guide || 0), bulles_arret: n(k.bulles?.arret || 0),
       s_avant: Math.round((e.temps?.avant || 0) / 1000)
     });

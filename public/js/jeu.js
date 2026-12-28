@@ -35,6 +35,10 @@ export function nouvelEtat(c, nom, appareil) {
  *   blocages                        « Suivant » touché alors que l'étape n'est pas finie, par étape
  *   sansZone, changeZone            au tracé : un secteur touché puis laissé sans zone ; une zone changée
  *   reperesRates                    à l'étape 2 : les essais ratés pour repérer le lieu d'un relevé sur la carte
+ *   reactions                       Playtest 5 : la réaction à chaque point de vue, par son rang ({ r: 'change' |
+ *                                   'garde', p: la raison, un code de RAISONS_POV }) ; elle ouvre le point de vue suivant
+ *   cadenasRates, cadenasOuvert     Playtest 5 : les essais ratés au cadenas des archives (avant l'étape 5), et comment
+ *                                   il s'est ouvert ('code' ou 'sans' : « Ouvrir sans le code », après trois essais)
  *   premiere                        le temps avant le premier geste, par étape (-1 : aucun geste avant d'en partir)
  *   bulles                          les bulles d'aide vues, le « ? » touché, « Arrêter l'aide »
  *   ligneTrace, lignePdv            la ligne arrêtée, puis celle d'après les quatre points de vue (première fois). Depuis
@@ -45,7 +49,8 @@ export const nouveauxCompteurs = () => ({ retours: 0, sauts: 0, clicsVides: 0, g
   apresComp: [0, 0, 0, 0], premierGeste: null, t0Trace: null,
   povRelus: 0, docsLus: [], relireDocs: 0, inactif: {}, inactifN: 0, envoyees: [], revisions: {},
   aideOu: 0, aideManque: 0, blocages: {}, sansZone: 0, changeZone: 0, premiere: {},
-  bulles: { vues: 0, guide: 0, arret: 0 }, ligneTrace: null, lignePdv: null, reperesRates: 0, depuis: Date.now() });
+  bulles: { vues: 0, guide: 0, arret: 0 }, ligneTrace: null, lignePdv: null, reperesRates: 0,
+  reactions: {}, cadenasRates: 0, cadenasOuvert: null, depuis: Date.now() });
 
 /**
  * Les compteurs d'une fiche, complétés : une fiche d'avant n'a pas les nouveaux. `depuis` dit quand le journal a
@@ -114,6 +119,57 @@ export function releve(c, e) {
   return { dans, total: c.secteurs.length, par, vides, gardes, dehors, corridor, visiteurs,
     aDecider: aDecider(c, e).map((s) => s.nom) };
 }
+
+/**
+ * Les trois jauges de compromis (Playtest 5, maquettes du 28 déc. 2026) : nature, familles, visiteurs et région, de 0
+ * à 100. Aucune ligne ne les remplit toutes : un choix a toujours un prix. Gespe'gewa'gi n'y entre pas : il ne se
+ * mesure pas. Un secteur à décider ne compte pas encore. Un affichage seulement : rien n'est enregistré.
+ *   nature : chaque secteur selon sa zone (préservation 1 … hors de la ligne 0), puis le corridor (affaibli × 0,85,
+ *            rompu × 0,7) ;
+ *   familles : les villages où les familles restent (gardés dans le parc, ou hors de la ligne) ;
+ *   visiteurs et région : plein air 1, village 0,7, milieu sauvage 0,4, hors de la ligne 0,1, préservation 0.
+ * Une enquête créée peut donner ses propres poids (c.jauges, même forme).
+ */
+export const POIDS_JAUGES = {
+  nature: { preservation: 1, sauvage: 0.85, plein: 0.35, village: 0.15, hors: 0 },
+  visiteurs: { plein: 1, village: 0.7, sauvage: 0.4, hors: 0.1, preservation: 0 },
+  corridor: { continu: 1, affaibli: 0.85, rompu: 0.7, 'à décider': 1 }
+};
+export function jauges(c, e) {
+  const P = { ...POIDS_JAUGES, ...(c.jauges || {}) };
+  const n = c.secteurs.length || 1;
+  const r = releve(c, e);
+  const somme = (k) => c.secteurs.reduce((t, s) => t + (decide(e, s.id) ? (P[k][e.zones[s.id] || 'hors'] ?? 0) : 0), 0);
+  const villages = c.secteurs.filter((s) => s.habite).length;
+  const pc = (x) => Math.max(0, Math.min(100, Math.round(100 * x)));
+  return {
+    nature: pc((somme('nature') / n) * (P.corridor[r.corridor] ?? 1)),
+    familles: villages ? pc((r.gardes.length + r.dehors.length) / villages) : 0,
+    visiteurs: pc(somme('visiteurs') / n),
+    corridor: r.corridor, aDecider: r.aDecider.length
+  };
+}
+/**
+ * Points de vue piochés (Playtest 5) : après chaque point de vue, l'équipe réagit (on change notre tracé, ou on garde
+ * notre ligne) et dit pourquoi, d'un mot : un code, jamais un texte libre. Le territoire ancestral n'est une raison que
+ * si l'enquête en a un (son nom vient du contenu).
+ */
+export const RAISONS_POV = [['corridor', 'le corridor'], ['familles', 'les familles'], ['region', 'la région'],
+  ['gespeg', ''], ['autre', 'autre chose']];
+export const reactionPov = (e, i) => e.compteurs?.reactions?.[i] || null;
+/** L'équipe a réagi au point de vue i (son choix ET sa raison). */
+export const reagi = (e, i) => !!(reactionPov(e, i)?.r && reactionPov(e, i)?.p);
+
+/** Les réactions d'une équipe aux points de vue, en mots, pour l'enseignant·e : « 1 gardé (familles) · 2 changé (corridor) ». */
+export function textesReactions(c, e) {
+  const R = e.compteurs?.reactions || {};
+  return Object.keys(R).map(Number).filter((i) => R[i]?.r).sort((a, b) => a - b)
+    .map((i) => `${i + 1} ${R[i].r === 'change' ? 'changé' : 'gardé'}${R[i].p ? ` (${R[i].p === 'gespeg' ? 'territoire ancestral' : R[i].p === 'region' ? 'région' : R[i].p === 'autre' ? 'autre chose' : R[i].p})` : ''}`)
+    .join(' · ');
+}
+
+/** Le niveau d'une jauge, en mots : on le lit, pas seulement la barre. */
+export const niveauJauge = (v) => (v >= 67 ? 'fort' : v >= 34 ? 'moyen' : 'faible');
 
 const ajouterMention = (e, id, nouvelles) => {
   if (e.mentions.includes(id)) return;
@@ -368,6 +424,7 @@ export function indicateurs(c, e, maintenant = Date.now()) {
     { g: 'Apprentissage', k: 'Rezonage après un autre point de vue', v: e.atteinte >= idx('bilan') ? (rezone ? 'oui' : 'non') : '',
       ok: e.atteinte >= idx('bilan') ? rezone : null },
     { g: 'Apprentissage', k: 'Gestes après chaque point de vue', v: e.comps ? apresComp.join(' · ') : '' },
+    j({ g: 'Apprentissage', k: 'Réactions aux points de vue (changé ou gardé, et pourquoi)', v: textesReactions(c, e) }),
     { g: 'Apprentissage', k: 'Zones dans la ligne', v: e.atteinte >= idx('trace') ? String(zones) : '',
       ok: e.atteinte > idx('trace') || ligneArretee(e) ? zones >= 3 : null },
     { g: 'Apprentissage', k: 'Corridor', v: e.atteinte >= idx('trace') ? r.corridor : '' },
@@ -396,6 +453,7 @@ export function indicateurs(c, e, maintenant = Date.now()) {
       ok: prMax ? prMax[1] < 60000 : null }),
     { g: 'Utilisabilité', k: 'Clics dans le vide sur la carte', v: String(k.clicsVides || 0), ok: (k.clicsVides || 0) <= 3 },
     j({ g: 'Utilisabilité', k: 'Lieux des relevés : essais ratés', v: e.releves.length ? String(k.reperesRates || 0) : '' }),
+    j({ g: 'Utilisabilité', k: 'Cadenas des archives : essais ratés', v: k.cadenasOuvert ? `${k.cadenasRates || 0}${k.cadenasOuvert === 'sans' ? ' (ouvert sans le code)' : ''}` : '' }),
     { g: 'Utilisabilité', k: 'Retours en arrière', v: String(k.retours || 0), ok: (k.retours || 0) <= 2 },
     j({ g: 'Utilisabilité', k: '« Suivant » touché trop tôt', v: blocs ? `${blocs} (surtout : ${nomEtape(blocPire[0])})` : '0', ok: blocs <= 3 }),
     j({ g: 'Utilisabilité', k: 'Hésitation au tracé', v: e.atteinte >= idx('trace') ? `${k.sansZone || 0} secteur${(k.sansZone || 0) > 1 ? 's' : ''} sans zone · ${k.changeZone || 0} zone${(k.changeZone || 0) > 1 ? 's' : ''} changée${(k.changeZone || 0) > 1 ? 's' : ''}` : '' }),

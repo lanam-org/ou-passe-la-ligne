@@ -11,7 +11,7 @@ import * as donnees from '../donnees.js';
 import { $, esc, typo, IMAGES, IMAGE_TEMPORAIRE } from '../outils.js';
 import * as J from '../jeu.js';
 import * as Rg from '../reglages.js';
-import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete } from '../carte.js';
+import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete, blocJauges } from '../carte.js';
 import { aUnBravo, retourDe, texteRetour, EMOJIS_EQUIPES } from '../seance.js';
 import { etat, ui, avisActif, etapesVisibles } from './etat.js';
 import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo, plusLoin, questionsSous } from './questions.js';
@@ -44,9 +44,44 @@ function cartesPov(c, E, iVoir) {
   return `<div class="pov-cartes" role="group" aria-label="Points de vue : ${E.comps} sur ${n} entendus. Touchez-en un pour le relire.">${
     c.complications.map((x, i) => (i < E.comps
       ? `<button type="button" class="pov-b pov-carte${ui.compNeuf && i === E.comps - 1 ? ' pov-carte--neuve' : ''}" data-pov="${i}"
-          aria-pressed="${i === iVoir}" aria-label="Point de vue ${i + 1} : ${esc(x.t)}">
-          <span class="pov-carte-n" aria-hidden="true">${i + 1}</span><span class="pov-carte-q" aria-hidden="true">${esc(x.qui || '')}</span></button>`
+          aria-pressed="${i === iVoir}" aria-label="Point de vue ${i + 1} : ${esc(x.t)}${J.reagi(E, i) ? ` (${tamponPov(c, E, i)})` : ''}">
+          <span class="pov-carte-n" aria-hidden="true">${i + 1}</span><span class="pov-carte-q" aria-hidden="true">${esc(x.qui || '')}</span>
+          ${J.reagi(E, i) ? `<span class="pov-tampon${ui.tamponNeuf === i ? ' pov-tampon--neuf' : ''}" aria-hidden="true">${
+            J.reactionPov(E, i).r === 'change' ? 'Changé' : 'Gardé'}</span>` : ''}</button>`
       : `<span class="pov-carte pov-carte--dos" aria-hidden="true"><span class="pov-carte-n">?</span></span>`)).join('')}</div>`;
+}
+
+/** Le nom d'une raison de réagir (le territoire ancestral : son nom dans l'enquête ; rien si elle n'en a pas). */
+function nomRaison(c, id) {
+  if (id !== 'gespeg') return J.RAISONS_POV.find(([k]) => k === id)?.[1] || '';
+  const env = c.carte?.enveloppe === undefined ? { nom: 'Gespe\'gewa\'gi' } : c.carte.enveloppe;
+  return env ? env.titre || env.nom : '';
+}
+/** « Changé · les familles » : la réaction de l'équipe à un point de vue, en mots. */
+const tamponPov = (c, E, i) => {
+  const x = J.reactionPov(E, i);
+  return x ? `${x.r === 'change' ? 'Changé' : 'Gardé'} · ${nomRaison(c, x.p)}` : '';
+};
+
+/**
+ * Points de vue piochés (Playtest 5) : sous le point de vue qui vient d'arriver, l'équipe réagit, puis dit pourquoi.
+ * C'est ce qui ouvre la carte suivante (un tour de jeu). Un point de vue déjà joué garde son tampon.
+ */
+function reaction(c, E, i) {
+  const x = J.reactionPov(E, i) || {};
+  if (i !== E.comps - 1) return J.reagi(E, i) ? `<p class="reaction-faite">Votre réaction : <b>${esc(tamponPov(c, E, i))}</b></p>` : '';
+  const raisons = J.RAISONS_POV.filter(([k]) => nomRaison(c, k));
+  return `<div class="reaction" role="group" aria-labelledby="reaction-t">
+      <p class="reaction-t" id="reaction-t">À vous : votre réaction</p>
+      <div class="reaction-c">
+        <button type="button" class="reaction-b" data-reaction="change" aria-pressed="${x.r === 'change'}">On change notre tracé</button>
+        <button type="button" class="reaction-b" data-reaction="garde" aria-pressed="${x.r === 'garde'}">On garde notre ligne</button>
+      </div>
+      <p class="reaction-p" id="reaction-p">… parce que :</p>
+      <div class="raisons" role="group" aria-labelledby="reaction-p">${raisons.map(([k]) =>
+        `<button type="button" class="raison" data-raison="${k}" aria-pressed="${x.p === k}">${esc(nomRaison(c, k))}</button>`).join('')}</div>
+      ${x.r === 'change' ? '<p class="hint">La carte est à côté : touchez un secteur pour changer sa zone.</p>' : ''}
+    </div>`;
 }
 
 /** « Suivant : Se questionner » : le bouton du bas nomme toujours l'étape qui vient. */
@@ -72,7 +107,7 @@ const annee = (c) => c.textes?.annee || '1970';
  */
 const carteEtChoix = (c, E, effet, o = {}) => `<div class="trace-g">
     <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches, pose: ui.pose,
-      entre: `<div class="bloc bloc--effet trace-effet">${effet}</div>` })}</div>
+      entre: `<div class="bloc bloc--effet trace-effet">${effet}</div>${blocJauges(c, E, ui.jaugesAvant)}` })}</div>
     <div class="trace-choix">${panneauSecteur(c, E, ui.secteur)}</div>
   </div>`;
 
@@ -164,14 +199,18 @@ function pointsDeVue(c, E) {
   // « Ce que ça vient de changer » : seulement un geste fait après le point de vue affiché ; sinon, la consigne.
   const effet = ui.effet && ui.effet.pdv && ui.effet.comps === E.comps ? ui.effet : null;
   const sansProtection = !c.secteurs.some((s) => E.zones[s.id] === 'preservation');
-  const bouton = tous ? '' : `<button type="button" class="btn btn-pov" data-pov-suivant>${E.comps
-    ? `Entendre le point de vue ${E.comps + 1} sur ${n}` : 'Entendre le premier point de vue'}</button>`;
+  // la carte suivante se pioche une fois la réaction donnée (Playtest 5)
+  const aReagir = E.comps > 0 && !J.reagi(E, E.comps - 1);
+  const bouton = tous ? '' : `<button type="button" class="btn btn-pov" data-pov-suivant${aReagir ? ' disabled' : ''}>${E.comps
+    ? `Piocher le point de vue ${E.comps + 1} sur ${n}` : 'Piocher le premier point de vue'}</button>${aReagir
+    ? '<p class="hint reaction-avant">Réagissez d\'abord, juste au-dessus.</p>' : ''}`;
   return {
     guide: !E.comps ? `Votre ligne est arrêtée. Bon… maintenant, d'autres gens ont leur mot à dire : <b>${lettres(n)} points de vue.</b>
-        Touchez « Entendre le premier point de vue », à droite.`
+        Piochez la première carte, à droite : lisez-la, puis réagissez.`
       : tous ? `Voilà les ${lettres(n)}.${c.enquete ? '' : ' Le dernier change la question elle-même, je sais.'} <b>Votre ligne vous convient-elle encore ?</b>
         Répondez aux questions, puis passez à la suite.`
-        : `${esc(c.complications[E.comps - 1]?.jeanne || `Point de vue ${E.comps} sur ${n}.`)} <b>Lisez-le, regardez votre carte, puis décidez :</b> changez-vous votre tracé ?`,
+        : aReagir ? `${esc(c.complications[E.comps - 1]?.jeanne || `Point de vue ${E.comps} sur ${n}.`)} <b>Lisez-le, regardez votre carte, puis réagissez :</b> on change notre tracé, ou on le garde, et pourquoi ?`
+          : 'Réaction notée. <b>Piochez la carte suivante</b>, à droite.',
     sousTitre: 'Entendre d\'autres points de vue',
     h: carteEtChoix(c, E, effet ? effetRecent(c, effet) : `<p class="avert">${pv
       ? 'Chaque secteur que vous changez affiche ici ce que ça change.'
@@ -182,14 +221,15 @@ function pointsDeVue(c, E) {
         ${cartesPov(c, E, iVoir)}
         <p class="sur">Point de vue ${iVoir + 1} sur ${n} · ${esc(pv.qui || '')}</p>
         <h3>${esc(pv.t)}</h3><p class="serif">${pv.x}</p>${refSource(pv)}
-        <p class="quoi">${pv.quoi}</p>${changez(c, E, pv)}${bouton}</div>`
+        <p class="quoi">${pv.quoi}</p>${changez(c, E, pv)}${reaction(c, E, iVoir)}${bouton}</div>`
       : `<div class="bloc"><h3>Votre ligne est arrêtée</h3><p class="hint" style="margin-bottom:12px">${lettres(n, true)} autres points de vue
           vont arriver, un à la fois. Après chacun, regardez votre carte : vous pourrez la changer.</p>${bouton}</div>` },
       { t: 'Votre ligne', h: blocReleve(c, E, true) }],
     btn: suivante(),
     // la ligne redessinée garde le minimum du tracé : au moins un secteur en préservation
-    peut: tous && ok('trace') && !sansProtection,
-    hint: !tous ? `Entendez les ${lettres(n)} points de vue (${E.comps} sur ${n}).` : sansProtection ? 'Gardez au moins un secteur en préservation.'
+    peut: tous && !aReagir && ok('trace') && !sansProtection,
+    hint: aReagir ? 'Réagissez au point de vue : on change ou on garde, et pourquoi.'
+      : !tous ? `Entendez les ${lettres(n)} points de vue (${E.comps} sur ${n}).` : sansProtection ? 'Gardez au moins un secteur en préservation.'
       : ok('trace') ? '' : PAS_FINI,
     // la phrase sous le bouton mène au bouton du point de vue suivant (à droite, parfois plus bas)
     versPov: !tous,
@@ -233,6 +273,71 @@ function brumeTexte(c, b) {
   const n = b.restent.length, t = c.secteurs.length;
   return `<p class="hint brume-t">${n ? `<span aria-hidden="true">☁</span> Encore dans la brume : ${n} secteur${n > 1 ? 's' : ''} sur ${t}. Chaque lieu trouvé la dissipe.`
     : '<span aria-hidden="true">☀</span> La brume s\'est levée : tout le territoire est dévoilé.'}</p>`;
+}
+
+/* ------------------------------------------------------------ le cadenas des archives (Playtest 5) */
+
+/** Les archives de 1970 restent sous clé tant que l'équipe ne les a pas ouvertes (rien si l'enquête n'a pas de cadenas). */
+export const cadenasFerme = (c, E) => !!c.cadenas?.groupes?.length && !E.compteurs?.cadenasOuvert;
+/** Le code de départ de chaque roue : des zéros, ou celui que le contenu donne (1900 pour une année). */
+export const cadenasDepart = (c) => c.cadenas.groupes.map((g) => g.depart || '0'.repeat(String(g.code).length));
+
+const BOITE = `<svg class="cad-boite" viewBox="0 0 320 260" aria-hidden="true" focusable="false">
+    <rect class="cad-corps" x="40" y="96" width="240" height="140" rx="10"/>
+    <rect class="cad-bande" x="60" y="130" width="200" height="16" rx="3"/>
+    <rect class="cad-etiq" x="80" y="162" width="160" height="46" rx="6"/>
+    <text x="160" y="181" text-anchor="middle" class="cad-etiq-t cad-etiq-t--g">ARCHIVES</text>
+    <text x="160" y="199" text-anchor="middle" class="cad-etiq-t">FORILLON · 1970</text>
+    <g class="cad-couvercle"><rect x="32" y="70" width="256" height="34" rx="8"/></g>
+    <g class="cad-cadenas">
+      <path class="cad-anse" d="M146,112 L146,98 Q146,84 160,84 Q174,84 174,98 L174,112"/>
+      <rect x="138" y="108" width="44" height="36" rx="6"/>
+      <circle cx="160" cy="122" r="5" class="cad-trou"/><rect x="158" y="124" width="4" height="10" rx="2" class="cad-trou"/>
+    </g>
+  </svg>`;
+
+/**
+ * Avant l'étape 5 : un cadenas à trois codes ouvre « les archives de 1970 » (une ambiance d'escape game). Chaque code
+ * est dans ce que l'équipe a déjà lu ; après un essai raté, « Où chercher » et le point de vue à relire ; après trois,
+ * on peut ouvrir sans le code (on ne bloque jamais une équipe). Des roues (▲ ▼) ET des cases où l'on tape.
+ */
+function cadenas(c, E) {
+  const K = c.cadenas;
+  if (!ui.cadenas || ui.cadenas.length !== K.groupes.length) ui.cadenas = cadenasDepart(c);
+  const essais = ui.cadenasEssais || 0;
+  const ouvre = ui.cadenasOuvre;
+  const nomEtape = (i) => etat.c.etapes.find((x) => x.id === 'trace')?.n ?? 4;
+  const groupes = K.groupes.map((g, gi) => {
+    const bon = ui.cadenasOk?.[gi];
+    const pv = c.complications[g.pov];
+    return `<fieldset class="cad-g${bon ? ' cad-g--ok' : ''}"><legend>${esc(g.q)}${bon ? ' <span class="cad-ok">✓ <span class="cache-visuel">juste</span></span>' : ''}</legend>
+      <div class="cad-roues">${[...ui.cadenas[gi]].map((ch, d) => `<div class="cad-roue">
+          <button type="button" class="cad-pm" data-roue="${gi}:${d}" data-sens="1" aria-label="Code ${gi + 1}, chiffre ${d + 1} : plus un"${ouvre ? ' disabled' : ''}>▲</button>
+          <input class="cad-chiffre" data-chiffre="${gi}:${d}" value="${esc(ch)}" inputmode="numeric" maxlength="1" autocomplete="off"
+            aria-label="Code ${gi + 1}, chiffre ${d + 1}"${ouvre ? ' disabled' : ''}>
+          <button type="button" class="cad-pm" data-roue="${gi}:${d}" data-sens="-1" aria-label="Code ${gi + 1}, chiffre ${d + 1} : moins un"${ouvre ? ' disabled' : ''}>▼</button>
+        </div>`).join('')}${g.unite ? `<span class="cad-unite">${esc(g.unite)}</span>` : ''}</div>
+      ${essais && !bon ? `<p class="cad-ou"><b>Où chercher :</b> ${esc(g.ou)}</p>${pv ? `<details class="cad-relire"><summary>Relire le point de vue ${g.pov + 1}</summary>
+        <p class="serif"><b>${esc(pv.t)}.</b> ${pv.x}</p></details>` : ''}` : ''}
+    </fieldset>`;
+  }).join('');
+  const sans = (essais >= 3 || etat.apercu) && !ouvre;
+  return {
+    guide: ouvre ? 'Le code est juste. <b>Les archives s\'ouvrent…</b>'
+      : essais ? `Pas encore. <b>Regardez « Où chercher »</b> sous chaque code qui n'est pas juste : tout est dans les points de vue de l'étape ${nomEtape()}.`
+        : `${esc(K.jeanne || '')} <b>Trouvez les trois codes, puis essayez d'ouvrir.</b>`,
+    titre: K.t,
+    h: `<div class="cad${ouvre ? ' cad--ouvre' : ''}${ui.cadenasSecoue ? ' cad--secoue' : ''}">
+        <div class="cad-g-boite">${BOITE}</div>
+        <div class="cad-codes"><p class="cad-intro">Le code a ${lettres(K.groupes.length)} parties. Chacune est dans ce que votre équipe a déjà lu.</p>
+          ${groupes}
+          <div class="cad-actions"><button type="button" class="btn" data-cad-essayer${ouvre ? ' disabled' : ''}>Essayer d'ouvrir</button>
+            ${sans ? '<button type="button" class="btn btn--f" data-cad-sans>Ouvrir sans le code</button>' : ''}</div>
+          ${essais && !ouvre ? `<p class="hint" role="status">Essai ${essais} : ${ui.cadenasOk?.filter(Boolean).length || 0} code${(ui.cadenasOk?.filter(Boolean).length || 0) > 1 ? 's' : ''} sur ${K.groupes.length} juste${(ui.cadenasOk?.filter(Boolean).length || 0) > 1 ? 's' : ''}.</p>` : ''}
+        </div></div>`,
+    carnet: [],
+    btn: suivante(), peut: false, hint: 'Ouvrez d\'abord les archives.', lien: false
+  };
 }
 
 /** Le décor dessiné du lieu d'un relevé (lot 3) : rien tant qu'il n'existe pas. */
@@ -412,6 +517,7 @@ export const ECRANS = {
 
   bilan: () => {
     const { c, E } = etat;
+    if (cadenasFerme(c, E) || ui.cadenasOuvre) return cadenas(c, E);
     const r = J.releve(c, E);
     const nv = J.nbVillages(c);
     const liste = (a) => a.map(esc).join(', ');

@@ -9,7 +9,7 @@
 // Le geste, au tracé : on touche un secteur, puis on choisit sa zone dans le panneau à côté (panneauSecteur).
 
 import { esc } from './outils.js';
-import { releve, nomZone, nbVillages, decide, aDecider } from './jeu.js';
+import { releve, nomZone, nbVillages, decide, aDecider, jauges, niveauJauge } from './jeu.js';
 
 const MOTIFS = `<defs>
   <pattern id="m-pres" width="7" height="7" patternUnits="userSpaceOnUse">
@@ -369,4 +369,26 @@ export function effetRecent(c, effet, relance = '') {
     <p class="effet-f">${esc(effet.fait)}</p>
     ${effet.relance && relance ? `<p class="relance" role="note">${esc(relance)}</p>` : ''}
   </div>`;
+}
+
+/**
+ * Les jauges de compromis (Playtest 5), sous la conséquence du dernier geste : nature, familles, visiteurs et région.
+ * Chaque barre porte la couleur ET le motif d'une zone de la carte (préservation, village, plein air) ; le niveau se
+ * lit aussi en mots. `avant` : les jauges juste avant le dernier geste (ce qui monte ou baisse se dit une fois).
+ */
+export function blocJauges(c, e, avant = null) {
+  const j = jauges(c, e);
+  const env = c.carte?.enveloppe === undefined ? { nom: 'Gespe\'gewa\'gi' } : c.carte.enveloppe;
+  const nomEnv = env ? env.titre || env.nom : '';
+  const fond = (z) => c.zones[z]?.css || 'var(--primaire)';
+  const l = [['nature', 'Nature', fond('preservation')], ['familles', 'Familles', fond('village')], ['visiteurs', 'Visiteurs', fond('plein')]];
+  const sens = (k) => (!avant || avant[k] === j[k] ? '' : j[k] > avant[k] ? '<span aria-hidden="true">▲</span> monte' : '<span aria-hidden="true">▼</span> baisse');
+  return `<div class="jauges" role="group" aria-label="Jauges de compromis">${l.map(([k, t, f]) => `<div class="jauge">
+      <p class="jauge-t"><b>${t}</b><span class="jauge-n">${niveauJauge(j[k])}</span></p>
+      <div class="jauge-b" role="meter" aria-label="${t}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${j[k]}"
+        aria-valuetext="${niveauJauge(j[k])}${sens(k) ? `, ${sens(k).replace(/<[^>]+>[^<]*<\/span> /, '')}` : ''}"><i style="width:${j[k]}%;background:${f}"></i></div>
+      <p class="jauge-d">${sens(k)}</p></div>`).join('')}</div>
+    <p class="avert jauges-n">Nature : protection et corridor (${esc(j.corridor)}) · Familles : villages où elles restent · Visiteurs et région :
+      plein air, villages, sentiers. Aucune ligne ne remplit les trois.${j.aDecider ? ' Les secteurs à décider ne comptent pas encore.' : ''}${
+      nomEnv ? ` ${esc(nomEnv)} n'y est pas : il ne se mesure pas.` : ''}</p>`;
 }

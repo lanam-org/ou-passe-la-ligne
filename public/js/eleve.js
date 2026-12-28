@@ -25,7 +25,7 @@ import { ECRANS, gabarit, rendreFin } from './eleve/ecrans.js';
 import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante } from './eleve/questions.js';
 import { signalLu, relireAnnonces, dire, direEffet, sansBalises, fermerBravo, annoncer, bravosRecus, rendreSignal } from './eleve/annonces.js';
 import { sauver, sauverTout, remettreEnvoi } from './eleve/envoi.js';
-import { carteEntree, carteEtape, sautiller } from './eleve/anime.js';
+import { carteEntree, carteEtape, sautiller, calme } from './eleve/anime.js';
 import { son, sceau, monterReglagesEffets } from './eleve/effets.js';
 import { sentier, miniCarte, collecte, comptes } from './eleve/sentier.js';
 
@@ -203,7 +203,7 @@ function majQuestion(id) {
   });
   rendreProg();
   const z = document.querySelector('#carnet .collecte');
-  if (z) z.outerHTML = typo(collecte(c, E, ui.collecte));
+  if (z) z.outerHTML = typo(collecte(c, E, ui.collecte, { defi: !etat.apercu }));
   ui.collecte = comptes(c, E);
 }
 
@@ -265,11 +265,13 @@ function rendre() {
   // ce que l'équipe a rassemblé (des cases qui se remplissent), au bas du carnet, des relevés au retour sur la démarche
   const blocs = [...(v.carnet || []).map((b) => b.brut ?? `<div class="bloc"><h3>${esc(b.t)}</h3>${b.h}</div>`), mentions];
   if (blocs.some((b) => b.trim()) && ['marche', 'dossier', 'trace', 'debrief'].includes(e.id)) {
-    blocs.push(collecte(c, E, ui.collecte));
+    blocs.push(collecte(c, E, ui.collecte, { defi: !etat.apercu }));
   }
   ui.collecte = comptes(c, E);
   ui.jetonNeuf = null;   // le jeton du relevé qu'on vient d'ouvrir s'est retourné une fois
   ui.pose = null;        // la zone posée à l'instant a balayé son secteur une fois
+  ui.jaugesAvant = null; // les jauges ont dit une fois ce qui monte ou baisse
+  ui.tamponNeuf = null;  // le tampon de la réaction s'est posé une fois
   $('#carnet').innerHTML = typo(blocs.join(''));
   $('#carnet').hidden = !$('#carnet').innerHTML.trim();
   $('#corps').classList.toggle('seul', $('#carnet').hidden);
@@ -434,6 +436,18 @@ document.addEventListener('change', (ev) => {
 });
 
 document.addEventListener('input', (ev) => {
+  // le cadenas des archives (Playtest 5) : un chiffre tapé dans une roue ; on passe à la suivante
+  const ch = ev.target.closest('[data-chiffre]');
+  if (ch && ui.cadenas) {
+    const [g, d] = ch.dataset.chiffre.split(':').map(Number);
+    const v = (ch.value.match(/\d/g) || []).pop() ?? ui.cadenas[g][d];
+    ch.value = v;
+    ui.cadenas[g] = ui.cadenas[g].slice(0, d) + v + ui.cadenas[g].slice(d + 1);
+    if (ui.cadenasOk) ui.cadenasOk[g] = false;
+    const roues = [...document.querySelectorAll('[data-chiffre]')];
+    roues[roues.indexOf(ch) + 1]?.focus();
+    return;
+  }
   const t = ev.target.closest('[data-rep]');
   if (t && etat.E) {
     premierGeste();
@@ -473,7 +487,8 @@ document.addEventListener('click', async (ev) => {
   if (enc) ui.encadres[enc.dataset.encadre] = !enc.open;
   // la phrase sous le bouton, aux points de vue : elle mène au bouton du point de vue suivant
   if (ev.target.closest('[data-vers-pov]')) {
-    const b = document.querySelector('[data-pov-suivant]');
+    // une réaction attendue d'abord (Playtest 5) : la phrase mène à ses boutons
+    const b = document.querySelector('.reaction [data-reaction][aria-pressed="false"], .reaction [data-raison]') || document.querySelector('[data-pov-suivant]');
     if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.focus({ preventScroll: true }); }
     return;
   }
@@ -557,8 +572,10 @@ document.addEventListener('click', async (ev) => {
   if (zone && ui.secteur) {
     const premier = !J.decide(E, ui.secteur);
     const avantZone = { id: ui.secteur, avant: E.zones[ui.secteur], etaitDecide: !premier };
+    const jaugesAvant = J.jauges(c, E);
     const r = J.peindre(c, E, ui.secteur, zone.dataset.zone);
-    if (r) { ui.effet = r.effet; ui.pose = avantZone; son('zone'); direEffet(r.effet); }   // la zone balaie son secteur
+    // la zone balaie son secteur ; les jauges disent ce qui monte ou baisse
+    if (r) { ui.effet = r.effet; ui.pose = avantZone; ui.jaugesAvant = jaugesAvant; son('zone'); direEffet(r.effet); }
     // au tracé, un secteur tout juste décidé : on passe au suivant à décider (et on le dit)
     const suivant = r && premier && c.etapes[E.etape].id === 'trace' ? J.aDecider(c, E)[0] : null;
     ui.secteurDecide = true;
@@ -570,8 +587,66 @@ document.addEventListener('click', async (ev) => {
   }
   // « Entendre le point de vue suivant » : son propre bouton, à côté du point de vue (retours d'essai, 21 et 22 déc. 2026 :
   // le bouton du bas, qui sert aussi à changer d'étape, mêlait les deux)
+  // Le cadenas des archives (Playtest 5), avant l'étape 5 : des roues, « Essayer d'ouvrir », « Ouvrir sans le code »
+  const roue = ev.target.closest('[data-roue]');
+  if (roue && ui.cadenas) {
+    const [g, d] = roue.dataset.roue.split(':').map(Number);
+    const v = (Number(ui.cadenas[g][d]) + Number(roue.dataset.sens) + 10) % 10;
+    ui.cadenas[g] = ui.cadenas[g].slice(0, d) + v + ui.cadenas[g].slice(d + 1);
+    if (ui.cadenasOk) ui.cadenasOk[g] = false;
+    const ip = document.querySelector(`[data-chiffre="${g}:${d}"]`);
+    if (ip) ip.value = String(v);
+    document.querySelector(`[data-chiffre="${g}:${d}"]`)?.closest('.cad-g')?.classList.remove('cad-g--ok');
+    return;
+  }
+  if (ev.target.closest('[data-cad-essayer], [data-cad-sans]') && etapeIci() === 'bilan' && c.cadenas && !E.compteurs.cadenasOuvert) {
+    premierGeste();
+    const G = c.cadenas.groupes;
+    const sansCode = !!ev.target.closest('[data-cad-sans]');
+    if (!sansCode) {
+      ui.cadenasOk = G.map((x, i) => ui.cadenas?.[i] === String(x.code));
+      ui.cadenasEssais = (ui.cadenasEssais || 0) + 1;
+    }
+    if (sansCode || ui.cadenasOk.every(Boolean)) {
+      E.compteurs.cadenasOuvert = sansCode ? 'sans' : 'code';
+      ui.cadenasOuvre = true;
+      son('trouve');
+      dire(sansCode ? 'Les archives s\'ouvrent. Voici ce qui est arrivé en 1970.' : 'Le code est juste ! Les archives s\'ouvrent. Voici ce qui est arrivé en 1970.');
+      sauver(); rendre();
+      // la boîte s'ouvre, puis l'étape 5 apparaît (tout de suite si l'appareil demande moins d'animations)
+      setTimeout(() => { ui.cadenasOuvre = false; rendre(); window.scrollTo({ top: 0 }); $('#titre').focus({ preventScroll: true }); }, calme() ? 0 : 1500);
+      return;
+    }
+    if (journal()) E.compteurs.cadenasRates = (E.compteurs.cadenasRates || 0) + 1;   // le journal : un essai raté
+    const justes = ui.cadenasOk.filter(Boolean).length;
+    dire(`Pas encore : ${justes} code${justes > 1 ? 's' : ''} sur ${G.length} juste${justes > 1 ? 's' : ''}. Regardez « Où chercher » sous chaque code.`);
+    ui.cadenasSecoue = true;
+    sauver(); rendre();
+    ui.cadenasSecoue = false;
+    return;
+  }
+
+  // Points de vue piochés (Playtest 5) : on change notre tracé, ou on garde notre ligne, et pourquoi (un mot)
+  const rc = ev.target.closest('[data-reaction], [data-raison]');
+  if (rc && etapeIci() === 'trace' && E.comps > 0) {
+    const i = E.comps - 1;
+    const avant = J.reagi(E, i);
+    const x = { ...(E.compteurs.reactions[i] || {}) };
+    if (rc.dataset.reaction) x.r = rc.dataset.reaction; else x.p = rc.dataset.raison;
+    E.compteurs.reactions = { ...E.compteurs.reactions, [i]: x };
+    if (!avant && J.reagi(E, i)) {
+      ui.tamponNeuf = i;   // le tampon se pose sur la carte jouée, une fois
+      son('zone');
+      dire(`Réaction notée : ${x.r === 'change' ? 'on change notre tracé' : 'on garde notre ligne'}. ${E.comps < c.complications.length ? 'Piochez la carte suivante.' : 'Les quatre cartes sont jouées.'}`);
+    }
+    sauver();
+    rendre();
+    document.querySelector(`.reaction [data-${rc.dataset.reaction ? 'reaction' : 'raison'}="${rc.dataset.reaction || rc.dataset.raison}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   if (ev.target.closest('[data-pov-suivant]')) {
     if (etapeIci() !== 'trace' || !J.ligneArretee(E) || E.comps >= c.complications.length) return;
+    if (E.comps > 0 && !J.reagi(E, E.comps - 1)) return;   // la réaction d'abord
     premierGeste();   // entendre un point de vue est un geste de l'étape
     E.comps += 1; ui.povVoir = null; ui.effet = null; ui.secteur = null;
     son('carte');   // la carte du point de vue se retourne (le son, si l'équipe l'a allumé)

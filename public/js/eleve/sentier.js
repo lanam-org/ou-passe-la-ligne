@@ -141,7 +141,7 @@ const LIGNES = [
  * Le carnet qui se remplit, comme une piste de plateau : une rangée de cases par chose à rassembler. Pas de points :
  * seulement ce qui est fait. Les cases remplies depuis le dernier affichage (`avant`) apparaissent avec un petit saut.
  */
-export function collecte(c, E, avant) {
+export function collecte(c, E, avant, o = {}) {
   const k = comptes(c, E);
   const rangees = LIGNES.map(([id, nom, etapeId]) => {
     const [fait, total] = k[id];
@@ -152,5 +152,8 @@ export function collecte(c, E, avant) {
     return `<li class="${fait >= total ? 'complet' : ''}${plusTard ? ' col--plus-tard' : ''}"><span class="col-k">${x ? `<span class="col-e">Étape ${esc(x.n)}</span> ` : ''}${nom}</span>
       <span class="col-c" aria-hidden="true">${cs}</span><span class="col-n">${plusTard ? 'à venir' : `${fait} sur ${total}`}</span></li>`;
   }).join('');
-  return `<div class="bloc collecte"><h3>Ce que vous avez rassemblé</h3><ul class="col-l">${rangees}</ul></div>`;
+  // le défi de la classe (Playtest 5) : une phrase, sans comparaison ; les barres communes sont à l'écran de la classe
+  return `<div class="bloc collecte"><h3>Ce que vous avez rassemblé</h3><ul class="col-l">${rangees}</ul>
+    ${!o.defi || c.enquete ? '' : `<p class="defi-l"><span aria-hidden="true">✦</span> Vos lieux trouvés, vos points de vue et votre ligne comptent aussi
+      pour le défi de toute la classe, sur l'écran de la classe.</p>`}</div>`;
 }
