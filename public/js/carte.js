@@ -28,6 +28,14 @@ const MOTIFS = `<defs>
     <line x1="0" y1="0" x2="0" y2="10" stroke="var(--fort)" stroke-width="3"/></pattern>
 </defs>`;
 
+// La brume de l'étape 2 (Playtest 5) : des volutes floues, posées sur les secteurs pas encore dévoilés.
+const BRUME = `<defs>
+  <pattern id="m-brume" width="60" height="40" patternUnits="userSpaceOnUse">
+    <rect width="60" height="40" fill="var(--brume)"/>
+    <path d="M4,14 q10,-8 20,0 t20,0 M18,32 q10,-8 20,0 t20,0" fill="none" stroke="var(--brume-v)" stroke-width="3" stroke-linecap="round"/></pattern>
+  <filter id="f-brume" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>`;
+
 // La maison de chaque village, posée au-dessus de son nom (positions du schéma, pas des données du jeu).
 const MAISONS = { anse: [90, 125], rosiers: [205, 136], morris: [90, 198], penouille: [92, 280], grave: [218, 271], ship: [334, 248] };
 const DECALAGE_NOM = { ship: 7 };   // Ship Head : le nom descend un peu pour laisser la place à sa maison
@@ -69,7 +77,10 @@ function maison(x, y, etatV) {
  *              touches: ids des secteurs qu'un point de vue touche (un contour en tirets),
  *              seulsLus: bool (seulement les jetons des relevés déjà repérés), reperer: bool (les secteurs et le nom
  *              Gespe'gewa'gi se touchent pour repérer le lieu d'un relevé), pion: { a, de, emoji } (le pion de l'équipe
- *              sur le jeton du relevé a, qui saute depuis celui du relevé de) }
+ *              sur le jeton du relevé a, qui saute depuis celui du relevé de),
+ *              brume: { restent: ids, levees: ids, gespeg: 'reste'|'levee'|null } (étape 2 : les secteurs encore dans
+ *              la brume, et ceux où elle se lève à l'instant), pose: { id, avant, etaitDecide } (au tracé : la zone
+ *              qu'on vient de poser balaie son secteur, par-dessus l'ancienne) }
  */
 export function carte(c, e, o = {}) {
   const { releves: avecReleves = false, cliquable = false, choisi = null, neutre = false, mini = false, reperer = false } = o;
@@ -88,12 +99,19 @@ export function carte(c, e, o = {}) {
     return `${nomZone(c, z)}${v}`;
   };
 
+  // au tracé : le secteur qui vient de recevoir sa zone garde, dessous, ce qu'il était ; la nouvelle zone le balaie
+  const pose = o.pose && !neutre && decide(e, o.pose.id) ? o.pose : null;
+  const avant = (p) => (!p.etaitDecide ? 'url(#m-decider)' : p.avant ? c.zones[p.avant].motif : 'var(--sable)');
+  const brumeNoms = new Set(o.brume ? o.brume.restent : []);
+
   const zones = c.secteurs.map((s) => {
     const hors = !neutre && decide(e, s.id) && !e.zones[s.id];
+    const dessous = pose && pose.id === s.id ? `<path d="${s.d}" fill="${avant(pose)}" stroke="var(--surface)" stroke-width="2.5"
+      stroke-linejoin="round" pointer-events="none" aria-hidden="true"/>` : '';
     // repérer le lieu d'un relevé (étape 2) : chaque secteur se touche, sans rien dire de plus que son nom
     if (reperer) return `<path class="sect sect--reperer" d="${s.d}" data-reperer="${s.id}" fill="${fill(s)}" stroke="var(--surface)"
       stroke-width="2.5" stroke-linejoin="round" role="button" tabindex="0" aria-label="${esc(s.nom)}"><title>${esc(s.nom)}</title></path>`;
-    return `<path class="sect${s.id === choisi ? ' sect--choisi' : ''}" d="${s.d}" ${cliquable ? `data-sect="${s.id}"` : ''}
+    return `${dessous}<path class="sect${s.id === choisi ? ' sect--choisi' : ''}${dessous ? ' sect--balaye' : ''}" d="${s.d}" ${cliquable ? `data-sect="${s.id}"` : ''}
       fill="${fill(s)}" stroke="${hors ? 'var(--fort)' : 'var(--surface)'}" stroke-width="2.5" stroke-linejoin="round"
       ${hors ? 'stroke-dasharray="5 4"' : ''}
       ${cliquable ? `role="button" tabindex="0" aria-pressed="${s.id === choisi}"` : 'pointer-events="none"'}
@@ -114,7 +132,17 @@ export function carte(c, e, o = {}) {
 
   // le nom écrit sur la carte : déjà dit par le secteur lui-même (aria-label), pas deux fois au lecteur d'écran
   const noms = mini ? '' : c.secteurs.map((s) =>
-    `<text class="sect-nom" x="${s.tx}" y="${s.ty + (DECALAGE_NOM[s.id] || 0) + 4}" text-anchor="middle" aria-hidden="true">${esc(s.nom)}</text>`).join('');
+    `<text class="sect-nom${brumeNoms.has(s.id) ? ' sect-nom--brume' : ''}" x="${s.tx}" y="${s.ty + (DECALAGE_NOM[s.id] || 0) + 4}" text-anchor="middle" aria-hidden="true">${esc(s.nom)}</text>`).join('');
+
+  // La brume (étape 2) : par-dessus le territoire, sous les noms (ils restent lisibles : la tâche les nomme) et sous les
+  // jetons. Elle ne capte aucun clic : on touche le secteur à travers elle. Où elle se lève à l'instant, elle s'efface.
+  const brume = !o.brume || mini ? '' : (() => {
+    const b = o.brume;
+    const nappes = (ids, cls) => c.secteurs.filter((s) => ids.includes(s.id)).map((s) => `<path class="brume-s${cls}" d="${s.d}"/>`).join('');
+    const g = b.gespeg && e.gespeg ? `<ellipse class="brume-s${b.gespeg === 'levee' ? ' brume-s--leve' : ''}" cx="240" cy="66" rx="118" ry="22"/>` : '';
+    const tout = nappes(b.restent, '') + nappes(b.levees, ' brume-s--leve') + g;
+    return tout ? `${BRUME}<g class="brume" aria-hidden="true" pointer-events="none">${tout}</g>` : '';
+  })();
 
   // le corridor : de l'intérieur de la Gaspésie (à l'ouest) vers la forêt du parc
   const r = releve(c, e);
@@ -201,7 +229,7 @@ export function carte(c, e, o = {}) {
       transform="rotate(-90 22 150)" pointer-events="none">GASPÉSIE</text>
     <text x="230" y="36" class="mono" font-size="10" fill="var(--roche)">GOLFE DU SAINT-LAURENT</text>
     <text x="300" y="366" class="mono" font-size="10" fill="var(--roche)">BAIE DE GASPÉ</text>`}
-    ${zones}${touches}${contour}${trait}${maisons}${enveloppe}${noms}${pins}${pion}
+    ${zones}${touches}${contour}${trait}${maisons}${brume}${enveloppe}${noms}${pins}${pion}
     ${mini ? '' : `<g transform="translate(414,36)" aria-hidden="true"><path d="M0,-16 L5,4 L0,0 L-5,4 Z" fill="var(--encre)"/>
       <text x="0" y="18" text-anchor="middle" class="mono" font-size="9" fill="var(--doux)">N</text></g>`}
   </svg>`;

@@ -71,7 +71,7 @@ const annee = (c) => c.textes?.annee || '1970';
  * le dernier geste vient de changer : carte, choix, conséquence et (à droite) la question, d'un seul regard.
  */
 const carteEtChoix = (c, E, effet, o = {}) => `<div class="trace-g">
-    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches,
+    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches, pose: ui.pose,
       entre: `<div class="bloc bloc--effet trace-effet">${effet}</div>` })}</div>
     <div class="trace-choix">${panneauSecteur(c, E, ui.secteur)}</div>
   </div>`;
@@ -198,13 +198,41 @@ function pointsDeVue(c, E) {
 }
 
 /** Ce que dit Jeanne au portrait du territoire : une réplique par relevé (le contenu), puis la tâche du moment. */
-function guideMarche(c, E, r, trouve, aReperer) {
+function guideMarche(c, E, r, trouve, aReperer, brume = false) {
   const reste = c.releves.length - E.releves.length;
-  if (!reste) return `Les ${lettres(c.releves.length)} relevés sont faits, et vous avez trouvé chaque lieu. <b>Chacun va servir.</b> Répondez aux questions sous la carte, puis passez à la suite.`;
-  if (!r) return `Bienvenue sur le terrain ! Je fais cette tournée chaque matin. <b>Choisissez un relevé dans la liste, à droite.</b>
-    Lisez-le, puis trouvez son lieu sur la carte. ${lettres(c.releves.length, true)} relevés, ${lettres(c.releves.length)} lieux.`;
+  if (!reste) return `Les ${lettres(c.releves.length)} relevés sont faits, et vous avez trouvé chaque lieu. ${brume ? 'La brume s\'est levée. ' : ''}<b>Chacun va servir.</b> Répondez aux questions sous la carte, puis passez à la suite.`;
+  if (!r) return `Bienvenue sur le terrain ! ${brume ? 'Ce matin, la brume couvre le territoire. ' : 'Je fais cette tournée chaque matin. '}<b>Choisissez un relevé dans la liste, à droite.</b>
+    Lisez-le, puis trouvez son lieu sur la carte${brume ? ' : la brume s\'y dissipe' : ''}. ${lettres(c.releves.length, true)} relevés, ${lettres(c.releves.length)} lieux.`;
   if (aReperer) return `${esc(r.jeanne || '')} <b>Maintenant, trouvez ce lieu sur la carte.</b>`;
-  return `Trouvé ! ${trouve && ui.jetonNeuf != null ? 'Votre pion y est. ' : ''}<b>Encore ${reste} relevé${reste > 1 ? 's' : ''}.</b> Choisissez le suivant dans la liste.`;
+  return `Trouvé ! ${trouve && ui.jetonNeuf != null ? `${brume ? 'La brume se lève. ' : ''}Votre pion y est. ` : ''}<b>Encore ${reste} relevé${reste > 1 ? 's' : ''}.</b> Choisissez le suivant dans la liste.`;
+}
+
+/**
+ * La brume de l'étape 2 (Playtest 5, « brouillard sur la carte ») : le territoire se dévoile à mesure que l'équipe
+ * trouve les lieux des relevés. Un lieu trouvé dissipe la brume de son secteur ; les six trouvés, elle se lève partout.
+ * Rien si l'enquête n'a aucun lieu à repérer. `restent` : encore dans la brume ; `levees` : elle s'y lève à l'instant.
+ */
+export function brumeMarche(c, E, neuf = null) {
+  if (!c.releves.some((r) => r.lieu)) return null;
+  const cibles = (i) => c.releves[i]?.lieu?.cibles || [];
+  const tous = c.releves.length - E.releves.length === 0;
+  const avant = new Set(E.releves.filter((i) => i !== neuf).flatMap(cibles));
+  const maintenant = new Set(E.releves.flatMap(cibles));
+  const avantTous = tous && neuf == null;   // déjà toute dévoilée, avant ce rendu
+  const ids = c.secteurs.map((s) => s.id);
+  const restent = tous ? [] : ids.filter((id) => !maintenant.has(id));
+  const levees = avantTous ? [] : ids.filter((id) => !avant.has(id) && (tous || maintenant.has(id)));
+  const g = !c.releves.some((r) => r.lieu?.cibles.includes('gespeg')) ? null
+    : tous || maintenant.has('gespeg') ? (!avantTous && !avant.has('gespeg') ? 'levee' : null) : 'reste';
+  return { restent, levees, gespeg: g };
+}
+
+/** Sous la carte de l'étape 2 : où en est la brume (en mots ; la brume elle-même est décorative). */
+function brumeTexte(c, b) {
+  if (!b) return '';
+  const n = b.restent.length, t = c.secteurs.length;
+  return `<p class="hint brume-t">${n ? `<span aria-hidden="true">☁</span> Encore dans la brume : ${n} secteur${n > 1 ? 's' : ''} sur ${t}. Chaque lieu trouvé la dissipe.`
+    : '<span aria-hidden="true">☀</span> La brume s\'est levée : tout le territoire est dévoilé.'}</p>`;
 }
 
 /** Le décor dessiné du lieu d'un relevé (lot 3) : rien tant qu'il n'existe pas. */
@@ -305,9 +333,11 @@ export const ECRANS = {
     const dernier = E.releves[E.releves.length - 1];
     const pionCarte = dernier != null ? { a: dernier, de: ui.jetonNeuf === dernier ? E.releves[E.releves.length - 2] ?? null : dernier } : null;
     const manque = [reste ? `Encore ${reste} relevé${reste > 1 ? 's' : ''} à lire et à repérer` : '', ok('marche') ? '' : 'une question à répondre'].filter(Boolean);
+    const brume = brumeMarche(c, E, ui.jetonNeuf);
     return {
-      guide: guideMarche(c, E, r, trouve, aReperer),
+      guide: guideMarche(c, E, r, trouve, aReperer, !!brume),
       h: carte(c, E, { releves: true, seulsLus: true, neutre: true, jetonNeuf: ui.jetonNeuf, reperer: !!aReperer,
+        brume, entre: brumeTexte(c, brume),
         pion: pionCarte && { ...pionCarte, emoji: etat.apercu ? '' : EMOJIS_EQUIPES[E.nom] || '' } }) + questionsSous('marche'),
       // en haut à droite : la liste des six relevés ; dessous, celui qu'on lit et sa tâche
       carnet: [{ t: 'Vos relevés', h: `<ol class="releves-l">${c.releves.map((x, i) => {
