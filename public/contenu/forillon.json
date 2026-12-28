@@ -33,35 +33,29 @@
    "id": "trace",
    "n": "4",
    "t": "Prendre position",
-   "min": 10
-  },
-  {
-   "id": "comp",
-   "n": "5",
-   "t": "Entendre d'autres points de vue",
-   "min": 12
+   "min": 22
   },
   {
    "id": "bilan",
-   "n": "6",
+   "n": "5",
    "t": "Découvrir la décision de 1970",
    "min": 5
   },
   {
    "id": "agir",
-   "n": "7",
+   "n": "6",
    "t": "Agir aujourd'hui",
    "min": 6
   },
   {
    "id": "debrief",
-   "n": "8",
+   "n": "7",
    "t": "Revenir sur sa démarche",
    "min": 8
   },
   {
    "id": "avis",
-   "n": "9",
+   "n": "8",
    "t": "Ton avis",
    "min": 3
   }
@@ -1272,17 +1266,12 @@
    ]
   },
   "trace": {
-   "c": "Territoire protégé : nommer les zones d'un parc",
+   "c": "Territoire protégé : nommer les zones d'un parc · Enjeu territorial · concepts du territoire autochtone",
    "m": [
     "aménagement",
     "zonage",
     "conservation",
-    "réglementation"
-   ]
-  },
-  "comp": {
-   "c": "Enjeu territorial · concepts du territoire autochtone",
-   "m": [
+    "réglementation",
     "droits ancestraux",
     "convention",
     "bande",
@@ -1341,20 +1330,14 @@
    ]
   },
   "trace": {
-   "t": "Zoner, c'est décider qui reste",
-   "p": "L'équipe ne coche plus « dedans / dehors » : elle zone. Quatre zones, celles de Parcs Canada simplifiées : préservation, milieu sauvage, plein air, village. La quatrième est la clé : la zone V existe réellement pour « les agglomérations comme Banff et Jasper ». Habiter un parc national est donc possible au Canada ; en 1970, la loi sur les parcs nationaux ne le permettait pas à Forillon. Chaque geste affiche aussitôt ce qu'il change (secteurs protégés, villages à vider, villages gardés, corridor), avec un fait réel sur le secteur touché.",
+   "t": "Zoner, c'est décider qui reste ; puis la carte surprise",
+   "p": "L'équipe ne coche plus « dedans / dehors » : elle zone. Quatre zones, celles de Parcs Canada simplifiées : préservation, milieu sauvage, plein air, village. La quatrième est la clé : la zone V existe réellement pour « les agglomérations comme Banff et Jasper ». Habiter un parc national est donc possible au Canada ; en 1970, la loi sur les parcs nationaux ne le permettait pas à Forillon. Chaque geste affiche aussitôt ce qu'il change (secteurs protégés, villages à vider, villages gardés, corridor), avec un fait réel sur le secteur touché. Puis, une fois la ligne arrêtée, dans la même étape : quatre informations arrivent après la décision et la rendent intenable. C'est le mécanisme central : le problème a l'air simple au début, puis il se complique. Les intérêts qui s'opposent (la forêt, l'économie de la région, les familles, la Nation) sont portés par le jeu, jamais par un élève. Les quatre sont des faits réels, sourcés à l'écran.",
    "l": [
     "« Nommer différentes zones du parc » est un apprentissage attendu de la Progression des apprentissages : le zonage n'est pas un ajout ludique, c'est le contenu.",
     "Protection, fréquentation et habitation tirent dans des sens opposés, et la carte le montre elle-même.",
     "Les zones se lisent à la couleur ET au motif : jamais la couleur seule.",
     "Les six secteurs habités sont les principaux secteurs expropriés que nomme Parcs Canada. Aucune source publique ne donne de chiffres par village : le jeu n'en invente pas, il nomme les villages.",
-    "Au tracé, l'équipe touche un secteur, puis choisit sa zone. Il n'y a pas de bonne réponse, mais un minimum : chaque secteur reçoit une décision, et la ligne garde au moins un secteur en préservation (retours des enseignant·es, Playtest 2)."
-   ]
-  },
-  "comp": {
-   "t": "La carte surprise",
-   "p": "Quatre informations arrivent après la décision et la rendent intenable. C'est le mécanisme central : le problème a l'air simple au début, puis il se complique. Les intérêts qui s'opposent (la forêt, l'économie de la région, les familles, la Nation) sont portés par le jeu, jamais par un élève. Les quatre sont des faits réels, sourcés à l'écran.",
-   "l": [
+    "Au tracé, l'équipe touche un secteur, puis choisit sa zone. Il n'y a pas de bonne réponse, mais un minimum : chaque secteur reçoit une décision, et la ligne garde au moins un secteur en préservation (retours des enseignant·es, Playtest 2).",
     "L'équipe peut revenir sur son tracé à tout moment : la carte reste vivante.",
     "Les trois premières se règlent, mal, en redessinant. La quatrième ne se règle pas sur la carte : elle dit que le cadre de la question était trop court.",
     "La présence Mi'gmaq n'est jamais présentée comme un obstacle de plus. Ce qui est mis en défaut, c'est la question, pas la Nation."
@@ -1406,9 +1389,7 @@
   ],
   "trace": [
    "Hésitent-ils avant de toucher un premier secteur ?",
-   "Parlent-ils des villages par leur nom ?"
-  ],
-  "comp": [
+   "Parlent-ils des villages par leur nom ?",
    "Touchent-ils la carte après chaque point de vue, ou lisent-ils seulement ?"
   ],
   "bilan": [

@@ -288,12 +288,14 @@ function lireReglages(texte) {
   for (const [cle, x] of liste) if (cles.has(cle) && typeof x?.valeur === 'string')
     corrections[cle] = { valeur: x.valeur.slice(0, 1500), raison: String(x.raison || '').slice(0, 200), date: Date.now() };
   const etapes = new Set(base.etapes.map((x) => x.id));
-  const ajouts = (Array.isArray(o.ajouts) ? o.ajouts : []).filter((a) => a && typeof a.q === 'string' && a.q.trim() && etapes.has(a.etape))
+  // un fichier d'avant le Playtest 4 : l'étape « comp » (les autres points de vue) est fusionnée dans « trace »
+  const ajouts = (Array.isArray(o.ajouts) ? o.ajouts : []).map((a) => (a?.etape === 'comp' ? { ...a, etape: 'trace' } : a))
+    .filter((a) => a && typeof a.q === 'string' && a.q.trim() && etapes.has(a.etape))
     .slice(0, MAX_AJOUTS).map((a) => nouvelAjout(a));
   const questions = {};
   for (const [id, v] of Object.entries(o.questions || {})) if (['requise', 'facultative', 'off', 'on'].includes(v)) questions[id] = v;
   const minutes = {};
-  for (const [id, v] of Object.entries(o.minutes || {})) if (etapes.has(id) && Number.isFinite(Number(v))) minutes[id] = Math.max(1, Math.min(90, Math.round(v)));
+  for (const [id, v] of Object.entries(Rg.migrerMinutes(o.minutes))) if (etapes.has(id) && Number.isFinite(Number(v))) minutes[id] = Math.max(1, Math.min(90, Math.round(v)));
   return Rg.completer(base, { format: Rg.FORMATS[o.format] ? o.format : 'standard',
     miseEnRoute: Number.isFinite(Number(o.miseEnRoute)) ? Math.max(0, Math.min(60, Math.round(o.miseEnRoute))) : undefined,
     minutes, questions, ajouts, corrections, options: o.options, tempsEquipes: o.tempsEquipes === true,
