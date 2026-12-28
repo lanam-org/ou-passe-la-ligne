@@ -143,7 +143,8 @@
    "fill": "var(--z-pres)",
    "motif": "url(#m-pres)",
    "css": "var(--z-pres)",
-   "q": "Personne n'entre, personne n'habite. La nature d'abord, et rien d'autre."
+   "q": "Personne n'entre, personne n'habite. La nature d'abord, et rien d'autre.",
+   "ex": "Ex. : des falaises où poussent des plantes rares."
   },
   "sauvage": {
    "nom": "Milieu sauvage",
@@ -155,7 +156,8 @@
    "fill": "var(--z-sauv)",
    "motif": "url(#m-sauv)",
    "css": "repeating-linear-gradient(135deg,var(--z-trait) 0 2px,transparent 2px 7px),var(--z-sauv)",
-   "q": "Des sentiers balisés, pas de bâtiments. On passe, on ne reste pas."
+   "q": "Des sentiers balisés, pas de bâtiments. On passe, on ne reste pas.",
+   "ex": "Ex. : la forêt et ses sentiers de randonnée."
   },
   "plein": {
    "nom": "Plein air",
@@ -167,7 +169,8 @@
    "fill": "var(--z-plein)",
    "motif": "url(#m-plein)",
    "css": "radial-gradient(circle,var(--z-trait) 1.5px,transparent 1.9px) 0 0/8px 8px,var(--z-plein)",
-   "q": "Campings, belvédères, centre d'accueil. Des visiteurs, beaucoup, et pas d'habitants."
+   "q": "Campings, belvédères, centre d'accueil. Des visiteurs, beaucoup, et pas d'habitants.",
+   "ex": "Ex. : un camping, la plage de Penouille."
   },
   "village": {
    "nom": "Village",
@@ -179,7 +182,8 @@
    "fill": "var(--z-vill)",
    "motif": "url(#m-vill)",
    "css": "linear-gradient(90deg,var(--z-trait) 1.4px,transparent 1.4px) 0 0/9px 9px,linear-gradient(var(--z-trait) 1.4px,transparent 1.4px) 0 0/9px 9px,var(--z-vill)",
-   "q": "On peut y habiter, à condition d'y travailler. C'est la règle de Banff."
+   "q": "On peut y habiter, à condition d'y travailler. C'est la règle de Banff.",
+   "ex": "Ex. : la ville de Banff, dans son parc national."
   }
  },
  "ordreZones": [
@@ -671,7 +675,14 @@
    "sert": [
     "F5.1"
    ],
-   "surprise": true
+   "surprise": true,
+   "touche": {
+    "secteurs": [
+     "morris",
+     "foret"
+    ],
+    "pourquoi": "Le corridor de votre carte passe par Rivière-Morris et la forêt."
+   }
   },
   {
    "id": "promesse",
@@ -696,7 +707,15 @@
    "sert": [
     "F7.2"
    ],
-   "surprise": true
+   "surprise": true,
+   "touche": {
+    "secteurs": [
+     "penouille",
+     "grave",
+     "rosiers"
+    ],
+    "pourquoi": "Les visiteurs : aujourd'hui, le parc les accueille entre autres à Penouille, à Grande-Grave et à Cap-des-Rosiers."
+   }
   },
   {
    "id": "familles",
@@ -716,7 +735,18 @@
    "sert": [
     "F5.3"
    ],
-   "surprise": true
+   "surprise": true,
+   "touche": {
+    "secteurs": [
+     "anse",
+     "rosiers",
+     "morris",
+     "penouille",
+     "grave",
+     "ship"
+    ],
+    "pourquoi": "Les six villages habités en 1970."
+   }
   },
   {
    "id": "gespeg",
@@ -741,7 +771,11 @@
    "sert": [
     "F5.4"
    ],
-   "surprise": true
+   "surprise": true,
+   "touche": {
+    "secteurs": [],
+    "pourquoi": "Gespe'gewa'gi couvre les sept secteurs, dedans comme dehors. Ce point de vue ne se règle pas en changeant une zone : il change la question."
+   }
   }
  ],
  "mentions": {
@@ -1022,7 +1056,7 @@
     "Ministère de l'Environnement du Québec · A"
    ],
    "sort": "posee",
-   "etape": "comp",
+   "etape": "trace",
    "eleve": "La route 132 traverse le parc. Le parc est-il encore bien protégé ? Pourquoi ?",
    "ecrit": true,
    "apres": 1,
@@ -1057,7 +1091,7 @@
     "Parcs Canada, contexte de création · A"
    ],
    "sort": "posee",
-   "etape": "comp",
+   "etape": "trace",
    "eleve": "Ce territoire a déjà un nom. Qui l'occupe depuis le plus longtemps ?",
    "ecrit": true,
    "apres": 4,
@@ -2032,5 +2066,24 @@
     }
    ]
   }
- ]
+ ],
+ "position": {
+  "encadres": [
+   {
+    "id": "corridor",
+    "t": "Le corridor écologique",
+    "x": "Un passage de nature qui relie deux milieux : les animaux et les plantes peuvent aller de l'un à l'autre. Ici, il relie la forêt du parc aux grandes forêts du cœur de la Gaspésie, en passant par Rivière-Morris. Sur la carte, c'est le trait « corridor » : il tient tant que Rivière-Morris et la forêt restent en préservation ou en milieu sauvage.",
+    "s": "Parcs Canada, communiqué du 17 mai 2023"
+   },
+   {
+    "id": "regle",
+    "t": "Pour information : la règle de 1970",
+    "x": "En 1970, « la loi sur les parcs nationaux interdisait de pouvoir conserver des familles dans le parc ». Ce n'est pas une règle du jeu : votre ligne peut garder des villages. C'est à vous de décider.",
+    "s": "TVA CIMT, 21 août 2020"
+   }
+  ],
+  "relance": "Votre corridor vient de casser : les animaux de la forêt ne peuvent plus rejoindre le cœur de la Gaspésie. Est-ce voulu ? Vous pouvez garder ce choix ; dites pourquoi dans votre réponse.",
+  "horsEx": "Ex. : un village qui reste comme avant, sans parc.",
+  "exSource": "Parcs Canada, plan directeur du parc national Forillon, 2022 · Parcs Canada, système de zonage des parcs nationaux"
+ }
 }

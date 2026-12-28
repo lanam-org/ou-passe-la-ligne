@@ -65,7 +65,8 @@ function maison(x, y, etatV) {
  * @param e   l'état de l'équipe
  * @param o   { releves: bool (les jetons des relevés), jetonNeuf: indice du relevé lu à l'instant, cliquable: bool,
  *              choisi: id du secteur choisi, neutre: bool (avant le tracé : le territoire sans zones),
- *              mini: bool, titre: texte de l'étiquette (lecteur d'écran), sansLegende: bool }
+ *              mini: bool, titre: texte de l'étiquette (lecteur d'écran), sansLegende: bool,
+ *              touches: ids des secteurs qu'un point de vue touche (un contour en tirets) }
  */
 export function carte(c, e, o = {}) {
   const { releves: avecReleves = false, cliquable = false, choisi = null, neutre = false, mini = false } = o;
@@ -96,6 +97,10 @@ export function carte(c, e, o = {}) {
   const sc = choisi && c.secteurs.find((s) => s.id === choisi);
   const contour = sc ? `<path d="${sc.d}" fill="none" stroke="var(--encre)" stroke-width="4" stroke-linejoin="round" pointer-events="none"/>
     <path d="${sc.d}" fill="none" stroke="var(--surface)" stroke-width="1.5" stroke-dasharray="4 4" stroke-linejoin="round" pointer-events="none"/>` : '';
+  // les secteurs que le point de vue affiché touche (« Changez-vous votre tracé ? ») : un contour en tirets, sans couleur de sens
+  const touches = (o.touches || []).map((id) => c.secteurs.find((s) => s.id === id)).filter((s) => s && s.id !== choisi)
+    .map((s) => `<path class="sect-touche" d="${s.d}" fill="none" stroke="var(--encre)" stroke-width="2.5" stroke-dasharray="7 5"
+      stroke-linejoin="round" pointer-events="none"/>`).join('');
 
   const maisons = c.secteurs.filter((s) => s.habite && MAISONS[s.id]).map((s) => maison(...MAISONS[s.id], etatVillage(c, e, s, neutre))).join('');
 
@@ -159,7 +164,7 @@ export function carte(c, e, o = {}) {
       transform="rotate(-90 22 150)" pointer-events="none">GASPÉSIE</text>
     <text x="230" y="36" class="mono" font-size="10" fill="var(--roche)">GOLFE DU SAINT-LAURENT</text>
     <text x="300" y="366" class="mono" font-size="10" fill="var(--roche)">BAIE DE GASPÉ</text>`}
-    ${zones}${contour}${trait}${maisons}${enveloppe}${noms}${pins}
+    ${zones}${touches}${contour}${trait}${maisons}${enveloppe}${noms}${pins}
     ${mini ? '' : `<g transform="translate(414,36)" aria-hidden="true"><path d="M0,-16 L5,4 L0,0 L-5,4 Z" fill="var(--encre)"/>
       <text x="0" y="18" text-anchor="middle" class="mono" font-size="9" fill="var(--doux)">N</text></g>`}
   </svg>`;
@@ -224,10 +229,12 @@ export function panneauSecteur(c, e, id) {
     const nom = z === 'hors' ? 'Hors de la ligne' : c.zones[z].nom;
     const motif = z === 'hors' ? 'var(--sable)' : c.zones[z].motif;
     const suite = !s.habite ? '' : (z === 'hors' || c.zones[z].habite) ? 'le village reste' : 'le village est vidé';
+    // un exemple concret pour chaque zone (retour d'essai, 22 déc. 2026 : « c'est quoi, du plein air ? »)
+    const ex = z === 'hors' ? c.position?.horsEx : c.zones[z].ex;
     return `<button type="button" class="choix-z${z === zActuelle ? ' choix-z--on' : ''}" data-zone="${z}" aria-pressed="${z === zActuelle}">
       <svg width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" rx="4" fill="${motif}"
         stroke="${z === 'hors' ? 'var(--fort)' : 'var(--z-trait)'}" stroke-width="1.5" ${z === 'hors' ? 'stroke-dasharray="3 2"' : ''}/></svg>
-      <span><b>${esc(nom)}</b><small>${esc(REGLES[z])}</small></span>
+      <span><b>${esc(nom)}</b><small>${esc(REGLES[z])}</small>${ex ? `<small class="choix-ex">${esc(ex)}</small>` : ''}</span>
       ${suite ? `<em class="choix-suite${suite.includes('vidé') ? ' choix-suite--vide' : ''}">${suite}</em>` : ''}</button>`;
   }).join('');
   return `<div class="panneau-s">
@@ -235,6 +242,7 @@ export function panneauSecteur(c, e, id) {
     <h3 class="choix-t">${esc(s.nom)}</h3>
     <p class="choix-h">${s.habite ? 'Un village habité en 1970.' : 'La forêt, sans village.'} ${zActuelle ? `Votre choix : <b>${esc(nomZone(c, e.zones[s.id]))}</b>.` : 'Pas encore décidé.'}</p>
     <div class="choix-g" role="group" aria-label="La zone de ${esc(s.nom)}">${choix}</div>
+    ${c.position?.exSource ? `<p class="ref-src choix-src">Exemples : ${esc(c.position.exSource)}</p>` : ''}
     <p class="choix-fait">${esc(s.fait)}</p>
     <details class="choix-autres"><summary>Choisir un autre secteur</summary>${liste}</details>
   </div>`;
@@ -266,8 +274,11 @@ export function blocReleve(c, e, court = false) {
     Gespe'gewa'gi couvre les sept secteurs, dedans comme dehors.</p>`}`;
 }
 
-/** La conséquence du dernier geste, en clair et tout de suite, avec un fait réel. */
-export function effetRecent(c, effet) {
+/**
+ * La conséquence du dernier geste, en clair et tout de suite, avec un fait réel. `relance` : la seule relance du
+ * tracé, dite la première fois que le corridor casse (retour d'essai, 21 déc. 2026).
+ */
+export function effetRecent(c, effet, relance = '') {
   if (!effet) return `<p class="avert">Chaque secteur que vous décidez affiche ici ce que ça change.</p>`;
   const bouts = [];
   const signe = (n) => (n > 0 ? '+' : '−') + Math.abs(n);
@@ -284,5 +295,6 @@ export function effetRecent(c, effet) {
     <p class="effet-t">${quoi}</p>
     <div class="effet-c">${bouts.join('') || '<span class="ch">rien d\'autre ne bouge</span>'}</div>
     <p class="effet-f">${esc(effet.fait)}</p>
+    ${effet.relance && relance ? `<p class="relance" role="note">${esc(relance)}</p>` : ''}
   </div>`;
 }

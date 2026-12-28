@@ -133,7 +133,7 @@ const LIGNES = [
   ['releves', 'Relevés lus', 'marche'],
   ['docs', 'Documents retenus', 'dossier'],
   ['secteurs', 'Secteurs décidés', 'trace'],
-  ['pov', 'Points de vue entendus', 'comp'],
+  ['pov', 'Points de vue entendus', 'trace'],
   ['questions', 'Questions répondues', '']
 ];
 

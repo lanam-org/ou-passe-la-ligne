@@ -1888,3 +1888,37 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .col-l li.col--plus-tard .col-k,.col-l li.col--plus-tard .col-n{font-weight:400}
 .avis-passer{margin-top:10px}
 .decouverte{margin-bottom:16px}
+
+/* ===================================================== Playtest 4 : retours des essais 1 et 2 de la ronde 2, lots 2 et 3 */
+/* « Prendre position » (étapes 4 et 5 fusionnées) : le second titre nomme le moment (tracer, puis les points de vue) */
+.titre-s{font-size:.62em;font-weight:600;color:var(--doux);white-space:nowrap}
+/* deux encadrés au début du tracé : le corridor écologique défini, la règle de 1970 (une information, pas une règle du jeu) */
+.encadres{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}
+.encadre{padding:10px 13px;border-radius:var(--r-s);background:var(--fond-2);border-left:4px solid var(--roche);font-size:14px;line-height:1.5}
+.encadre-t{font-weight:800;font-size:14.5px;margin-bottom:3px}
+.encadre .ref-src{margin-top:5px}
+/* la seule relance du tracé : la première fois que le corridor casse (l'ocre dit « attention ») */
+.relance{margin-top:8px;padding:8px 11px;border-left:4px solid var(--eco);border-radius:6px;background:var(--surface);
+  font-size:14px;line-height:1.5;font-weight:600}
+/* un exemple concret pour chaque zone, dans le panneau de choix */
+.choix-z .choix-ex{font-style:italic}
+.choix-src{margin:6px 0 0;font-size:13px}
+/* « Changez-vous votre tracé ? » sous chaque point de vue, avec les secteurs qu'il touche ; son bouton à lui */
+.changez{margin-top:12px;padding:10px 12px;border:1px dashed var(--bord);border-radius:var(--r-s);background:var(--surface)}
+.changez-t{font-weight:800;font-size:15px}
+.changez-p{font-size:14px;line-height:1.5;margin:3px 0 0}
+.changez-s{margin-top:8px}
+.changez .hint{margin-top:6px;font-size:13px}
+.btn-pov{display:flex;width:100%;justify-content:center;margin-top:12px}
+/* les questions de l'étape, sous la carte, toujours au même endroit ; celles à venir gardent leur place */
+.q-sous{margin-top:18px}
+.q-sous-t{margin-top:0}
+.qe--bientot{border:2px dashed var(--fort);background:var(--fond-2);box-shadow:none}
+.qe--bientot .qe-num{background:var(--doux);color:var(--surface)}
+.qe--bientot .hint{margin-top:4px}
+/* les facultatives, à part : « Pour aller plus loin » (elles ne bloquent rien) */
+.plus-loin{margin-top:18px;padding:10px 14px 4px;border:2px dashed var(--fort);border-radius:var(--r)}
+.plus-loin > summary{cursor:pointer;font-weight:800;font-size:16px;padding:4px 0}
+.plus-loin-k{font-weight:600;font-size:14px;color:var(--doux)}
+.plus-loin > .hint{margin:2px 0 10px}
+.carnet .plus-loin{padding:8px 10px 2px}

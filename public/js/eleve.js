@@ -230,7 +230,8 @@ function rendre() {
   const actif = document.activeElement?.dataset?.rep
     ? { id: document.activeElement.dataset.rep, a: document.activeElement.selectionStart, b: document.activeElement.selectionEnd } : null;
 
-  $('#titre').textContent = v.titre || e.t;
+  // « Prendre position » a deux moments (tracer, puis entendre les autres points de vue) : le second titre les nomme
+  $('#titre').innerHTML = esc(v.titre || e.t) + (v.sousTitre ? ` <small class="titre-s">· ${esc(v.sousTitre)}</small>` : '');
   $('#bandeau-q').hidden = !!v.sansBandeau;   // l'écran « La question du jeu » la montre déjà, en grand
   majMinutes();
   $('#guide-txt').innerHTML = typo(v.guide);
@@ -260,7 +261,7 @@ function rendre() {
       : '<p class="hint">Aucun cette fois-ci : ils viennent en faisant, pas en réussissant.</p>'}</div>`;
   // ce que l'équipe a rassemblé (des cases qui se remplissent), au bas du carnet, des relevés au retour sur la démarche
   const blocs = [...(v.carnet || []).map((b) => b.brut ?? `<div class="bloc"><h3>${esc(b.t)}</h3>${b.h}</div>`), mentions];
-  if (blocs.some((b) => b.trim()) && ['marche', 'dossier', 'trace', 'comp', 'debrief'].includes(e.id)) {
+  if (blocs.some((b) => b.trim()) && ['marche', 'dossier', 'trace', 'debrief'].includes(e.id)) {
     blocs.push(collecte(c, E, ui.collecte));
   }
   ui.collecte = comptes(c, E);
@@ -283,7 +284,8 @@ function retenue() {
   const r = S?.rythme;
   if (!r || etat.apercu || !E || E.fini || S.etat === 'fermee') return false;
   const e = c.etapes[E.etape];
-  if (e.id === 'avis' || (e.id === 'dossier' && !E.juge) || (e.id === 'comp' && E.comps < c.complications.length)) return false;
+  // ce qui se fait dans l'étape reste possible : juger les documents, arrêter la ligne (puis entendre les points de vue)
+  if (e.id === 'avis' || (e.id === 'dossier' && !E.juge) || (e.id === 'trace' && !J.ligneArretee(E))) return false;
   if (e.id === 'arrivee' && ECRANS.arrivee().ecran) return false;   // « La question du jeu » et l'avant font partie de l'arrivée
   return E.etape >= r.etape;
 }
@@ -337,6 +339,7 @@ function majPied(v) {
   const manque = !v.peut && v.hint && v.lien !== false && reponseManquante();
   $('.pied')?.classList.toggle('pied--attend', !!attend);
   $('#hint').innerHTML = attend ? '<span class="attend">En attente de votre enseignant·e : c\'est fait, elle ou il ouvrira l\'étape suivante.</span>'
+    : v.versPov && v.hint ? `<button type="button" class="lien lien-manque" data-vers-pov>${esc(v.hint)}</button>`
     : manque ? `<button type="button" class="lien lien-manque" data-aller="${esc(manque.id)}">${esc(v.hint)}</button>`
       : esc(v.hint || '');
 }
@@ -461,6 +464,12 @@ document.addEventListener('click', async (ev) => {
     if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); }
     return;
   }
+  // la phrase sous le bouton, aux points de vue : elle mène au bouton du point de vue suivant
+  if (ev.target.closest('[data-vers-pov]')) {
+    const b = document.querySelector('[data-pov-suivant]');
+    if (b) { b.scrollIntoView({ block: 'center', behavior: 'smooth' }); b.focus({ preventScroll: true }); }
+    return;
+  }
   const fs = ev.target.closest('[data-fermer-signal]');
   if (fs) { signalLu(Number(fs.dataset.fermerSignal)); return rendreSignal(); }
   if (ev.target.closest('[data-vers-debrief]')) {
@@ -500,7 +509,7 @@ document.addEventListener('click', async (ev) => {
   const sect = ev.target.closest('[data-sect]');
   if (sect) {
     // au tracé, un secteur touché par l'équipe puis laissé sans zone pour un autre : une hésitation (le journal)
-    if (etapeIci() === 'trace' && ui.secteur && ui.secteurTouche && !ui.secteurDecide && !J.decide(E, ui.secteur)
+    if (etapeIci() === 'trace' && !J.ligneArretee(E) && ui.secteur && ui.secteurTouche && !ui.secteurDecide && !J.decide(E, ui.secteur)
       && ui.secteur !== sect.dataset.sect && journal()) {
       E.compteurs.sansZone += 1; sauver();
     }
@@ -528,6 +537,19 @@ document.addEventListener('click', async (ev) => {
     apres(r ? r.nouvelles : []);
     if (suivant) setTimeout(() => dire(`Secteur suivant à décider : ${suivant.nom}.`), 900);
     (document.querySelector('.choix-z[aria-pressed="true"]') || document.querySelector('.choix-z'))?.focus({ preventScroll: true });
+    return;
+  }
+  // « Entendre le point de vue suivant » : son propre bouton, à côté du point de vue (retours d'essai, 21 et 22 déc. 2026 :
+  // le bouton du bas, qui sert aussi à changer d'étape, mêlait les deux)
+  if (ev.target.closest('[data-pov-suivant]')) {
+    if (etapeIci() !== 'trace' || !J.ligneArretee(E) || E.comps >= c.complications.length) return;
+    premierGeste();   // entendre un point de vue est un geste de l'étape
+    E.comps += 1; ui.povVoir = null; ui.effet = null; ui.secteur = null;
+    const x = c.complications[E.comps - 1];
+    dire(`Point de vue ${E.comps} sur ${c.complications.length}, ${x.t} : ${sansBalises(x.x)} ${sansBalises(x.quoi)}`);
+    apres();
+    // le point de vue arrive à droite, en haut du carnet : on le montre
+    document.querySelector('#carnet .comp')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return;
   }
   const pov = ev.target.closest('[data-pov]');
@@ -570,17 +592,21 @@ document.addEventListener('click', async (ev) => {
     }
     if (!ECRANS[e.id]().peut || retenue()) return;
     if (e.id === 'dossier' && !E.juge) return apres(J.juger(c, E));
-    if (e.id === 'trace' && J.releve(c, E).corridor === 'continu') ui.nouvelles.push(...J.mentionner(E, 'corridor'));
-    // la ligne arrêtée, puis la ligne d'après les quatre points de vue (la première fois) : ce que les points de vue changent
-    if (e.id === 'trace' && journal() && !E.compteurs.ligneTrace) E.compteurs.ligneTrace = { ...E.zones };
-    if (e.id === 'comp' && E.comps < c.complications.length) {
-      premierGeste();   // entendre un point de vue est un geste de l'étape
-      E.comps += 1; ui.povVoir = null; ui.effet = null;
-      const x = c.complications[E.comps - 1];
-      dire(`Point de vue ${E.comps} sur ${c.complications.length}, ${x.t} : ${sansBalises(x.x)} ${sansBalises(x.quoi)}`);
-      return apres();
+    // « Arrêter cette ligne » : la ligne arrêtée est gardée (la mesure « ligne avant / après les points de vue »), et
+    // « Prendre position » passe aux autres points de vue, dans la même étape (étapes 4 et 5 fusionnées)
+    if (e.id === 'trace' && !J.ligneArretee(E)) {
+      premierGeste();
+      if (J.releve(c, E).corridor === 'continu') ui.nouvelles.push(...J.mentionner(E, 'corridor'));
+      E.compteurs.ligneTrace = { ...E.zones };
+      ui.effet = null; ui.secteur = null;
+      marquerEnvoyees();   // la question du tracé réécrite après les points de vue : une révision (le journal)
+      dire(`Ligne arrêtée. ${c.complications.length} autres points de vue vont arriver, un à la fois.`);
+      apres();
+      window.scrollTo({ top: 0 }); $('#titre').focus({ preventScroll: true });
+      return;
     }
-    if (e.id === 'comp' && journal() && !E.compteurs.lignePdv) E.compteurs.lignePdv = { ...E.zones };
+    // la ligne d'après les quatre points de vue (la première fois) : ce que les points de vue changent
+    if (e.id === 'trace' && journal() && !E.compteurs.lignePdv) E.compteurs.lignePdv = { ...E.zones };
     marquerEnvoyees();
     if (e.id === 'debrief') {
       if (avisActif()) { J.allerA(c, E, idx('avis')); }

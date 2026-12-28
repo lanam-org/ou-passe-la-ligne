@@ -223,8 +223,8 @@ const MISSIONS = {
   arrivee: ['Lire la question du jeu, puis écrire une hypothèse.', ['Lisez la question à voix haute. Que vous demande-t-on ?', 'Pensez à la côte gaspésienne : qui pouvait vivre là ?']],
   marche: ['Faire les six relevés sur la carte, puis répondre aux questions des relevés.', ['Quel relevé n\'avez-vous pas encore ouvert ?', 'Relisez le relevé : la réponse y est.']],
   dossier: ['Choisir les trois documents les plus utiles, lire le verdict, puis répondre à la question.', ['Ce document aide-t-il à dire QUI a le droit d\'habiter ici ?', 'Un document vrai peut ne pas servir à CETTE question.']],
-  trace: ['Donner une zone à chaque secteur, en garder au moins un en préservation, puis écrire pourquoi.', ['Touchez un secteur, puis choisissez sa zone à droite.', 'Que protège votre ligne ? Qui doit partir ?', 'Les maisons barrées : ce sont les villages que vous videz.']],
-  comp: ['Lire les quatre points de vue ; changer la ligne si l\'équipe le veut ; répondre aux questions.', ['Ce point de vue change-t-il votre ligne ?', 'Regardez le corridor et les maisons barrées sur votre carte.']],
+  // « Prendre position » : les étapes 4 et 5 fusionnées (le tracé, puis les points de vue)
+  trace: ['Donner une zone à chaque secteur, en garder au moins un en préservation, écrire pourquoi et arrêter la ligne ; puis entendre les quatre points de vue, changer la ligne si l\'équipe le veut, répondre aux questions.', ['Touchez un secteur, puis choisissez sa zone à droite.', 'Que protège votre ligne ? Qui doit partir ?', 'Les maisons barrées : ce sont les villages que vous videz.', 'Ce point de vue change-t-il votre ligne ?', 'Regardez le corridor et les maisons barrées sur votre carte.']],
   bilan: ['Comparer sa ligne à celle de 1970, puis répondre à la question.', ['Qu\'est-ce que la ligne de 1970 a fait que la vôtre ne fait pas ?']],
   agir: ['Lire ce qui a été réparé et les deux parcs d\'ailleurs, puis penser à un parc près de chez soi.', ['Lequel des deux parcs ressemble le plus à Forillon en 1970 ?', 'Un parc près de l\'école : qui peut y aller ? Qui ne peut pas ?']],
   debrief: ['Préparer ce que l\'équipe dira en classe.', ['Qu\'allez-vous dire à la classe ?']]
@@ -239,7 +239,8 @@ function manque(e, avecRythme = true) {
   if (x.id === 'marche' && e.releves.length < c.releves.length) m.push(`${c.releves.length - e.releves.length} relevé${c.releves.length - e.releves.length > 1 ? 's' : ''} à faire.`);
   if (x.id === 'dossier' && !e.juge) m.push(`${e.docs.length} document${e.docs.length > 1 ? 's' : ''} choisi${e.docs.length > 1 ? 's' : ''} sur 3.`);
   if (x.id === 'trace') m.push(...J.manqueLigne(c, e).map((t) => `${t}.`));
-  if (x.id === 'comp' && e.comps < c.complications.length) m.push(`Point de vue ${e.comps} sur ${c.complications.length}.`);
+  if (x.id === 'trace' && !J.ligneArretee(e) && !J.manqueLigne(c, e).length) m.push('Arrêter sa ligne (le bouton du bas).');
+  if (x.id === 'trace' && J.ligneArretee(e) && e.comps < c.complications.length) m.push(`Point de vue ${e.comps} sur ${c.complications.length}.`);
   for (const q of [...Rg.aRattraper(c, e), ...Rg.questionsVisibles(c, e, x.id)]) if (q.requise && !J.repondu(e, q.id)) m.push(`Répondre à ${qid(q)} : « ${q.eleve} »`);
   if (avecRythme && !m.length && S?.rythme && e.etape >= S.rythme.etape && !e.fini) m.push('Rien : elle attend que vous ouvriez l\'étape suivante (Avancer ensemble).');
   return m;

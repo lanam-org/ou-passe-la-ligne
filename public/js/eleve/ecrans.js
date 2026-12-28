@@ -14,7 +14,7 @@ import * as Rg from '../reglages.js';
 import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete } from '../carte.js';
 import { aUnBravo, retourDe, texteRetour, EMOJIS_EQUIPES } from '../seance.js';
 import { etat, ui, avisActif, etapesVisibles } from './etat.js';
-import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo } from './questions.js';
+import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo, plusLoin, questionsSous } from './questions.js';
 import { confettis } from './anime.js';
 
 // les quatre degrés de l'échelle : une couleur ET une forme chacun (comme les tuiles de Kahoot)
@@ -23,7 +23,10 @@ const FORMES = ['▲', '◆', '●', '■'];
 const MOTS = ['aucun', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'];
 // le nombre de documents du dossier, et de ceux qui ne servent pas : douze et quatre, plus avec les documents en option
 const EN_LETTRES = { 12: 'douze', 13: 'treize', 14: 'quatorze' };
-const lettres = (n) => EN_LETTRES[n] || MOTS[n] || String(n);
+const lettres = (n, maj = false) => {
+  const t = EN_LETTRES[n] || MOTS[n] || String(n);
+  return maj ? t[0].toUpperCase() + t.slice(1) : t;
+};
 const horsSujet = (c) => c.documents.filter((d) => !d.utile).length;
 // La référence sous chaque affirmation (retour d'expert, 4 déc. 2026) : on prend l'habitude qu'une information a
 // une source. Le nom seulement : les liens restent dans le dossier documentaire.
@@ -59,8 +62,8 @@ const ligne1970 = (c, E) => ({ zones: Object.fromEntries(c.secteurs.map((s) => [
  * La carte et le panneau de choix, côte à côte : on touche un secteur, puis on choisit sa zone. Sous la carte, ce que
  * le dernier geste vient de changer : carte, choix, conséquence et (à droite) la question, d'un seul regard.
  */
-const carteEtChoix = (c, E, effet) => `<div class="trace-g">
-    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true })}
+const carteEtChoix = (c, E, effet, o = {}) => `<div class="trace-g">
+    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches })}
       <div class="bloc bloc--effet trace-effet">${effet}</div></div>
     <div class="trace-choix">${panneauSecteur(c, E, ui.secteur)}</div>
   </div>`;
@@ -74,6 +77,93 @@ function minimum(c, E) {
     ...Rg.questionsVisibles(c, E, 'trace').filter((q) => q.requise).map((q) => [R(q.id), 'Vous avez répondu à la question', ''])];
   return `<ul class="minimum">${lignes.map(([fait, t, k]) => `<li class="${fait ? 'fait' : ''}"><span class="minimum-i" aria-hidden="true">${fait ? '✓' : '○'}</span>
     <span>${esc(t)}${k ? ` <small>(${esc(k)})</small>` : ''}<span class="cache-visuel">${fait ? ' : fait' : ' : à faire'}</span></span></li>`).join('')}</ul>`;
+}
+
+/** Les deux encadrés du début du tracé : le corridor écologique défini, la règle de 1970 (une information). */
+function encadresTrace(c) {
+  const l = c.position?.encadres || [];
+  return l.length ? `<div class="encadres">${l.map((x) => `<div class="encadre encadre--${esc(x.id)}">
+      <p class="encadre-t">${esc(x.t)}</p><p>${esc(x.x)}</p>${refSource(x)}</div>`).join('')}</div>` : '';
+}
+
+/** Tracer la ligne (la première partie de « Prendre position »). */
+function tracer(c, E) {
+  const manque = J.manqueLigne(c, E);
+  const reste = J.aDecider(c, E).length;
+  const pres = c.secteurs.some((s) => E.zones[s.id] === 'preservation');
+  return {
+    guide: `Votre mission : <b>tracer la limite du parc.</b> Touchez un secteur, puis choisissez sa zone.
+      Il n'y a pas de bonne réponse. <b>Mais chaque secteur doit avoir une zone, et au moins un doit être en préservation.</b>`,
+    sousTitre: 'Tracer votre ligne',
+    h: encadresTrace(c) + carteEtChoix(c, E, effetRecent(c, ui.effet, c.position?.relance)),
+    // à droite, sans défiler : ce qu'il faut pour arrêter la ligne, puis la question
+    carnet: [{ t: 'Avant d\'arrêter votre ligne', h: minimum(c, E) },
+      ...(Rg.questionsVisibles(c, E, 'trace').length ? [{ brut: `<div class="bloc">${blocQuestions('trace', undefined, { court: true })}${plusLoin('trace', { court: true })}</div>` }] : []),
+      { t: 'Votre ligne', h: blocReleve(c, E, true) }],
+    btn: 'Arrêter cette ligne', fleche: false,
+    peut: !manque.length && ok('trace'),
+    // la phrase sous le bouton : courte ; elle ne mène à la case de la réponse que si c'est elle qui manque
+    hint: reste ? `Encore ${reste} secteur${reste > 1 ? 's' : ''} à décider.` : !pres ? 'Mettez au moins un secteur en préservation.'
+      : ok('trace') ? '' : 'Répondez à la question.',
+    lien: !reste && pres
+  };
+}
+
+/**
+ * « Changez-vous votre tracé ? » (retour d'essai, 22 déc. 2026) : sous le point de vue, les secteurs qu'il touche,
+ * chacun un bouton qui l'ouvre dans le panneau de choix. Un point de vue qui ne se règle pas sur la carte le dit.
+ */
+function changez(c, E, pv) {
+  const t = pv?.touche;
+  if (!t) return '';
+  const secteurs = (t.secteurs || []).map((id) => c.secteurs.find((s) => s.id === id)).filter(Boolean);
+  return `<div class="changez"><p class="changez-t">Changez-vous votre tracé ?</p>
+    <p class="changez-p">${esc(t.pourquoi)}</p>
+    ${secteurs.length ? `<div class="choix-liste changez-s" role="group" aria-label="Les secteurs que ce point de vue touche">${secteurs.map((s) =>
+      `<button type="button" class="choix-sect" data-sect="${s.id}" aria-pressed="${s.id === ui.secteur}"><b>${esc(s.nom)}</b>
+        <small>${esc(J.nomZone(c, E.zones[s.id]))}</small></button>`).join('')}</div>
+    <p class="hint">Touchez un secteur pour changer sa zone. Vous pouvez aussi garder votre ligne.</p>` : ''}</div>`;
+}
+
+/** Les autres points de vue (la seconde partie de « Prendre position », une fois la ligne arrêtée). */
+function pointsDeVue(c, E) {
+  const n = c.complications.length;
+  // Le point de vue affiché : le dernier arrivé, ou celui qu'on relit (1, 2, 3, 4 : on peut revenir).
+  const iVoir = E.comps ? Math.min(ui.povVoir ?? E.comps - 1, E.comps - 1) : -1;
+  const pv = iVoir >= 0 ? c.complications[iVoir] : null;
+  const tous = E.comps >= n;
+  // « Ce que ça vient de changer » : seulement un geste fait après le point de vue affiché ; sinon, la consigne.
+  const effet = ui.effet && ui.effet.pdv && ui.effet.comps === E.comps ? ui.effet : null;
+  const sansProtection = !c.secteurs.some((s) => E.zones[s.id] === 'preservation');
+  const bouton = tous ? '' : `<button type="button" class="btn btn-pov" data-pov-suivant>${E.comps
+    ? `Entendre le point de vue ${E.comps + 1} sur ${n}` : 'Entendre le premier point de vue'}</button>`;
+  return {
+    guide: !E.comps ? `Votre ligne est arrêtée. <b>Maintenant, ${lettres(n)} autres points de vue.</b> Touchez « Entendre le premier point de vue », à droite.`
+      : tous ? `Voilà les ${lettres(n)}. <b>Votre ligne vous convient-elle encore ?</b> Répondez aux questions, puis passez à la suite.`
+        : `Point de vue ${E.comps} sur ${n}. <b>Lisez-le, regardez votre carte, puis décidez :</b> changez-vous votre tracé ?`,
+    sousTitre: 'Entendre d\'autres points de vue',
+    h: carteEtChoix(c, E, effet ? effetRecent(c, effet) : `<p class="avert">${pv
+      ? 'Chaque secteur que vous changez affiche ici ce que ça change.'
+      : 'Votre ligne est arrêtée. Elle reste modifiable : chaque point de vue peut vous faire changer d\'avis.'}</p>`,
+    { touches: pv?.touche?.secteurs })
+      + questionsSous('trace'),
+    carnet: [{ brut: pv ? `<div class="comp${ui.compNeuf && iVoir === E.comps - 1 ? ' comp--neuf' : ''}">
+        ${cartesPov(c, E, iVoir)}
+        <p class="sur">Point de vue ${iVoir + 1} sur ${n} · ${esc(pv.qui || '')}</p>
+        <h3>${esc(pv.t)}</h3><p class="serif">${pv.x}</p>${refSource(pv)}
+        <p class="quoi">${pv.quoi}</p>${changez(c, E, pv)}${bouton}</div>`
+      : `<div class="bloc"><h3>Votre ligne est arrêtée</h3><p class="hint" style="margin-bottom:12px">${lettres(n, true)} autres points de vue
+          vont arriver, un à la fois. Après chacun, regardez votre carte : vous pourrez la changer.</p>${bouton}</div>` },
+      { t: 'Votre ligne', h: blocReleve(c, E, true) }],
+    btn: suivante(),
+    // la ligne redessinée garde le minimum du tracé : au moins un secteur en préservation
+    peut: tous && ok('trace') && !sansProtection,
+    hint: !tous ? `Entendez les ${lettres(n)} points de vue (${E.comps} sur ${n}).` : sansProtection ? 'Gardez au moins un secteur en préservation.'
+      : ok('trace') ? '' : PAS_FINI,
+    // la phrase sous le bouton mène au bouton du point de vue suivant (à droite, parfois plus bas)
+    versPov: !tous,
+    lien: tous && !sansProtection
+  };
 }
 
 export const ECRANS = {
@@ -118,7 +208,8 @@ export const ECRANS = {
           <div class="paire"><span class="v">1</span><span class="k">ligne à tracer : la vôtre</span></div>
         </div>
         <p class="avert">Le lieu est réel : le parc national Forillon, en Gaspésie, créé le 8 juin 1970,
-          sur Gespe'gewa'gi. La limite que vous tracerez est la vôtre.</p>`,
+          sur Gespe'gewa'gi. La limite que vous tracerez est la vôtre.</p>
+        ${plusLoin('arrivee')}`,
       carnet: [{ t: 'Le parcours', h: `<ol class="parcours">${etapesVisibles().filter((x) => x.id !== 'avis')
         .map((x) => `<li><span>${esc(x.t)}</span></li>`).join('')}</ol>
         <p class="hint parcours-l">En haut, sous chaque case du sentier : un point par question de l'étape. Il se remplit quand vous répondez.</p>` }],
@@ -196,69 +287,20 @@ export const ECRANS = {
           <div class="verdicts verdicts--tous">${c.documents.map((d) => `<div class="verdict verdict--${d.utile ? 'util' : 'hors'}">
             ${marque(d)}<p class="verdict-t">${esc(d.t)}${E.docs.includes(d.id) ? ' <small>(votre choix)</small>' : ''}</p>
             <p>${esc(d.x)}</p>${refSource(d)}<p class="verdict-v">${esc(d.v)}</p></div>`).join('')}</div></details>
-        ${blocQuestions('dossier')}`,
+        ${blocQuestions('dossier', (q) => q.id !== 'F3.4')}${plusLoin('dossier')}`,
       btn: suivante(),
       peut: ok('dossier'),
       hint: ok('dossier') ? '' : 'Répondez à la question.'
     };
   },
 
+  // « Prendre position » : les étapes 4 et 5 fusionnées (retours d'essai, 21 et 22 déc. 2026). D'abord tracer la
+  // ligne (le corridor défini, la règle de 1970 en information, une seule relance si le corridor casse), puis
+  // l'arrêter ; ensuite, dans la même étape, quatre autres points de vue, chacun avec son propre bouton (pas celui
+  // du bas), et après chacun : « Changez-vous votre tracé ? », avec les secteurs que ce point de vue touche.
   trace: () => {
     const { c, E } = etat;
-    const manque = J.manqueLigne(c, E);
-    const reste = J.aDecider(c, E).length;
-    const pres = c.secteurs.some((s) => E.zones[s.id] === 'preservation');
-    return {
-      guide: `Votre mission : <b>tracer la limite du parc.</b> Touchez un secteur, puis choisissez sa zone.
-        Il n'y a pas de bonne réponse. <b>Mais chaque secteur doit avoir une zone, et au moins un doit être en préservation.</b>`,
-      h: carteEtChoix(c, E, effetRecent(c, ui.effet)),
-      // à droite, sans défiler : ce qu'il faut pour arrêter la ligne, puis la question
-      carnet: [{ t: 'Avant d\'arrêter votre ligne', h: minimum(c, E) },
-        ...(Rg.questionsVisibles(c, E, 'trace').length ? [{ brut: `<div class="bloc">${blocQuestions('trace', undefined, { court: true })}</div>` }] : []),
-        { t: 'Votre ligne', h: blocReleve(c, E, true) }],
-      btn: 'Arrêter cette ligne',
-      peut: !manque.length && ok('trace'),
-      // la phrase sous le bouton : courte ; elle ne mène à la case de la réponse que si c'est elle qui manque
-      hint: reste ? `Encore ${reste} secteur${reste > 1 ? 's' : ''} à décider.` : !pres ? 'Mettez au moins un secteur en préservation.'
-        : ok('trace') ? '' : 'Répondez à la question.',
-      lien: !reste && pres
-    };
-  },
-
-  comp: () => {
-    const { c, E } = etat;
-    const n = c.complications.length;
-    const bloque = !ok('comp');
-    // Le point de vue affiché : le dernier arrivé, ou celui qu'on relit (1, 2, 3, 4 : on peut revenir).
-    const iVoir = E.comps ? Math.min(ui.povVoir ?? E.comps - 1, E.comps - 1) : -1;
-    const pv = iVoir >= 0 ? c.complications[iVoir] : null;
-    const neuf = E.comps ? c.complications[E.comps - 1] : null;
-    const qs = Rg.questionsVisibles(c, E, 'comp');
-    const ici = qs.filter((q) => (pv?.sert || []).includes(q.id));
-    const ailleurs = qs.filter((q) => !ici.includes(q));
-    // « Ce que ça vient de changer » : seulement un geste fait après le point de vue affiché ; sinon, la consigne.
-    const effet = ui.effet && ui.effet.etape === 'comp' && ui.effet.comps === E.comps ? ui.effet : null;
-    const sansProtection = !c.secteurs.some((s) => E.zones[s.id] === 'preservation');
-    return {
-      guide: !neuf ? 'Votre ligne est arrêtée. <b>Maintenant, quatre autres points de vue.</b> Après chacun, regardez votre carte : vous pouvez la changer.'
-        : (E.comps < n ? '' : 'Voilà les quatre. ') + neuf.quoi,
-      h: (neuf ? '' : '<p class="hint" style="margin-bottom:12px">Touchez le bouton du bas pour entendre le premier.</p>')
-        + carteEtChoix(c, E, effet ? effetRecent(c, effet)
-          : '<p class="avert">Ce point de vue change-t-il votre ligne ? Touchez un secteur pour le modifier, ou passez au suivant.</p>')
-        + (ailleurs.length ? `<div class="q-autres"><p class="sur">Les questions des autres points de vue</p>${ailleurs.map((q) => blocQuestion(q)).join('')}</div>` : ''),
-      carnet: [...(pv ? [{ brut: `<div class="comp${ui.compNeuf && iVoir === E.comps - 1 ? ' comp--neuf' : ''}">
-          ${cartesPov(c, E, iVoir)}
-          <p class="sur">Point de vue ${iVoir + 1} sur ${n} · ${esc(pv.qui || '')}</p>
-          <h3>${esc(pv.t)}</h3><p class="serif">${pv.x}</p>${refSource(pv)}
-          ${iVoir === E.comps - 1 ? '' : `<p class="quoi">${pv.quoi}</p>`}
-          ${ici.map((q) => blocQuestion(q, { court: true })).join('')}</div>` }] : []),
-        { t: 'Votre ligne', h: blocReleve(c, E, true) }],
-      btn: E.comps === 0 ? 'Entendre le premier point de vue' : E.comps < n ? 'Point de vue suivant' : suivante(),
-      // la ligne redessinée garde le minimum du tracé : au moins un secteur en préservation
-      peut: !bloque && !sansProtection,
-      hint: sansProtection ? 'Gardez au moins un secteur en préservation.' : bloque ? PAS_FINI : '',
-      lien: !sansProtection
-    };
+    return J.ligneArretee(E) ? pointsDeVue(c, E) : tracer(c, E);
   },
 
   bilan: () => {
@@ -288,7 +330,7 @@ export const ECRANS = {
         ${blocQuestions('bilan', (q) => q.id !== 'F6.2')}
         ${c.bilan.slice(1).map((b) => `<details class="d-sources d-plus" open><summary>${esc(b.t)}</summary>${paires(b.paires)}
           <p class="serif texte">${esc(b.texte)}</p></details>`).join('')}
-        ${blocQuestions('bilan', (q) => q.id === 'F6.2')}`,
+        ${blocQuestions('bilan', (q) => q.id === 'F6.2')}${plusLoin('bilan')}`,
       btn: suivante(), peut: ok('bilan'), hint: ok('bilan') ? '' : PAS_FINI
     };
   },
@@ -311,7 +353,7 @@ export const ECRANS = {
           <p class="sur">${esc(a.pays)}</p><h4>${esc(a.t)}</h4><p class="serif">${esc(a.x)}</p>${refSource(a)}</article>`).join('')}</div>
         ${blocQuestions('agir', premiere)}
         ${A.pres ? `<h3 class="sous">${esc(A.pres.t)}</h3><p class="serif texte">${esc(A.pres.x)}</p>` : ''}
-        ${blocQuestions('agir', (q) => !premiere(q))}`,
+        ${blocQuestions('agir', (q) => !premiere(q))}${plusLoin('agir')}`,
       btn: suivante(), peut: ok('agir'), hint: ok('agir') ? '' : PAS_FINI
     };
   },
@@ -336,7 +378,7 @@ export const ECRANS = {
       guide: `On range les cartes. <b>Ce qui reste, c'est ce que vous direz en classe.</b> Rappel de la question : ${esc(c.question)}`,
       h: `${blocApres}${orales.length ? `<h3 class="sous"${aa.length ? '' : ' style="margin-top:0;padding-top:0;border:0"'}>Les questions, en classe entière</h3>
         <ol class="qlist">${orales.map((q) => `<li>${esc(q.eleve)}</li>`).join('')}</ol>` : ''}
-        ${blocQuestions('debrief')}
+        ${blocQuestions('debrief')}${plusLoin('debrief')}
         <details class="d-sources"><summary>Ce que votre équipe a écrit <span class="hint">(pour en parler)</span></summary>
           <dl class="vos-rep">${ecrites.map((q) => `<dt>${esc(q.eleve)}</dt><dd>${esc(E.reponses[q.id])}${
             aUnBravo(S, idEq, q.id) ? ` <span class="vos-bravo">✦ ${esc(texteRetour(retourDe(S, idEq, q.id).k, true))}</span>` : ''}</dd>`).join('')}</dl>

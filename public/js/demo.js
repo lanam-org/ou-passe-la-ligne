@@ -4,7 +4,7 @@
 // séance au format standard (50 minutes), ouverte depuis 40 minutes, avec quatre équipes
 // à des endroits différents du jeu.
 //   · Fou de Bassan : rapide, déjà au retour sur la démarche (après « Agir aujourd'hui ») ;
-//   · Phoque gris : dans les temps, au deuxième point de vue, a rezoné ;
+//   · Phoque gris : dans les temps, à « Prendre position », au deuxième point de vue, a rezoné ;
 //   · Orignal : bloquée à « Se questionner », temps prévu largement dépassé ;
 //   · Castor : arrivée en retard, encore au portrait du territoire.
 //
@@ -58,26 +58,25 @@ function equipes(c, maintenant) {
         releves(c, e, [0, 1, 2, 3, 4, 5]); pr(e, { marche: 9000 });
         J.basculerGespeg(e); J.basculerGespeg(e);
         r(e, 'F2.1', "Gespe'gewa'gi, le territoire des Mi'gmaq. Ça veut dire là où la terre prend fin.");
-        r(e, 'F2.4', '214 maisons, 2 écoles, 3 églises, des commerces. Après ils ont presque tout brûlé.');
+        r(e, 'F2.4', '214 maisons, 2 écoles, 3 églises et 15 commerces.');
       }],
       [9, (e) => {
         ['d3', 'd5', 'd4'].forEach((d) => J.basculerDoc(e, d)); J.juger(c, e);
         k(e, { docsLus: ['d3', 'd5', 'd4', 'd1', 'd7'], relireDocs: 1 }); pr(e, { dossier: 14000 });
         r(e, 'F3.2', "Les deux, elles comptent pas la même chose : ceux qui habitaient là ou ceux qui ont perdu un terrain.");
       }],
-      [7, (e, q) => {
-        peindre(c, e, q, [['rosiers', 'village'], ['anse', 'village'], ['ship', 'village'], ['grave', 'plein'], ['morris', 'sauvage'],
+      [14, (e, q) => {
+        peindre(c, e, (f) => q(f / 2), [['rosiers', 'village'], ['anse', 'village'], ['ship', 'village'], ['grave', 'plein'], ['morris', 'sauvage'],
           ['foret', 'preservation'], ['penouille', 'sauvage']]);
         J.mentionner(e, 'corridor');
         r(e, 'F4.3', 'Elle vide Grande-Grave, Penouille et Rivière-Morris. Le corridor tient. On garde la forêt pour les animaux et trois villages au bord de la mer.');
         pr(e, { trace: 8000 }); k(e, { sansZone: 1, ligneTrace: { ...e.zones } });
-      }],
-      [7, (e, q) => {
+        // la ligne arrêtée, les quatre points de vue (la même étape, « Prendre position »)
         e.comps = 1; r(e, 'F5.1', 'Non, la route coupe la forêt en deux, les animaux passent moins.');
-        e.comps = 2; peindre(c, e, q, [['penouille', 'plein']]);
-        e.comps = 3; peindre(c, e, q, [['grave', 'village']]);
+        e.comps = 2; peindre(c, e, (f) => q(0.5 + f / 2), [['penouille', 'plein']]);
+        e.comps = 3; peindre(c, e, (f) => q(0.5 + f / 2), [['grave', 'village']]);
         e.comps = 4; r(e, 'F5.4', "Les Mi'gmaq, depuis bien avant 1970. Personne leur a demandé leur avis.");
-        pr(e, { comp: 6000 }); k(e, { povRelus: 2, aideOu: 1, lignePdv: { ...e.zones },
+        k(e, { povRelus: 2, aideOu: 1, lignePdv: { ...e.zones },
           envoyees: ['AV1', 'AV2', 'F1.2', 'F2.1', 'F2.4', 'F3.2', 'F4.3'], revisions: { 'F4.3': 1 } });
       }],
       [4, (e) => { r(e, 'F6.1', 'Ils ont pris tout le territoire et 225 familles ont dû partir. Nous on garde quatre villages.'); pr(e, { bilan: 20000 }); }],
@@ -107,14 +106,12 @@ function equipes(c, maintenant) {
         k(e, { docsLus: ['d3', 'd7', 'd5'], inactif: { dossier: 150000 }, inactifN: 1 }); pr(e, { marche: 15000, dossier: 30000 });
         r(e, 'F3.2', "Les deux peut-être ? 983 c'est les gens qui habitaient, 1 800 c'est plus large.");
       }],
-      [9, (e, q) => {
-        peindre(c, e, q, [['anse', 'village'], ['rosiers', 'village'], ['morris', 'village'], ['penouille', 'village'], ['grave', 'village'], ['ship', 'village'],
+      [15, (e, q) => {
+        peindre(c, e, (f) => q(f * 0.6), [['anse', 'village'], ['rosiers', 'village'], ['morris', 'village'], ['penouille', 'village'], ['grave', 'village'], ['ship', 'village'],
           ['foret', 'preservation']]);
         r(e, 'F4.3', 'On vide aucun village. On voulait que les familles restent chez elles.');
         pr(e, { trace: 52000 }); k(e, { sansZone: 3, changeZone: 1, ligneTrace: { ...e.zones } });
-      }],
-      [6, (e, q) => {
-        e.comps = 1; peindre(c, e, q, [['morris', 'sauvage']]);
+        e.comps = 1; peindre(c, e, (f) => q(0.6 + f * 0.4), [['morris', 'sauvage']]);
         r(e, 'F5.1', 'Moins bien, à cause des autos. On a changé Rivière-Morris pour le corridor.');
         e.comps = 2;
       }]

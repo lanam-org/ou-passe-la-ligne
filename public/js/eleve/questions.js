@@ -20,7 +20,7 @@ function ouChercher(q) {
   const l = [];
   c.releves.forEach((r, i) => { if ((r.sert || []).includes(q.id) && E.releves.includes(i)) l.push(ici === 'marche'
     ? `<button type="button" class="lien lien-ou" data-releve="${i}">relevé ${i + 1}, « ${esc(r.t)} »</button>` : `relevé ${i + 1}, « ${esc(r.t)} »`); });
-  c.complications.forEach((x, i) => { if ((x.sert || []).includes(q.id) && i < E.comps) l.push(ici === 'comp'
+  c.complications.forEach((x, i) => { if ((x.sert || []).includes(q.id) && i < E.comps) l.push(ici === 'trace'
     ? `<button type="button" class="lien lien-ou" data-pov="${i}">point de vue ${i + 1}, « ${esc(x.t)} »</button>` : `point de vue ${i + 1}, « ${esc(x.t)} »`); });
   // au dossier, après le verdict : le document qui sert est montré ici, en entier (retour d'essai, 22 déc. 2026 :
   // « relire les douze documents » noyait la question)
@@ -72,9 +72,54 @@ export function blocQuestion(q, { court = false } = {}) {
 /** Les questions qui ont reçu un « bravo » de l'enseignant·e (écrites dans cette séance). */
 export const questionsBravo = () => (etat.c.q?.ecrites || []).filter((q) => aUnBravo(etat.S, etat.idEq, q.id));
 
-/** Les questions écrites de l'étape que l'équipe peut déjà voir. */
+/**
+ * Les questions écrites REQUISES de l'étape que l'équipe peut déjà voir ; les facultatives vont à part, dans
+ * « Pour aller plus loin » (plusLoin), en bas de l'étape (retour d'essai, 21 déc. 2026). `o.toutes` : les deux.
+ */
 export const blocQuestions = (etapeId, filtre = () => true, o = {}) =>
-  Rg.questionsVisibles(etat.c, etat.E, etapeId).filter(filtre).map((q) => blocQuestion(q, o)).join('');
+  Rg.questionsVisibles(etat.c, etat.E, etapeId).filter(filtre).filter((q) => o.toutes || q.requise)
+    .map((q) => blocQuestion(q, o)).join('');
+
+/** Ce qui débloque une question pas encore visible, en une phrase (sa place reste marquée). */
+function quandVient(q) {
+  const { c } = etat;
+  const i = c.releves.findIndex((r) => (r.sert || []).includes(q.id));
+  if (q.etape === 'marche' && i >= 0) return `Elle arrive avec le relevé ${i + 1}, une fois son lieu repéré sur la carte.`;
+  const m = /^F5\.(\d+)$/.exec(q.id);
+  if (m) return `Elle arrive avec le point de vue ${m[1]}.`;
+  return 'Elle arrive plus loin dans l\'étape.';
+}
+
+/**
+ * Les questions facultatives de l'étape, à part : « Pour aller plus loin ». Ouvert, mais séparé des questions
+ * requises, et elles ne bloquent rien. Vide s'il n'y en a aucune.
+ */
+export function plusLoin(etapeId, o = {}) {
+  const { c, E } = etat;
+  const toutes = (c.q?.ecrites || []).filter((q) => q.etape === etapeId && !q.requise);
+  const vues = toutes.filter((q) => Rg.debloquee(q, E, c));
+  if (!toutes.length) return '';
+  const n = vues.length, reste = toutes.length - n;
+  return `<details class="plus-loin" open><summary>Pour aller plus loin <span class="plus-loin-k">· ${n
+    ? `${n} question${n > 1 ? 's' : ''} facultative${n > 1 ? 's' : ''}` : 'facultatif'}</span></summary>
+    <p class="hint">Si votre équipe a le temps. Ces questions ne bloquent rien.${reste ? ` D'autres arriveront dans l'étape.` : ''}</p>
+    ${vues.map((q) => blocQuestion(q, o)).join('')}</details>`;
+}
+
+/**
+ * Toutes les questions de l'étape sous la carte, toujours au même endroit et dans le même ordre (retours d'essai,
+ * 21 et 22 déc. 2026) : une question requise pas encore débloquée garde sa place, et dit ce qui l'amène ; puis
+ * « Pour aller plus loin ».
+ */
+export function questionsSous(etapeId) {
+  const { c, E } = etat;
+  const req = (c.q?.ecrites || []).filter((q) => q.etape === etapeId && q.requise);
+  const cartes = req.map((q) => (Rg.debloquee(q, E, c) ? blocQuestion(q) : `<div class="qe qe--bientot" aria-label="Question à venir">
+      <p class="sur">${numeroCarte(q.id) ? `<span class="qe-num">${esc(numeroCarte(q.id))}</span>` : ''}Question pour l'équipe</p>
+      <p class="hint">${esc(quandVient(q))}</p></div>`)).join('');
+  const plus = plusLoin(etapeId);
+  return cartes || plus ? `<div class="q-sous">${cartes ? `<h3 class="sous q-sous-t">Les questions de l'équipe</h3>${cartes}` : ''}${plus}</div>` : '';
+}
 /** Toutes les questions requises visibles de l'étape ont une réponse. */
 export const ok = (etapeId) => Rg.requisesOK(etat.c, etat.E, etapeId);
 export const R = (id) => J.repondu(etat.E, id);

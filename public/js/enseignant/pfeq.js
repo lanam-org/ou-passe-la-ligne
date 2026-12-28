@@ -17,8 +17,7 @@ const ARRIMAGE = {
   arrivee: { cd: ['cd1'], en: [1] },
   marche: { cd: ['cd1'], en: [2] },
   dossier: { cd: ['cd2'], en: [2, 4] },
-  trace: { cd: ['cd1', 'cd2'], en: [3, 4] },
-  comp: { cd: ['cd2', 'cd3'], en: [4] },
+  trace: { cd: ['cd1', 'cd2', 'cd3'], en: [3, 4] },   // le tracé, puis les points de vue (étapes 4 et 5 fusionnées)
   bilan: { cd: ['cd2'], en: [2, 3] },
   agir: { cd: ['cd3'], en: [4] },
   debrief: { cd: ['cd3'], en: [4] }
