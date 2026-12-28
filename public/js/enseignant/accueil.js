@@ -11,8 +11,14 @@ import { creerSeance, effacerSeance, mesSeances, lireMaVersion, effacerMaVersion
 import { base, etat, ui, page, seanceGardee } from './etat.js';
 import { resumeReglages, ouvrirEditeur, rendreEditeur } from './editeur.js';
 import { imprimer } from './rapport.js';
+import { vueDeroulement } from './preparer.js';
 
 const JOUR = 86400000;
+// La première visite (retours d'essai, 21 et 22 déc. 2026 : « tiens-moi par la main ») : quatre étapes numérotées,
+// ouvertes tant que l'enseignant·e n'a ni séance ni découverte faite ; repliées ensuite.
+const CLE_DECOUVERTE = 'forillon:decouverte';
+const decouverte = { vue: () => { try { return localStorage.getItem(CLE_DECOUVERTE) === '1'; } catch { return false; } },
+  noter: () => { try { localStorage.setItem(CLE_DECOUVERTE, '1'); } catch { /* vide */ } } };
 /** Une vignette à cliquer : une icône, un titre, une ligne (experte UI/UX : des « petits paquets » plutôt que des phrases). */
 const vignette = (attrs, ic, titre, ligne) => `<button class="vignette" type="button" ${attrs}>${icone(ic)}<b>${esc(titre)}</b>
   <span class="hint">${esc(ligne)}</span></button>`;
@@ -25,6 +31,14 @@ const dateCourte = (t) => new Date(t).toLocaleString('fr-CA', { dateStyle: 'medi
  */
 export async function afficherAccueil(erreur = '') {
   const { MOI } = etat;
+  // « Découvrir le jeu » : le déroulement et le lien avec le programme, avant toute séance (format Standard)
+  if (ui.decouvrir) {
+    $('#prof').innerHTML = typo(`<div class="p-actions decouvrir-h"><button class="btn btn--f" type="button" data-decouvrir="">← Vos séances</button>
+        <button class="btn" type="button" data-apercu="choix">${icone('oeil')} Voir le jeu comme une équipe</button></div>
+      ${vueDeroulement()}
+      <div class="p-actions" style="margin-top:18px"><button class="btn btn--f" type="button" data-decouvrir="">← Vos séances</button></div>`);
+    return;
+  }
   let liste = [];
   try {
     liste = MOI ? await mesSeances(MOI.uid) : [];
@@ -47,14 +61,35 @@ export async function afficherAccueil(erreur = '') {
   const demo = donnees.mode === 'local' ? `<div class="demo" id="demo"><p class="hint">Découvrir l'espace sans élèves : une séance
       déjà en cours, avec quatre équipes.</p>
       <div class="p-actions"><button class="btn btn--f" data-demo="1">Explorer une séance de démonstration →</button></div></div>` : '';
-  $('#prof').innerHTML = typo(`<div class="p-tete">
+  // première visite : rien dans l'historique, découverte pas encore faite
+  const premiere = !liste.length && !decouverte.vue();
+  $('#prof').innerHTML = typo(`<div class="p-tete p-tete--accueil">
       <h2>Vos séances</h2>
+      <button class="btn btn--f" type="button" id="demarrage-rapide" title="Une séance Standard (50 min) en un clic ; le code s'affiche pour les élèves">${icone('jouer')} Démarrage rapide</button>
     </div>
     ${erreur ? `<p class="erreur" role="alert">${esc(erreur)}</p>` : ''}
+    <details class="p-sect decouverte" data-k="accueil-decouverte" ${premiere || ui.ouverts.has('accueil-decouverte') ? 'open' : ''}>
+      <summary><span class="plus-t">${premiere ? 'Première visite ? Le jeu en quatre étapes' : 'Revoir les quatre étapes de découverte'}</span>
+        <span class="hint">Une quinzaine de minutes, avant votre première séance</span></summary>
+      <ol class="decouverte-l">
+        <li><span class="etape-n">1</span><div><b>Comprendre le jeu</b>
+          <p class="hint">Les étapes, minute par minute, et le lien avec le programme. Idéal en fin de séquence sur le territoire
+            protégé, comme étude de cas.</p>
+          <button class="btn btn--f btn--s" type="button" data-decouvrir="1">${icone('oeil')} Voir le déroulement</button></div></li>
+        <li><span class="etape-n">2</span><div><b>Jouer comme une équipe</b>
+          <p class="hint">Le jeu tel que vos élèves le verront, sans créer de séance.</p>
+          <button class="btn btn--s" type="button" data-apercu="choix">${icone('oeil')} Voir le jeu comme une équipe</button></div></li>
+        <li><span class="etape-n">3</span><div><b>Lire les dossiers</b>
+          <p class="hint">Le dossier élève (sans les surprises), puis le dossier complet, pour vous.</p>
+          <span class="p-actions"><button class="btn btn--f btn--s" type="button" data-dossier-avance="devoir">${icone('imprimer')} Dossier élève</button>
+            <button class="btn btn--f btn--s" type="button" data-dossier-avance="complet">${icone('imprimer')} Dossier complet</button></span></div></li>
+        <li><span class="etape-n">4</span><div><b>Créer la séance, en classe</b>
+          <p class="hint">Choisissez la durée ci-dessous : un code s'affiche, que les équipes entrent sur leur Chromebook.</p></div></li>
+      </ol>
+    </details>
     <div class="accueil-g">
     <div class="accueil-m">
-    <section class="p-sect creer"><div class="p-sect-h"><h3>Nouvelle séance</h3>
-        <button class="btn btn--f" type="button" id="demarrage-rapide" title="Une séance Standard en un clic ; le code s'affiche en grand">${icone('jouer')} Démarrage rapide</button></div>
+    <section class="p-sect creer" id="nouvelle"><div class="p-sect-h"><h3>Nouvelle séance</h3></div>
       <fieldset class="formats" id="formats"><legend>${icone('horloge')} La durée</legend>
         ${Object.entries(Rg.FORMATS).filter(([k]) => k === 'standard' || k === 'mesure' || k === fmt).map(([k, f]) => `<label class="case-l"><input type="radio" name="format" value="${k}" ${k === fmt ? 'checked' : ''}>
           <span>${esc(f.nom)}${k === 'mesure' ? ` <input type="number" id="duree-mesure" class="duree-mesure" min="15" max="240" step="1"
@@ -62,10 +97,12 @@ export async function afficherAccueil(erreur = '') {
             aria-label="Durée totale, en minutes"> min` : ''}<br><span class="hint">${esc(f.resume)}</span></span></label>`).join('')}
       </fieldset>
       ${v ? '<p class="hint formats-n">Votre version du jeu sert de départ.</p>' : ''}
-      ${mesure ? `<label class="bascule"><input type="checkbox" role="switch" id="opt-avis"><span class="bascule-p" aria-hidden="true"></span>
-        <span>Questionnaire « Ton avis » en fin de séance</span></label>` : ''}
-      <div class="p-actions p-actions--d"><button class="lien" type="button" data-apercu="choix">${icone('oeil')} Voir le jeu comme une équipe</button>
-        <button class="btn" id="creer">Créer la séance →</button></div>
+      ${mesure ? `<label class="bascule"><input type="checkbox" role="switch" id="opt-avis" checked><span class="bascule-p" aria-hidden="true"></span>
+        <span>Questionnaire « Ton avis » en fin de partie<br><span class="hint">Proposé à toutes les équipes, facultatif :
+          chaque élève peut passer.</span></span></label>` : ''}
+      <div class="p-actions p-actions--d"><button class="${premiere ? 'btn' : 'lien'}" type="button" data-apercu="choix">${icone('oeil')} Voir le jeu comme une équipe</button>
+        <button class="btn${premiere ? ' btn--f' : ''}" id="creer">Créer la séance →</button></div>
+      <p class="hint">« Créer la séance » donne le code à afficher au tableau. Avant, rien n'est enregistré.</p>
       ${demo}
     </section>
     ${liste.length ? `<section class="p-sect" id="mes-seances-s"><div class="p-sect-h"><h3>Historique (${liste.length})</h3></div>
@@ -82,7 +119,7 @@ export async function afficherAccueil(erreur = '') {
     </section>` : ''}
     </div>
     <aside class="accueil-a">
-    <section class="p-sect" id="avant"><div class="p-sect-h"><h3>Préparer votre séance</h3></div>
+    <section class="p-sect" id="avant"><div class="p-sect-h"><h3>Avant la classe : les dossiers</h3></div>
       <div class="vignettes">
         ${vignette('data-dossier-avance="devoir"', 'imprimer', 'Dossier élève', 'À distribuer d’avance, sans les surprises')}
         ${vignette('data-dossier-avance="complet"', 'imprimer', 'Dossier complet', 'Pour vous : avec les surprises')}
@@ -91,8 +128,8 @@ export async function afficherAccueil(erreur = '') {
       </div>
     </section>
     <details class="p-sect plus-outils" data-k="accueil-plus" ${ui.ouverts.has('accueil-plus') ? 'open' : ''}>
-      <summary><span class="plus-t">Plus d'outils</span>
-        <span class="hint">Trousse d'essai, fiche pour l'école, votre version du jeu</span></summary>
+      <summary title="Facultatif : à explorer après une première partie"><span class="plus-t">Plus d'outils</span>
+        <span class="hint">Facultatif, après une première partie : trousse d'essai, fiche pour l'école, votre version du jeu</span></summary>
       <div class="vignettes">
         ${vignette('data-trousse="demarrer"', 'imprimer', 'Démarrer en 5 minutes', 'Une page pour un essai du jeu')}
         ${vignette('data-trousse="observation"', 'imprimer', 'Grille d’observation', 'Pour la personne qui observe')}
@@ -150,8 +187,13 @@ async function demarrageRapide() {
   const cd = await creerSeance({ questionnaire: !!$('#opt-avis')?.checked, reglages });
   etat.MOI = await donnees.attendreUtilisateur();
   page.ouvrir(cd);
-  etat.onglet = 'direct'; ui.qrGrand = true; page.rendre(true); window.scrollTo({ top: 0 });
+  etat.onglet = 'direct'; ui.qrGrand = false; page.rendre(true); window.scrollTo({ top: 0 });
 }
+
+// refermer les quatre étapes de découverte, c'est dire « vu » : elles restent repliées ensuite
+document.addEventListener('toggle', (ev) => {
+  if (ev.target.matches?.('.decouverte') && !ev.target.open) decouverte.noter();
+}, true);
 
 // taper une durée « sur mesure » choisit ce format
 document.addEventListener('input', (ev) => {
@@ -160,7 +202,14 @@ document.addEventListener('input', (ev) => {
 
 document.addEventListener('click', async (ev) => {
   // l'aperçu élève, avec la durée choisie ci-dessus, sans créer de séance
-  if (ev.target.closest('[data-apercu="choix"]')) return ouvrirApercu(reglagesChoisis());
+  if (ev.target.closest('[data-apercu="choix"]')) { decouverte.noter(); return ouvrirApercu(reglagesChoisis()); }
+  const dc = ev.target.closest('[data-decouvrir]');
+  if (dc && !etat.code) {
+    ui.decouvrir = dc.dataset.decouvrir === '1';
+    if (ui.decouvrir) decouverte.noter();
+    window.scrollTo({ top: 0 });
+    return page.accueil();
+  }
   if (ev.target.closest('#demarrage-rapide')) {
     ev.target.closest('#demarrage-rapide').disabled = true;
     try { return await demarrageRapide(); }

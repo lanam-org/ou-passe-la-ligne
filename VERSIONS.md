@@ -8,9 +8,48 @@ une bande « version en cours de développement ». La version s'affiche en bas 
 Une version publiée = une étiquette git `playtest-N`, dont le message est le titre de la version. La version en
 préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l'affiche. Publier : README, « Versions ».
 
-## Playtest 3 — avec les professeurs · en préparation
+## Playtest 4 — retours des deux premiers essais, suite · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 2.
+À `…/dev/` seulement : le travail après Playtest 3 (lots 2 et 3 des retours des deux premiers essais : la mise en
+contexte, les étapes 4 et 5 fusionnées, le choc gardé pour 1970, le repérage des relevés ; puis le décor, le pion qui
+voyage et « Créer ma propre enquête »).
+
+## Playtest 3 — retours des deux premiers essais · 27 décembre 2026
+
+Étiquette `playtest-3`. Le travail après Playtest 2, avec les conseils des deux premiers essais de la ronde 2
+(entretiens du 21 et du 22 décembre 2026 : un enseignant de géographie, une personne en didactique de l'univers
+social). Lot 1 (textes, boutons, carnet, espace enseignant·e) :
+
+- **L'accueil du site** : trois puces sous la question (un jeu de géographie en équipe, 1er cycle, territoire protégé ;
+  « la ligne, c'est la limite du parc » ; une période, un Chromebook par équipe, aucun compte d'élève). Rien sur ce
+  qui est arrivé en 1970.
+- **L'espace enseignant·e, la première fois** : « Première visite ? Le jeu en quatre étapes » : 1 comprendre le jeu
+  (le déroulement et le lien avec le programme, sans créer de séance), 2 jouer comme une équipe, 3 lire les
+  dossiers, 4 créer la séance. Ouvert tant qu'il n'y a ni séance ni découverte faite, replié ensuite. Le déroulement
+  dit quand utiliser le jeu (idéal en fin de séquence, comme étude de cas) et ouvre chaque étape en aperçu.
+  « Voir le jeu comme une équipe » est mis en avant la première fois.
+- **« Démarrage rapide »** monte en haut, à côté de « Vos séances » ; « Sur mesure » explique ce que des minutes de
+  plus donnent ; « Préparer votre séance » devient « Avant la classe : les dossiers » ; « Plus d'outils » dit qu'il
+  est facultatif, après une première partie.
+- **En séance** : le code QR est petit au départ (« Agrandir ») ; le détail d'une équipe montre toutes les équipes
+  (celle-ci enfoncée) et « Équipe suivante » ; « Sauvegarder et quitter » à côté de « Fermer » et « Effacer », chacun
+  expliqué ; la page ne défile plus toute seule au rafraîchissement des 5 s.
+- **Côté équipes** : « Hypothèse 1 / 2 » au lieu de « Début 1 / 2 » ; au retour, « Vos deux hypothèses du début,
+  revues », avec la réponse du début sous chaque question ; les points sous les cases du sentier expliqués (un par
+  question) ; « ← Étape précédente » au lieu de « ← Revenir » ; les jetons lus gardent leur numéro ; « Ce que vous
+  avez rassemblé » dit l'étape de chaque rangée (« à venir » pour les étapes pas encore atteintes).
+- **Les questions** : « Entrer comme visiteur là où sa famille a vécu : est-ce juste ? » devient une question
+  (2.7, facultative) sous le relevé du kiosque ; 2.4 demande « trois sortes de bâtiments, avec leur nombre » ; 6.2
+  (« Était-il obligatoire de vider le territoire ? ») est posée à l'étape 6, sous les encadrés, désormais ouverts ;
+  une question orale au retour : « Qui décide ce qu'est un parc, et selon quelles règles ? » (8.8).
+- **L'étape 3** : plus de consigne en double ; le verdict sans la légende ✓ / ✗ (elle faisait croire à un mauvais
+  choix) ; « 244,8 km² visés par le parc » (et non « cédés ») ; le verdict des 170 000 visiteurs nuancé (utile pour
+  aujourd'hui, pas pour 1970) ; sous la question des deux nombres, le document qui sert, en entier.
+- **L'étape 6** : la légende des zones, des villages et du corridor sous les deux cartes.
+- **Le temps** : il s'affiche chez les équipes quand l'enseignant·e l'impose (« Montrer le temps », ou « Avancer
+  ensemble » coché).
+- **« Ton avis »** (quand la collecte sera permise) : proposé par défaut à la fin, facultatif ; chaque élève peut
+  passer sans rien envoyer.
 
 ## Playtest 2 — avec les professeurs · 21 décembre 2026
 

@@ -2,7 +2,7 @@
 //
 //   · la DURÉE : trois formats prêts (35, 50 et 100 min) ou sur mesure, puis chaque
 //     étape à la minute près, avant ou pendant la séance ;
-//   · les QUESTIONS : chacune des 30 questions de la banque se pose (requise ou
+//   · les QUESTIONS : chacune des 32 questions de la banque se pose (requise ou
 //     facultative) ou non, et l'enseignant·e peut en ajouter ;
 //   · les OPTIONS : des documents en plus (un article de magazine), avec leurs questions ;
 //   · les CORRECTIONS : un fait, un texte ou une source qui change avec le temps
@@ -25,15 +25,15 @@ const copie = (o) => JSON.parse(JSON.stringify(o));
 
 /* ------------------------------------------------------------ les formats */
 
-// Le socle de tous les formats : dix questions écrites et trois orales. Un format ne précise que ce qui
+// Le socle de tous les formats : dix questions écrites et quatre orales. Un format ne précise que ce qui
 // en diffère (50 min rend quatre écrites facultatives ; deux périodes ajoute les questions de reprise).
 const ECRITES_STANDARD = ['F1.2', 'F2.1', 'F2.4', 'F3.2', 'F4.3', 'F5.1', 'F5.4', 'F6.1', 'F8.1', 'F8.2'];
-const ORALES_STANDARD = ['F7.1', 'F7.2', 'F7.5'];
+const ORALES_STANDARD = ['F7.1', 'F7.2', 'F7.5', 'F7.8'];
 
 // 50 minutes est le standard : une période de 75 minutes est déjà trop longue dans bien des écoles.
 const QUESTIONS_50 = { 'F1.2': 'requise', 'F2.1': 'facultative', 'F2.4': 'facultative', 'F3.2': 'requise', 'F4.3': 'requise',
   'F5.1': 'facultative', 'F5.4': 'requise', 'F6.1': 'facultative', 'F8.1': 'facultative', 'F8.2': 'requise',
-  'F7.1': 'on', 'F7.2': 'on', 'F7.5': 'off' };
+  'F2.7': 'facultative', 'F6.2': 'facultative', 'F7.1': 'on', 'F7.2': 'on', 'F7.5': 'off', 'F7.8': 'on' };
 // « Agir aujourd'hui » (retours d'expert, 4 déc. 2026) : ses minutes sont prises sur le retour sur la démarche
 const MINUTES_50 = { arrivee: 3, marche: 7, dossier: 8, trace: 7, comp: 8, bilan: 3, agir: 4, debrief: 5, avis: 3 };
 
@@ -42,24 +42,25 @@ export const FORMATS = {
     nom: 'Courte · 35 min', resume: 'Le cœur du jeu : trois questions requises et une seule à l\'oral.',
     miseEnRoute: 3, minutes: { arrivee: 2, marche: 5, dossier: 6, trace: 5, comp: 6, bilan: 2, agir: 3, debrief: 3, avis: 3 },
     questions: { 'F1.2': 'requise', 'F2.1': 'off', 'F2.4': 'off', 'F3.2': 'facultative', 'F4.3': 'requise',
-      'F5.1': 'off', 'F5.4': 'requise', 'F6.1': 'off', 'F8.1': 'off', 'F8.2': 'facultative', 'F7.1': 'on', 'F7.2': 'off', 'F7.5': 'off' }
+      'F5.1': 'off', 'F5.4': 'requise', 'F6.1': 'off', 'F8.1': 'off', 'F8.2': 'facultative', 'F7.1': 'on', 'F7.2': 'off', 'F7.5': 'off',
+      'F2.7': 'off', 'F6.2': 'off', 'F7.8': 'off' }
   },
   standard: {
-    nom: 'Standard · 50 min', resume: 'Une période : cinq questions requises, cinq facultatives, deux à l\'oral.',
+    nom: 'Standard · 50 min', resume: 'Une période : cinq questions requises, sept facultatives, trois à l\'oral.',
     miseEnRoute: 5, minutes: MINUTES_50, questions: QUESTIONS_50
   },
   deux: {
-    nom: 'Deux périodes · 100 min', resume: 'Les 30 questions : dix requises, les questions de reprise facultatives. Coupure conseillée après le tracé.',
+    nom: 'Deux périodes · 100 min', resume: 'Les 32 questions : dix requises, les questions de reprise facultatives. Coupure conseillée après le tracé.',
     miseEnRoute: 10, coupure: 'trace',
     minutes: { arrivee: 4, marche: 13, dossier: 15, trace: 11, comp: 16, bilan: 9, agir: 10, debrief: 12, avis: 3 },
-    questions: { 'F2.2': 'facultative', 'F2.3': 'facultative', 'F2.5': 'facultative', 'F2.6': 'facultative',
+    questions: { 'F2.2': 'facultative', 'F2.3': 'facultative', 'F2.5': 'facultative', 'F2.6': 'facultative', 'F2.7': 'facultative',
       'F3.3': 'facultative', 'F4.1': 'facultative', 'F4.2': 'facultative', 'F4.4': 'facultative',
       'F5.2': 'facultative', 'F5.3': 'facultative', 'F6.2': 'facultative', 'F6.3': 'facultative',
       'F7.3': 'on', 'F7.4': 'on', 'F7.6': 'on' }
   },
   // la durée totale au choix ; les minutes de chaque étape suivent les proportions du standard
   mesure: {
-    nom: 'Sur mesure', resume: 'La durée totale de votre choix ; vous choisissez ensuite les questions.',
+    nom: 'Sur mesure', resume: 'La durée de votre choix. De 40 à 89 min : les questions du Standard, avec plus de temps à chaque étape ; dès 90 min : toutes les questions, en deux périodes ; sous 40 min : la version courte. Vous ajustez ensuite question par question.',
     miseEnRoute: 5, minutes: MINUTES_50, questions: QUESTIONS_50
   }
 };
@@ -327,7 +328,11 @@ export function debloquee(q, e, c) {
     return true;
   }
   const n = Number(m[1]), k = Number(m[2]);
-  if (n === 2) return e.releves.includes(k - 1);
+  // F2.n : après le relevé qui la sert (son champ « sert ») ; à défaut, le relevé n
+  if (n === 2) {
+    const i = (c?.releves || []).findIndex((r) => (r.sert || []).includes(q.id));
+    return e.releves.includes(i >= 0 ? i : k - 1);
+  }
   if (n === 3) return !!e.juge;
   if (n === 5) return e.comps >= k;
   return true;

@@ -11,7 +11,7 @@ import * as donnees from '../donnees.js';
 import { $, esc, typo, IMAGES, IMAGE_TEMPORAIRE } from '../outils.js';
 import * as J from '../jeu.js';
 import * as Rg from '../reglages.js';
-import { carte, blocReleve, effetRecent, panneauSecteur } from '../carte.js';
+import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete } from '../carte.js';
 import { aUnBravo, retourDe, texteRetour, EMOJIS_EQUIPES } from '../seance.js';
 import { etat, ui, avisActif, etapesVisibles } from './etat.js';
 import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo } from './questions.js';
@@ -97,9 +97,9 @@ export const ECRANS = {
       const fait = J.avantFait(c, E) || etat.apercu;
       return {
         ecran: 'avant', titre: 'Avant de commencer',
-        guide: 'Deux questions courtes, <b>avant de jouer.</b> Il n\'y a pas de bonne réponse : écrivez ce que vous pensez maintenant. Les mêmes questions reviendront à la fin.',
+        guide: 'Deux hypothèses, <b>avant de jouer.</b> Il n\'y a pas de bonne réponse : écrivez ce que vous pensez maintenant. Les mêmes questions reviendront à la fin, pour voir ce qui a changé.',
         h: aa.map((q, i) => blocQuestion({ id: J.idAvant(i), eleve: q.q, requise: true })).join(''),
-        btn: 'Commencer', peut: fait, hint: fait ? '' : 'Répondez aux deux questions.', lien: false
+        btn: 'Commencer', peut: fait, hint: fait ? '' : 'Écrivez vos deux hypothèses.', lien: false
       };
     }
     return {
@@ -120,7 +120,8 @@ export const ECRANS = {
         <p class="avert">Le lieu est réel : le parc national Forillon, en Gaspésie, créé le 8 juin 1970,
           sur Gespe'gewa'gi. La limite que vous tracerez est la vôtre.</p>`,
       carnet: [{ t: 'Le parcours', h: `<ol class="parcours">${etapesVisibles().filter((x) => x.id !== 'avis')
-        .map((x) => `<li><span>${esc(x.t)}</span></li>`).join('')}</ol>` }],
+        .map((x) => `<li><span>${esc(x.t)}</span></li>`).join('')}</ol>
+        <p class="hint parcours-l">En haut, sous chaque case du sentier : un point par question de l'étape. Il se remplit quand vous répondez.</p>` }],
       btn: suivante(), peut: ok('arrivee'),
       hint: ok('arrivee') ? '' : "Écrivez d'abord votre hypothèse."
     };
@@ -174,8 +175,7 @@ export const ECRANS = {
               <p class="doc-x">${esc(d.x)}</p>${refSource(d)}</details></div>`).join('')}</div>`,
       carnet: [{ t: 'Vos trois choix', h: E.docs.length
         ? `<ol class="carnet-l">${E.docs.map((id) => `<li>${esc(J.docParId(c, id)?.t || '')}</li>`).join('')}</ol>`
-        : '<p class="hint">Aucun pour l\'instant. Touchez un document pour le choisir.</p>' },
-      { t: 'La consigne', h: `<p class="serif" style="font-size:15px;line-height:1.6">${esc(B['F3.1'].eleve)}</p>` }],
+        : '<p class="hint">Aucun pour l\'instant. Touchez un document pour le choisir.</p>' }],
       btn: 'Voir le verdict', fleche: false,
       peut: E.docs.length === 3,
       hint: `${E.docs.length} sur 3 choisis.`
@@ -188,8 +188,7 @@ export const ECRANS = {
       ? '<p class="verdict-m"><span aria-hidden="true">✓</span> Bon choix : ce document aide à répondre.</p>'
       : '<p class="verdict-m"><span aria-hidden="true">✗</span> Pas utile pour cette question.</p>';
     return {
-      guide: `Voici le verdict. <b>✓ : un bon choix. ✗ : un document qui ne sert pas à cette question.</b>
-        Savoir mettre de côté, c'est la moitié du travail.`,
+      guide: `Voici le verdict, <b>document par document.</b> Savoir mettre de côté, c'est la moitié du travail.`,
       h: `<div class="verdicts">${pris.map((d) => `<div class="verdict verdict--${d.utile ? 'util' : 'hors'}">
             ${marque(d)}<p class="verdict-t">${esc(d.t)}</p><p>${esc(d.v)}</p></div>`).join('')}</div>
         ${manques.length ? `<p class="manques"><b>D'autres documents étaient utiles :</b> ${manques.map((d) => `« ${esc(d.t)} »`).join(', ')}.</p>` : ''}
@@ -282,13 +281,15 @@ export const ECRANS = {
             <p class="serif texte">Les sept secteurs entrent dans le parc. Les six villages sont vidés : 225 familles partent.
               Le corridor reste continu, puisque tout est protégé.</p></figure>
         </div>
+        ${legendeComplete(c, E)}
         <h3 class="sous">De 1970 à 1975</h3>
         <ol class="chrono">${(b0.chrono || []).map((x) => `<li><span class="chrono-d">${esc(x.d)}</span><span>${esc(x.t)}</span></li>`).join('')}</ol>
         <h3 class="sous">${esc(b0.t)}</h3>${paires(b0.paires)}<p class="serif texte">${esc(b0.texte)}</p>
-        ${blocQuestions('bilan')}
-        ${c.bilan.slice(1).map((b) => `<details class="d-sources d-plus"><summary>${esc(b.t)}</summary>${paires(b.paires)}
-          <p class="serif texte">${esc(b.texte)}</p></details>`).join('')}`,
-      btn: suivante(), peut: ok('bilan'), hint: ok('bilan') ? '' : 'Répondez à la question.'
+        ${blocQuestions('bilan', (q) => q.id !== 'F6.2')}
+        ${c.bilan.slice(1).map((b) => `<details class="d-sources d-plus" open><summary>${esc(b.t)}</summary>${paires(b.paires)}
+          <p class="serif texte">${esc(b.texte)}</p></details>`).join('')}
+        ${blocQuestions('bilan', (q) => q.id === 'F6.2')}`,
+      btn: suivante(), peut: ok('bilan'), hint: ok('bilan') ? '' : PAS_FINI
     };
   },
 
@@ -326,11 +327,11 @@ export const ECRANS = {
     const aa = J.apresDemande(c, E) || etat.apercu ? J.questionsAvantApres(c) : [];
     const apresOk = J.apresFait(c, E);
     const pret = ok('debrief') && !restent && apresOk;
-    const blocApres = aa.length ? `<div class="aa-fin"><h3 class="sous" style="margin-top:0;padding-top:0;border:0">Les deux questions du début</h3>
-        <p class="hint">Les mêmes qu'au début de la partie. Répondez avec ce que vous savez maintenant.</p>
-        ${aa.map((q, i) => blocQuestion({ id: J.idApres(i), eleve: q.q, requise: true })).join('')}
-        ${apresOk ? `<details class="d-sources"><summary>Ce que vous pensiez au début</summary>
-          <dl class="vos-rep">${aa.map((q, i) => `<dt>${esc(q.q)}</dt><dd>${esc(E.reponses[J.idAvant(i)])}</dd>`).join('')}</dl></details>` : ''}</div>` : '';
+    // vos deux hypothèses du début, revues : la réponse du début juste sous chaque question (retour d'essai, 22 déc. 2026)
+    const blocApres = aa.length ? `<div class="aa-fin"><h3 class="sous" style="margin-top:0;padding-top:0;border:0">Vos deux hypothèses du début, revues</h3>
+        <p class="hint">Les mêmes questions qu'au début de la partie. Répondez avec ce que vous savez maintenant : qu'est-ce qui a changé ?</p>
+        ${aa.map((q, i) => `${blocQuestion({ id: J.idApres(i), eleve: q.q, requise: true })}${
+          String(E.reponses?.[J.idAvant(i)] || '').trim() ? `<p class="aa-avant"><span class="sur">Au début, vous aviez écrit :</span> « ${esc(E.reponses[J.idAvant(i)])} »</p>` : ''}`).join('')}</div>` : '';
     return {
       guide: `On range les cartes. <b>Ce qui reste, c'est ce que vous direz en classe.</b> Rappel de la question : ${esc(c.question)}`,
       h: `${blocApres}${orales.length ? `<h3 class="sous"${aa.length ? '' : ' style="margin-top:0;padding-top:0;border:0"'}>Les questions, en classe entière</h3>
@@ -345,7 +346,7 @@ export const ECRANS = {
         </details>`,
       btn: avis ? 'Donner mon avis' : 'Terminer la partie', peut: pret,
       hint: pret ? '' : restent ? 'Une question d\'une étape précédente attend votre réponse.'
-        : !apresOk ? 'Répondez aux deux questions du début.' : PAS_FINI
+        : !apresOk ? 'Revenez sur vos deux hypothèses du début.' : PAS_FINI
     };
   },
 
@@ -353,7 +354,7 @@ export const ECRANS = {
     const { c } = etat;
     const faites = c.avis.filter((q) => String(ui.avis[q.id] || '').trim()).length;
     if (ui.avisEnvoye) return {
-      guide: 'Merci. <b>Ton avis va servir à améliorer le jeu.</b> Sans ton nom.',
+      guide: ui.avisPasse ? 'D\'accord : <b>rien n\'a été envoyé.</b>' : 'Merci. <b>Ton avis va servir à améliorer le jeu.</b> Sans ton nom.',
       h: '<div class="merci"><p class="merci-t">Merci !</p><p>Passe l\'ordinateur à la prochaine personne de ton équipe.</p></div>',
       btn: 'Au tour de la personne suivante', peut: true
     };
@@ -366,8 +367,9 @@ export const ECRANS = {
         : q.type === 'choix' ? `<div class="choix">${q.options.map((x) => `<button type="button" data-avis="${q.id}"
             data-val="${esc(x)}" aria-pressed="${ui.avis[q.id] === x}">${esc(x)}</button>`).join('')}</div>`
         : `<textarea data-avis-t="${q.id}" rows="2" maxlength="300" placeholder="Une phrase suffit.">${esc(ui.avis[q.id] || '')}</textarea>`}
-        </fieldset>`).join('')}</div>`,
-      btn: 'Envoyer mon avis', fleche: false, peut: true, hint: `${faites} sur ${c.avis.length}. Tu peux en laisser vides.`
+        </fieldset>`).join('')}</div>
+        <p class="avis-passer"><button class="lien" type="button" data-avis-passer>Je préfère ne pas répondre</button></p>`,
+      btn: 'Envoyer mon avis', fleche: false, peut: true, hint: `${faites} sur ${c.avis.length}. Facultatif : tu peux en laisser vides, ou passer.`
     };
   }
 };
@@ -390,7 +392,7 @@ export const gabarit = () => `
         <div class="scene-c" id="scene"></div>
       </section>
       <div class="pied">
-        <button class="btn btn--f" id="retour">← Revenir</button>
+        <button class="btn btn--f" id="retour" title="Revenir à l'étape d'avant (vos réponses restent)">← Étape précédente</button>
         <span class="hint" id="hint"></span>
         <button class="btn" id="suivant">Continuer</button>
       </div>

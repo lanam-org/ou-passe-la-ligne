@@ -22,6 +22,12 @@ function ouChercher(q) {
     ? `<button type="button" class="lien lien-ou" data-releve="${i}">relevé ${i + 1}, « ${esc(r.t)} »</button>` : `relevé ${i + 1}, « ${esc(r.t)} »`); });
   c.complications.forEach((x, i) => { if ((x.sert || []).includes(q.id) && i < E.comps) l.push(ici === 'comp'
     ? `<button type="button" class="lien lien-ou" data-pov="${i}">point de vue ${i + 1}, « ${esc(x.t)} »</button>` : `point de vue ${i + 1}, « ${esc(x.t)} »`); });
+  // au dossier, après le verdict : le document qui sert est montré ici, en entier (retour d'essai, 22 déc. 2026 :
+  // « relire les douze documents » noyait la question)
+  const docs = q.etape === 'dossier' && E.juge ? c.documents.filter((d) => (d.sert || []).includes(q.id)) : [];
+  if (docs.length) return `<div class="qe-docs"><p class="qe-ou">Le document qui sert à répondre :</p>${docs.map((d) => `<div class="qe-doc">
+    <p class="doc-k">${esc(d.genre)}</p><p class="qe-doc-t">${esc(d.t)}</p><p>${esc(d.x)}</p>
+    ${d.s ? `<p class="ref-src">Source : ${esc(d.s)}</p>` : ''}</div>`).join('')}</div>`;
   if (q.etape === 'dossier') c.documents.forEach((d) => { if ((d.sert || []).includes(q.id)) l.push(`le document « ${esc(d.t)} »`); });
   (c.ailleurs || []).forEach((a) => { if ((a.sert || []).includes(q.id)) l.push(`${esc(a.pays)}, « ${esc(a.t)} »`); });
   return l.length ? `<p class="qe-ou">Où chercher : ${l.join(' · ')}</p>` : '';
@@ -36,10 +42,11 @@ export function numeroCarte(id) {
   if (n) return n;
   let m = /^F(\d+\.\d+)$/.exec(id);
   if (m) return m[1];
+  // « Hypothèse 1 », « Hypothèse 2 » : « Début 1 / 2 » faisait croire à deux scénarios (retour d'essai, 22 déc. 2026)
   m = /^AV(\d+)$/.exec(id);
-  if (m) return `Début ${m[1]}`;
+  if (m) return `Hypothèse ${m[1]}`;
   m = /^AP(\d+)$/.exec(id);
-  return m ? `Fin ${m[1]}` : '';
+  return m ? `Hypothèse ${m[1]}, à la fin` : '';
 }
 
 /**

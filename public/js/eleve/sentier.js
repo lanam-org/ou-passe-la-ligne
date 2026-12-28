@@ -56,7 +56,8 @@ export function sentier(c, vis, idx, E, emoji) {
     const dit = qs.length ? ` ; ${rep} question${qs.length > 1 ? 's' : ''} répondue${rep > 1 ? 's' : ''} sur ${qs.length}` : '';
     return `<button type="button" data-etape="${i}" class="sentier-c sentier-c--${etat}"
       ${etat === 'ici' ? 'aria-current="step"' : ''} ${i > E.atteinte ? 'disabled' : ''}
-      aria-label="Étape ${esc(x.n)} : ${esc(x.t)}${etat === 'fait' ? ' (faite)' : ''}${dit}" title="${esc(x.n)}. ${esc(x.t)}">
+      aria-label="Étape ${esc(x.n)} : ${esc(x.t)}${etat === 'fait' ? ' (faite)' : ''}${dit}"
+      title="${esc(x.n)}. ${esc(x.t)}${qs.length ? ` · un point par question : ${rep} sur ${qs.length} répondue${rep > 1 ? 's' : ''}` : ''}">
       <span aria-hidden="true">${dedans}</span>${jetons}</button>`;
   }).join('');
   return `<div class="sentier" style="--avance:${part.toFixed(3)}">${cases}${PHARE}</div>`;
@@ -126,12 +127,14 @@ export function comptes(c, E) {
   };
 }
 
+// chaque rangée dit son étape (retour d'essai, 22 déc. 2026 : « documents retenus 0 sur 3 », à l'étape 2, faisait
+// croire à un oubli) ; une rangée d'une étape à venir est grisée et le dit
 const LIGNES = [
-  ['releves', 'Relevés lus'],
-  ['docs', 'Documents retenus'],
-  ['secteurs', 'Secteurs décidés'],
-  ['pov', 'Points de vue entendus'],
-  ['questions', 'Questions répondues']
+  ['releves', 'Relevés lus', 'marche'],
+  ['docs', 'Documents retenus', 'dossier'],
+  ['secteurs', 'Secteurs décidés', 'trace'],
+  ['pov', 'Points de vue entendus', 'comp'],
+  ['questions', 'Questions répondues', '']
 ];
 
 /**
@@ -140,12 +143,14 @@ const LIGNES = [
  */
 export function collecte(c, E, avant) {
   const k = comptes(c, E);
-  const rangees = LIGNES.map(([id, nom]) => {
+  const rangees = LIGNES.map(([id, nom, etapeId]) => {
     const [fait, total] = k[id];
     const deja = avant ? avant[id]?.[0] ?? fait : fait;
+    const x = etapeId && c.etapes.find((y) => y.id === etapeId);
+    const plusTard = x && c.etapes.indexOf(x) > E.atteinte;
     const cs = Array.from({ length: total }, (_, i) => `<i class="${i < fait ? 'on' : ''}${i < fait && i >= deja ? ' neuf' : ''}"></i>`).join('');
-    return `<li class="${fait >= total ? 'complet' : ''}"><span class="col-k">${nom}</span>
-      <span class="col-c" aria-hidden="true">${cs}</span><span class="col-n">${fait} sur ${total}</span></li>`;
+    return `<li class="${fait >= total ? 'complet' : ''}${plusTard ? ' col--plus-tard' : ''}"><span class="col-k">${x ? `<span class="col-e">Étape ${esc(x.n)}</span> ` : ''}${nom}</span>
+      <span class="col-c" aria-hidden="true">${cs}</span><span class="col-n">${plusTard ? 'à venir' : `${fait} sur ${total}`}</span></li>`;
   }).join('');
   return `<div class="bloc collecte"><h3>Ce que vous avez rassemblé</h3><ul class="col-l">${rangees}</ul></div>`;
 }

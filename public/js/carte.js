@@ -131,7 +131,8 @@ export function carte(c, e, o = {}) {
     <text x="150" y="76" font-size="10" fill="var(--gespeg)" pointer-events="none">territoire Mi'gmaq · depuis des temps immémoriaux</text>`}` : '';
 
   // Les relevés, comme des jetons posés sur le plateau : blancs et numérotés tant qu'ils restent à faire, retournés
-  // (vert, ✓) une fois lus ; le jeton qu'on vient de lire se retourne une fois (o.jetonNeuf).
+  // (vert) une fois lus, avec un petit ✓ ; ils gardent leur numéro (retour d'essai, 22 déc. 2026) ; le jeton qu'on
+  // vient de lire se retourne une fois (o.jetonNeuf).
   const pins = avecReleves ? c.releves.map((a, i) => {
     const vu = e.releves.includes(i);
     return `<g class="pin jeton${vu ? ' jeton--lu' : ''}${o.jetonNeuf === i ? ' jeton--neuf' : ''}" data-releve="${i}" role="button" tabindex="0" aria-pressed="${vu}"
@@ -139,7 +140,9 @@ export function carte(c, e, o = {}) {
       <circle class="jeton-ep" cx="${a.cx}" cy="${a.cy + 3}" r="16"/>
       <circle class="jeton-f" cx="${a.cx}" cy="${a.cy}" r="16" fill="${vu ? 'var(--env)' : 'var(--surface)'}"
         stroke="${vu ? 'var(--surface)' : 'var(--primaire)'}" stroke-width="3"/>
-      <text x="${a.cx}" y="${a.cy + 4.5}" text-anchor="middle" class="pin-n" fill="${vu ? 'var(--surface)' : 'var(--primaire)'}">${vu ? '✓' : i + 1}</text>
+      <text x="${a.cx}" y="${a.cy + 4.5}" text-anchor="middle" class="pin-n" fill="${vu ? 'var(--surface)' : 'var(--primaire)'}">${i + 1}</text>
+      ${vu ? `<circle class="jeton-v" cx="${a.cx + 13}" cy="${a.cy - 13}" r="7" fill="var(--surface)" stroke="var(--env)" stroke-width="2"/>
+      <text x="${a.cx + 13}" y="${a.cy - 9.5}" text-anchor="middle" class="jeton-vt" fill="var(--env)" font-size="10" font-weight="800">✓</text>` : ''}
     </g>`;
   }).join('') : '';
 
@@ -163,6 +166,20 @@ export function carte(c, e, o = {}) {
 
   if (o.sansLegende || mini) return svg;
   return svg + legende(c, e, { neutre, bascule: cliquable || avecReleves, court: o.legendeCourte });
+}
+
+/**
+ * La légende complète, à côté des deux cartes de l'étape 6 (retour d'essai, 21 déc. 2026 : « c'était quoi ces
+ * lignes, déjà ? ») : les zones (couleur ET motif), puis les villages et le corridor.
+ */
+export function legendeComplete(c, e) {
+  const zones = [...c.ordreZones, 'hors'].map((z) => {
+    const motif = z === 'hors' ? 'var(--sable)' : c.zones[z].motif;
+    return `<span><svg width="18" height="18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" rx="3" fill="${motif}"
+      stroke="${z === 'hors' ? 'var(--fort)' : 'var(--z-trait)'}" stroke-width="1.5" ${z === 'hors' ? 'stroke-dasharray="3 2"' : ''}/></svg>
+      ${esc(z === 'hors' ? 'Hors de la ligne' : c.zones[z].nom)}</span>`;
+  }).join('');
+  return `<div class="legende legende--zones" role="group" aria-label="Légende des zones">${zones}</div>${legende(c, e, { neutre: false, bascule: false, court: true })}`;
 }
 
 /** Sous la carte : ce que veulent dire les maisons et le trait ; Gespe'gewa'gi à afficher ou masquer. */

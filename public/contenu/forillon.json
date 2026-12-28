@@ -1,5 +1,5 @@
 {
- "version": "Retours d'expert — 21 décembre 2026 (étape « Agir aujourd'hui », références sous chaque document)",
+ "version": "Playtest 3 — retours des deux premiers essais de la ronde 2 (27 décembre 2026)",
  "question": "Qui a réellement le droit d'habiter sur un territoire protégé, et qui doit partir ?",
  "miseEnRoute": {
   "min": 8,
@@ -304,7 +304,7 @@
    "cx": 148,
    "cy": 296,
    "t": "Le kiosque d'accueil",
-   "x": "Pendant quarante ans, les familles expropriées sont entrées ici comme des visiteurs. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants. En 2020, il va jusqu'à la 6e génération. À discuter en équipe : entrer comme visiteur là où sa famille a vécu, est-ce juste ?",
+   "x": "Pendant quarante ans, les familles expropriées sont entrées ici comme des visiteurs. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants. En 2020, il va jusqu'à la 6e génération.",
    "s": "Parcs Canada, contexte de création · Le Soleil, 2010 · Radio-Canada, 2020",
    "copie": [
     {
@@ -319,7 +319,8 @@
     }
    ],
    "sert": [
-    "F2.5"
+    "F2.5",
+    "F2.7"
    ],
    "surprise": false
   },
@@ -357,7 +358,7 @@
    "id": "d1",
    "genre": "Statistique",
    "utile": true,
-   "t": "244,8 km² cédés",
+   "t": "244,8 km² visés par le parc",
    "x": "La superficie totale du territoire visé par le projet de parc.",
    "s": "Journal Le Soir, 18 août 2020",
    "v": "Utile, mais pour tracer la ligne, pas pour décider qui a le droit d'y vivre. Garde-le pour l'étape suivante.",
@@ -488,7 +489,7 @@
    "t": "170 000 visiteurs en 2019",
    "x": "Près de 170 000 visiteurs, une fréquentation en hausse de 38 % entre 2014 et 2019.",
    "s": "Parcs Canada, plan directeur, 2022",
-   "v": "Vrai, et sans rapport : ce chiffre date de quarante-neuf ans après la décision. Il ne peut rien dire de ce qu'il fallait décider en 1970.",
+   "v": "Vrai, et utile pour parler du parc d'aujourd'hui, mais pas pour décider en 1970 : ce chiffre date de 2019, quarante-neuf ans après la décision. Il ne pouvait rien dire de ce qu'il fallait décider à l'époque.",
    "copie": [
     {
      "q": "En 2019-2020, près de 170 000 visiteurs ont fréquenté le parc",
@@ -878,10 +879,10 @@
    ],
    "sort": "posee",
    "etape": "marche",
-   "eleve": "En 1970, qu'est-ce qu'il y avait à l'intérieur de la limite du parc ?",
+   "eleve": "En 1970, quels bâtiments y avait-il à l'intérieur de la limite du parc ?",
    "ecrit": true,
    "apres": 3,
-   "attendu": "Nommez au moins trois choses. Ajoutez les nombres."
+   "attendu": "Nommez trois sortes de bâtiments, avec leur nombre."
   },
   {
    "id": "F2.5",
@@ -902,6 +903,20 @@
     "Parcs Canada, 2025 · A"
    ],
    "sort": "reprise"
+  },
+  {
+   "id": "F2.7",
+   "forme": "Ouverte",
+   "etape": "marche",
+   "ecrit": true,
+   "sort": "posee",
+   "q": "Entrer comme visiteur là où sa famille a vécu : est-ce juste ? Pourquoi ?",
+   "eleve": "Entrer comme visiteur là où sa famille a vécu : est-ce juste ? Pourquoi ?",
+   "attendu": "Répondez par oui ou par non. Donnez une raison.",
+   "sources": [
+    "Parcs Canada, contexte de création · A",
+    "Le Soleil, 2010 · B"
+   ]
   },
   {
    "id": "F3.1",
@@ -1075,7 +1090,11 @@
     "TVA CIMT, 2020 · B",
     "Parcs Canada, zonage · A"
    ],
-   "sort": "reprise"
+   "sort": "posee",
+   "etape": "bilan",
+   "ecrit": true,
+   "eleve": "Était-il obligatoire de vider le territoire ? Regardez « Ailleurs au Canada : Banff ».",
+   "attendu": "Répondez par oui ou par non. Donnez une raison tirée d'un des encadrés."
   },
   {
    "id": "F6.3",
@@ -1183,6 +1202,20 @@
    "etape": "debrief",
    "eleve": "Une aire protégée doit-elle être vide ? Pourquoi ?",
    "ecrit": false
+  },
+  {
+   "id": "F7.8",
+   "forme": "Ouverte",
+   "etape": "debrief",
+   "ecrit": false,
+   "sort": "posee",
+   "q": "Qui décide ce qu'est un parc, et selon quelles règles (lois, ententes, traités) ? Qui n'était pas autour de la table en 1970 ?",
+   "eleve": "Qui décide ce qu'est un parc, et selon quelles règles (lois, ententes, traités) ? Qui n'était pas autour de la table en 1970 ?",
+   "sources": [
+    "Journal Le Soir, 2020 · B",
+    "Nation Micmac de Gespeg et Canada, 2024 · A",
+    "Loi constitutionnelle de 1982, art. 35 · A"
+   ]
   },
   {
    "id": "F8.1",
@@ -1888,7 +1921,9 @@
    "F6.4": "dec",
    "F7.7": "pro",
    "F8.1": "dec",
-   "F8.2": "dec"
+   "F8.2": "dec",
+   "F2.7": "dec",
+   "F7.8": "dec"
   }
  },
  "agir": {

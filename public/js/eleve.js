@@ -299,8 +299,11 @@ function majMinutes() {
   const e = c.etapes[E.etape];
   const pause = !!S?.chrono?.pause;
   const b = $('#temps-i');
-  if (e.id === 'avis' || (!c.tempsEquipes && !pause)) { z.textContent = ''; if (b) b.parentElement.hidden = true; return; }
-  if (b) b.parentElement.hidden = !c.tempsEquipes;
+  // le temps se montre quand l'enseignant·e l'impose : réglage « Montrer le temps », ou « Avancer ensemble » coché
+  // (retour d'essai, 22 déc. 2026 : si le temps est imposé, les équipes doivent le voir)
+  const montrer = c.tempsEquipes || !!S?.rythme;
+  if (e.id === 'avis' || (!montrer && !pause)) { z.textContent = ''; if (b) b.parentElement.hidden = true; return; }
+  if (b) b.parentElement.hidden = !montrer;
   const reste = Rg.resteEtape(c, E, S?.chrono);
   z.textContent = pause ? 'En pause'
     : reste <= 0 ? 'Temps prévu dépassé'
@@ -309,7 +312,7 @@ function majMinutes() {
   z.toggleAttribute('data-depasse', !pause && reste <= 0);
   z.title = `Temps prévu pour cette étape : ${e.min} min`;
   // la barre du temps qui reste, qui se vide (comme le compte à rebours d'un Kahoot, sans pression de score)
-  if (b && c.tempsEquipes) {
+  if (b && montrer) {
     const part = Math.max(0, Math.min(1, reste / (e.min * 60000 || 1)));
     b.style.width = `${Math.round(part * 100)}%`;
     b.parentElement.dataset.niveau = reste <= 0 ? 'fini' : part < 0.2 ? 'bas' : '';
@@ -468,6 +471,12 @@ document.addEventListener('click', async (ev) => {
   }
   const av = ev.target.closest('[data-avis]');
   if (av && !ui.avisEnvoye) { ui.avis[av.dataset.avis] = av.dataset.val; return rendre(); }
+  // « Ton avis » est facultatif : chaque élève peut passer sans rien envoyer (retour d'essai, 22 déc. 2026)
+  if (ev.target.closest('[data-avis-passer]') && !ui.avisEnvoye) {
+    ui.avis = {}; ui.avisEnvoye = true; ui.avisPasse = true;
+    if (!E.fini) { E.fini = true; J.allerA(c, E, E.etape); sauverTout(); }
+    return rendre();
+  }
 
   const et = ev.target.closest('[data-etape]');
   if (et && !et.disabled) {
@@ -587,7 +596,7 @@ document.addEventListener('click', async (ev) => {
         if (!E.fini) { E.fini = true; J.allerA(c, E, E.etape); sauverTout(); }
         return rendre();
       }
-      ui.avis = {}; ui.avisEnvoye = false; window.scrollTo({ top: 0 });
+      ui.avis = {}; ui.avisEnvoye = false; ui.avisPasse = false; window.scrollTo({ top: 0 });
       return rendre();
     }
     J.allerA(c, E, Math.min(E.etape + 1, c.etapes.length - 1));
