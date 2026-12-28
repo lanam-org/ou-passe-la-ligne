@@ -464,6 +464,9 @@ document.addEventListener('click', async (ev) => {
     if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); }
     return;
   }
+  // un encadré du tracé ouvert ou replié à la main le reste quand l'écran se redessine (le clic précède le basculement)
+  const enc = ev.target.closest('details[data-encadre] > summary')?.parentElement;
+  if (enc) ui.encadres[enc.dataset.encadre] = !enc.open;
   // la phrase sous le bouton, aux points de vue : elle mène au bouton du point de vue suivant
   if (ev.target.closest('[data-vers-pov]')) {
     const b = document.querySelector('[data-pov-suivant]');
@@ -662,6 +665,7 @@ document.addEventListener('toggle', (ev) => {
     return;
   }
   if (ev.target.classList?.contains('d-tous') && ev.target.open && k) { k.relireDocs += 1; sauver(); }
+
   const { E } = etat;
   if (ev.target.id === 'd-sources' && ev.target.open && E && !E.mentions.includes('origine')) apres(J.mentionner(E, 'origine'));
 }, true);

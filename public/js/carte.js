@@ -192,7 +192,8 @@ export function carte(c, e, o = {}) {
   </svg>`;
 
   if (o.sansLegende || mini) return svg;
-  return svg + legende(c, e, { neutre, bascule: cliquable || avecReleves, court: o.legendeCourte });
+  // o.entre : ce qui se lit juste sous la carte, avant la légende (au tracé : la conséquence du dernier geste)
+  return svg + (o.entre || '') + legende(c, e, { neutre, bascule: cliquable || avecReleves, court: o.legendeCourte });
 }
 
 /**

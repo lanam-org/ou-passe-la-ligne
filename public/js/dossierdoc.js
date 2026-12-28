@@ -35,8 +35,11 @@ const A = (u, classe = '') => `<a${classe ? ` class="${classe}"` : ''} href="${e
  */
 const AVANT_LA_LIGNE = ['arrivee', 'marche', 'dossier', 'trace'];
 function questionsActives(c, complet) {
+  // « Prendre position » réunit le tracé et les points de vue (étapes 4 et 5 fusionnées) : les questions des points
+  // de vue restent hors du dossier élève
+  const dePdv = (q) => (c.complications || []).some((x) => (x.sert || []).includes(q.id)) || /^F5\./.test(q.id);
   const l = [...(c.q?.ecrites || []), ...(complet ? (c.q?.orales || []) : [])]
-    .filter((q) => complet || AVANT_LA_LIGNE.includes(q.etape));
+    .filter((q) => complet || (AVANT_LA_LIGNE.includes(q.etape) && !dePdv(q)));
   return new Map(l.map((q) => [q.id, q]));
 }
 

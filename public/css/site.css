@@ -1895,7 +1895,9 @@ button.pov-carte:hover{transform:translateY(-2px)}
 /* deux encadrés au début du tracé : le corridor écologique défini, la règle de 1970 (une information, pas une règle du jeu) */
 .encadres{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 14px}
 .encadre{padding:10px 13px;border-radius:var(--r-s);background:var(--fond-2);border-left:4px solid var(--roche);font-size:14px;line-height:1.5}
-.encadre-t{font-weight:800;font-size:14.5px;margin-bottom:3px}
+.encadre-t{font-weight:800;font-size:14.5px;margin-bottom:3px;cursor:pointer}
+.encadre:not([open]){padding:7px 13px}
+.encadre:not([open]) .encadre-t{margin:0}
 .encadre .ref-src{margin-top:5px}
 /* la seule relance du tracé : la première fois que le corridor casse (l'ocre dit « attention ») */
 .relance{margin-top:8px;padding:8px 11px;border-left:4px solid var(--eco);border-radius:6px;background:var(--surface);

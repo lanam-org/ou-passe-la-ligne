@@ -65,8 +65,8 @@ const ligne1970 = (c, E) => ({ zones: Object.fromEntries(c.secteurs.map((s) => [
  * le dernier geste vient de changer : carte, choix, conséquence et (à droite) la question, d'un seul regard.
  */
 const carteEtChoix = (c, E, effet, o = {}) => `<div class="trace-g">
-    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches })}
-      <div class="bloc bloc--effet trace-effet">${effet}</div></div>
+    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches,
+      entre: `<div class="bloc bloc--effet trace-effet">${effet}</div>` })}</div>
     <div class="trace-choix">${panneauSecteur(c, E, ui.secteur)}</div>
   </div>`;
 
@@ -81,11 +81,16 @@ function minimum(c, E) {
     <span>${esc(t)}${k ? ` <small>(${esc(k)})</small>` : ''}<span class="cache-visuel">${fait ? ' : fait' : ' : à faire'}</span></span></li>`).join('')}</ul>`;
 }
 
-/** Les deux encadrés du début du tracé : le corridor écologique défini, la règle de 1970 (une information). */
-function encadresTrace(c) {
+/**
+ * Les deux encadrés du début du tracé : le corridor écologique défini, la règle de 1970 (une information). Ouverts
+ * tant qu'aucun secteur n'est décidé ; repliés ensuite (la carte, ses choix et la question restent d'un seul regard),
+ * ils se rouvrent d'un clic et le restent.
+ */
+function encadresTrace(c, E) {
   const l = c.position?.encadres || [];
-  return l.length ? `<div class="encadres">${l.map((x) => `<div class="encadre encadre--${esc(x.id)}">
-      <p class="encadre-t">${esc(x.t)}</p><p>${esc(x.x)}</p>${refSource(x)}</div>`).join('')}</div>` : '';
+  const debut = J.aDecider(c, E).length === c.secteurs.length;
+  return l.length ? `<div class="encadres">${l.map((x) => `<details class="encadre encadre--${esc(x.id)}" data-encadre="${esc(x.id)}"
+      ${(ui.encadres[x.id] ?? debut) ? 'open' : ''}><summary class="encadre-t">${esc(x.t)}</summary><p>${esc(x.x)}</p>${refSource(x)}</details>`).join('')}</div>` : '';
 }
 
 /**
@@ -113,7 +118,7 @@ function tracer(c, E) {
   return {
     guide: guideTrace(c, E, reste, pres),
     sousTitre: 'Tracer votre ligne',
-    h: encadresTrace(c) + carteEtChoix(c, E, effetRecent(c, ui.effet, c.position?.relance)),
+    h: encadresTrace(c, E) + carteEtChoix(c, E, effetRecent(c, ui.effet, c.position?.relance)),
     // à droite, sans défiler : ce qu'il faut pour arrêter la ligne, puis la question
     carnet: [{ t: 'Avant d\'arrêter votre ligne', h: minimum(c, E) },
       ...(Rg.questionsVisibles(c, E, 'trace').length ? [{ brut: `<div class="bloc">${blocQuestions('trace', undefined, { court: true })}${plusLoin('trace', { court: true })}</div>` }] : []),
