@@ -2,7 +2,7 @@
 //
 //   · la DURÉE : trois formats prêts (35, 50 et 100 min) ou sur mesure, puis chaque
 //     étape à la minute près, avant ou pendant la séance ;
-//   · les QUESTIONS : chacune des 32 questions de la banque se pose (requise ou
+//   · les QUESTIONS : chacune des 33 questions de la banque se pose (requise ou
 //     facultative) ou non, et l'enseignant·e peut en ajouter ;
 //   · les OPTIONS : des documents en plus (un article de magazine), avec leurs questions ;
 //   · les CORRECTIONS : un fait, un texte ou une source qui change avec le temps
@@ -27,11 +27,12 @@ const copie = (o) => JSON.parse(JSON.stringify(o));
 
 // Le socle de tous les formats : dix questions écrites et quatre orales. Un format ne précise que ce qui
 // en diffère (50 min rend quatre écrites facultatives ; deux périodes ajoute les questions de reprise).
-const ECRITES_STANDARD = ['F1.2', 'F2.1', 'F2.4', 'F3.2', 'F4.3', 'F5.1', 'F5.4', 'F6.1', 'F8.1', 'F8.2'];
+// F3.4 : pourquoi ces trois documents, avant le verdict (retour d'essai, 21 déc. 2026)
+const ECRITES_STANDARD = ['F1.2', 'F2.1', 'F2.4', 'F3.4', 'F3.2', 'F4.3', 'F5.1', 'F5.4', 'F6.1', 'F8.1', 'F8.2'];
 const ORALES_STANDARD = ['F7.1', 'F7.2', 'F7.5', 'F7.8'];
 
 // 50 minutes est le standard : une période de 75 minutes est déjà trop longue dans bien des écoles.
-const QUESTIONS_50 = { 'F1.2': 'requise', 'F2.1': 'facultative', 'F2.4': 'facultative', 'F3.2': 'requise', 'F4.3': 'requise',
+const QUESTIONS_50 = { 'F1.2': 'requise', 'F2.1': 'facultative', 'F2.4': 'facultative', 'F3.4': 'requise', 'F3.2': 'requise', 'F4.3': 'requise',
   'F5.1': 'facultative', 'F5.4': 'requise', 'F6.1': 'facultative', 'F8.1': 'facultative', 'F8.2': 'requise',
   'F2.7': 'facultative', 'F6.2': 'facultative', 'F7.1': 'on', 'F7.2': 'on', 'F7.5': 'off', 'F7.8': 'on' };
 // « Agir aujourd'hui » (retours d'expert, 4 déc. 2026) : ses minutes sont prises sur le retour sur la démarche
@@ -42,12 +43,12 @@ export const FORMATS = {
   courte: {
     nom: 'Courte · 35 min', resume: 'Le cœur du jeu : trois questions requises et une seule à l\'oral.',
     miseEnRoute: 3, minutes: { arrivee: 2, marche: 5, dossier: 6, trace: 11, bilan: 2, agir: 3, debrief: 3, avis: 3 },
-    questions: { 'F1.2': 'requise', 'F2.1': 'off', 'F2.4': 'off', 'F3.2': 'facultative', 'F4.3': 'requise',
+    questions: { 'F1.2': 'requise', 'F2.1': 'off', 'F2.4': 'off', 'F3.4': 'facultative', 'F3.2': 'facultative', 'F4.3': 'requise',
       'F5.1': 'off', 'F5.4': 'requise', 'F6.1': 'off', 'F8.1': 'off', 'F8.2': 'facultative', 'F7.1': 'on', 'F7.2': 'off', 'F7.5': 'off',
       'F2.7': 'off', 'F6.2': 'off', 'F7.8': 'off' }
   },
   standard: {
-    nom: 'Standard · 50 min', resume: 'Une période : cinq questions requises, sept facultatives, trois à l\'oral.',
+    nom: 'Standard · 50 min', resume: 'Une période : six questions requises, sept facultatives, trois à l\'oral.',
     miseEnRoute: 5, minutes: MINUTES_50, questions: QUESTIONS_50
   },
   deux: {

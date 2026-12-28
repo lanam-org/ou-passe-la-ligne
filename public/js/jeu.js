@@ -34,6 +34,7 @@ export function nouvelEtat(c, nom, appareil) {
  *   aideOu, aideManque              « Où chercher » et le lien de ce qui manque, touchés
  *   blocages                        « Suivant » touché alors que l'étape n'est pas finie, par étape
  *   sansZone, changeZone            au tracé : un secteur touché puis laissé sans zone ; une zone changée
+ *   reperesRates                    à l'étape 2 : les essais ratés pour repérer le lieu d'un relevé sur la carte
  *   premiere                        le temps avant le premier geste, par étape (-1 : aucun geste avant d'en partir)
  *   bulles                          les bulles d'aide vues, le « ? » touché, « Arrêter l'aide »
  *   ligneTrace, lignePdv            la ligne arrêtée, puis celle d'après les quatre points de vue (première fois). Depuis
@@ -44,7 +45,7 @@ export const nouveauxCompteurs = () => ({ retours: 0, sauts: 0, clicsVides: 0, g
   apresComp: [0, 0, 0, 0], premierGeste: null, t0Trace: null,
   povRelus: 0, docsLus: [], relireDocs: 0, inactif: {}, inactifN: 0, envoyees: [], revisions: {},
   aideOu: 0, aideManque: 0, blocages: {}, sansZone: 0, changeZone: 0, premiere: {},
-  bulles: { vues: 0, guide: 0, arret: 0 }, ligneTrace: null, lignePdv: null, depuis: Date.now() });
+  bulles: { vues: 0, guide: 0, arret: 0 }, ligneTrace: null, lignePdv: null, reperesRates: 0, depuis: Date.now() });
 
 /**
  * Les compteurs d'une fiche, complétés : une fiche d'avant n'a pas les nouveaux. `depuis` dit quand le journal a
@@ -394,6 +395,7 @@ export function indicateurs(c, e, maintenant = Date.now()) {
     j({ g: 'Utilisabilité', k: 'Premier geste dans une étape (le plus long)', v: prMax ? `${Math.round(prMax[1] / 1000)} s (${nomEtape(prMax[0])})` : '',
       ok: prMax ? prMax[1] < 60000 : null }),
     { g: 'Utilisabilité', k: 'Clics dans le vide sur la carte', v: String(k.clicsVides || 0), ok: (k.clicsVides || 0) <= 3 },
+    j({ g: 'Utilisabilité', k: 'Lieux des relevés : essais ratés', v: e.releves.length ? String(k.reperesRates || 0) : '' }),
     { g: 'Utilisabilité', k: 'Retours en arrière', v: String(k.retours || 0), ok: (k.retours || 0) <= 2 },
     j({ g: 'Utilisabilité', k: '« Suivant » touché trop tôt', v: blocs ? `${blocs} (surtout : ${nomEtape(blocPire[0])})` : '0', ok: blocs <= 3 }),
     j({ g: 'Utilisabilité', k: 'Hésitation au tracé', v: e.atteinte >= idx('trace') ? `${k.sansZone || 0} secteur${(k.sansZone || 0) > 1 ? 's' : ''} sans zone · ${k.changeZone || 0} zone${(k.changeZone || 0) > 1 ? 's' : ''} changée${(k.changeZone || 0) > 1 ? 's' : ''}` : '' }),

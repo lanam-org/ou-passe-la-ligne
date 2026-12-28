@@ -1922,3 +1922,35 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .plus-loin-k{font-weight:600;font-size:14px;color:var(--doux)}
 .plus-loin > .hint{margin:2px 0 10px}
 .carnet .plus-loin{padding:8px 10px 2px}
+/* étape 2 : les six relevés dans une liste, en haut à droite ; chacun a sa tâche : repérer son lieu sur la carte */
+.rl-i--fait{background:var(--env);color:var(--surface)}
+.reperer{margin-top:12px;padding:10px 12px;border-radius:var(--r-s);border:2px solid var(--primaire);background:var(--primaire-doux)}
+.reperer-t{font-weight:800;font-size:15px;margin-bottom:3px}
+.reperer-t span{margin-right:4px}
+.reperer p{font-size:14.5px;line-height:1.5}
+.reperer-rate{margin-top:7px;padding:6px 9px;border-left:4px solid var(--eco);background:var(--surface);border-radius:6px;font-weight:600}
+.reperer-ok{margin-top:10px;font-size:14.5px;font-weight:700;color:var(--env)}
+.sect--reperer:hover,.sect--reperer:focus-visible{opacity:1;stroke:var(--primaire);stroke-width:4}
+.reperer-g{cursor:pointer}
+.reperer-zone{fill:var(--surface);fill-opacity:.55;stroke:var(--primaire);stroke-width:1.5;stroke-dasharray:4 3}
+.reperer-g:hover .reperer-zone,.reperer-g:focus-visible .reperer-zone{fill-opacity:.9;stroke-width:2.5}
+.reperer-g:focus-visible{outline:none}
+/* le pion de l'équipe sur la carte de Forillon : il saute de lieu en lieu */
+.carte-pion{transform:translate(var(--x1),var(--y1));animation:pion-saut .7s .15s cubic-bezier(.3,.7,.4,1) both}
+.carte-pion--fixe{animation:none}
+.carte-pion-f{fill:var(--surface);stroke:var(--primaire);stroke-width:2.5}
+.carte-pion-e{font-size:15px}
+@media (prefers-reduced-motion:reduce){.carte-pion{animation:none}}
+/* le décor dessiné du lieu, en tête du relevé (des dessins originaux, sans couleur de sens) */
+.decor{margin:-4px -4px 10px;border-radius:var(--r-s);overflow:hidden;line-height:0}
+.decor svg{display:block;width:100%;height:auto}
+.releve-c--trouve .trouve{animation:pose .55s ease-out}
+@media (prefers-reduced-motion:reduce){.releve-c--trouve .trouve{animation:none}}
+/* l'arrivée : « Où sommes-nous ? », la carte du Québec et quatre phrases */
+.contexte{display:grid;gap:14px}
+.contexte-carte{margin:0}
+.contexte .ref-src{grid-column:1/-1}
+.carte-qc{display:block;width:100%;height:auto;max-height:calc(100vh - 330px);min-height:240px;border-radius:var(--r-s);border:1px solid var(--trait)}
+.carte-qc-v{font-family:var(--f);font-size:13px;font-weight:700;fill:var(--encre);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.carte-qc-f{font-family:var(--f);font-size:14px;font-weight:800;fill:var(--encre);paint-order:stroke;stroke:var(--surface);stroke-width:3.5px}
+.contexte-l{margin:0;padding-left:20px;display:grid;gap:10px;font-size:16px;line-height:1.55}

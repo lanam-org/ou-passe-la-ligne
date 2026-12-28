@@ -30,6 +30,8 @@ function ouChercher(q) {
     ${d.s ? `<p class="ref-src">Source : ${esc(d.s)}</p>` : ''}</div>`).join('')}</div>`;
   if (q.etape === 'dossier') c.documents.forEach((d) => { if ((d.sert || []).includes(q.id)) l.push(`le document « ${esc(d.t)} »`); });
   (c.ailleurs || []).forEach((a) => { if ((a.sert || []).includes(q.id)) l.push(`${esc(a.pays)}, « ${esc(a.t)} »`); });
+  // à la décision de 1970 : l'encadré qui sert (F2.5 et F2.7, « Et les familles, après ? »)
+  if (q.etape === 'bilan') (c.bilan || []).slice(1).forEach((b) => { if ((b.sert || []).includes(q.id)) l.push(`l'encadré « ${esc(b.t)} »`); });
   return l.length ? `<p class="qe-ou">Où chercher : ${l.join(' · ')}</p>` : '';
 }
 
@@ -96,7 +98,7 @@ function quandVient(q) {
  */
 export function plusLoin(etapeId, o = {}) {
   const { c, E } = etat;
-  const toutes = (c.q?.ecrites || []).filter((q) => q.etape === etapeId && !q.requise);
+  const toutes = (c.q?.ecrites || []).filter((q) => q.etape === etapeId && !q.requise && (!o.filtre || o.filtre(q)));
   const vues = toutes.filter((q) => Rg.debloquee(q, E, c));
   if (!toutes.length) return '';
   const n = vues.length, reste = toutes.length - n;

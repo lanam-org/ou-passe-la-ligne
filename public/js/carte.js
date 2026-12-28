@@ -66,10 +66,13 @@ function maison(x, y, etatV) {
  * @param o   { releves: bool (les jetons des relevés), jetonNeuf: indice du relevé lu à l'instant, cliquable: bool,
  *              choisi: id du secteur choisi, neutre: bool (avant le tracé : le territoire sans zones),
  *              mini: bool, titre: texte de l'étiquette (lecteur d'écran), sansLegende: bool,
- *              touches: ids des secteurs qu'un point de vue touche (un contour en tirets) }
+ *              touches: ids des secteurs qu'un point de vue touche (un contour en tirets),
+ *              seulsLus: bool (seulement les jetons des relevés déjà repérés), reperer: bool (les secteurs et le nom
+ *              Gespe'gewa'gi se touchent pour repérer le lieu d'un relevé), pion: { a, de, emoji } (le pion de l'équipe
+ *              sur le jeton du relevé a, qui saute depuis celui du relevé de) }
  */
 export function carte(c, e, o = {}) {
-  const { releves: avecReleves = false, cliquable = false, choisi = null, neutre = false, mini = false } = o;
+  const { releves: avecReleves = false, cliquable = false, choisi = null, neutre = false, mini = false, reperer = false } = o;
 
   const fill = (s) => {
     if (neutre) return 'var(--terre)';
@@ -87,6 +90,9 @@ export function carte(c, e, o = {}) {
 
   const zones = c.secteurs.map((s) => {
     const hors = !neutre && decide(e, s.id) && !e.zones[s.id];
+    // repérer le lieu d'un relevé (étape 2) : chaque secteur se touche, sans rien dire de plus que son nom
+    if (reperer) return `<path class="sect sect--reperer" d="${s.d}" data-reperer="${s.id}" fill="${fill(s)}" stroke="var(--surface)"
+      stroke-width="2.5" stroke-linejoin="round" role="button" tabindex="0" aria-label="${esc(s.nom)}"><title>${esc(s.nom)}</title></path>`;
     return `<path class="sect${s.id === choisi ? ' sect--choisi' : ''}" d="${s.d}" ${cliquable ? `data-sect="${s.id}"` : ''}
       fill="${fill(s)}" stroke="${hors ? 'var(--fort)' : 'var(--surface)'}" stroke-width="2.5" stroke-linejoin="round"
       ${hors ? 'stroke-dasharray="5 4"' : ''}
@@ -131,15 +137,18 @@ export function carte(c, e, o = {}) {
     <path d="M0,84 L150,90 L300,110 L404,160 L452,238 L404,290 L292,326 L150,352 L0,364"
       fill="none" stroke="var(--gespeg)" stroke-width="3" stroke-dasharray="11 7"
       stroke-linejoin="round" pointer-events="none" opacity=".92"/>
-    ${mini ? '' : `<text x="150" y="62" class="mono" font-size="12" fill="var(--gespeg)" pointer-events="none"
+    ${mini ? '' : `<g ${reperer ? 'class="reperer-g" data-reperer="gespeg" role="button" tabindex="0" aria-label="Gespe\'gewa\'gi"' : 'pointer-events="none"'}>
+      ${reperer ? '<rect x="142" y="48" width="196" height="34" rx="6" class="reperer-zone"/>' : ''}
+      <text x="150" y="62" class="mono" font-size="12" fill="var(--gespeg)" pointer-events="none"
       font-weight="600">GESPE'GEWA'GI</text>
-    <text x="150" y="76" font-size="10" fill="var(--gespeg)" pointer-events="none">territoire Mi'gmaq · depuis des temps immémoriaux</text>`}` : '';
+    <text x="150" y="76" font-size="10" fill="var(--gespeg)" pointer-events="none">territoire Mi'gmaq · depuis des temps immémoriaux</text></g>`}` : '';
 
   // Les relevés, comme des jetons posés sur le plateau : blancs et numérotés tant qu'ils restent à faire, retournés
   // (vert) une fois lus, avec un petit ✓ ; ils gardent leur numéro (retour d'essai, 22 déc. 2026) ; le jeton qu'on
   // vient de lire se retourne une fois (o.jetonNeuf).
   const pins = avecReleves ? c.releves.map((a, i) => {
     const vu = e.releves.includes(i);
+    if (o.seulsLus && !vu) return '';   // à l'étape 2, un jeton se pose quand l'équipe a trouvé le lieu
     return `<g class="pin jeton${vu ? ' jeton--lu' : ''}${o.jetonNeuf === i ? ' jeton--neuf' : ''}" data-releve="${i}" role="button" tabindex="0" aria-pressed="${vu}"
       aria-label="Relevé ${i + 1}${vu ? ` (lu) : ${esc(a.t)}` : ''}"><title>Relevé ${i + 1}${vu ? ` : ${esc(a.t)}` : ''}</title>
       <circle class="jeton-ep" cx="${a.cx}" cy="${a.cy + 3}" r="16"/>
@@ -151,9 +160,22 @@ export function carte(c, e, o = {}) {
     </g>`;
   }).join('') : '';
 
+  // Le pion de l'équipe (son animal ; un pion dessiné dans l'aperçu), au-dessus du jeton du dernier lieu repéré ; il
+  // saute depuis le lieu d'avant (retour d'essai, 21 déc. 2026 : « le pion pourrait voyager sur la carte »)
+  const pn = o.pion && c.releves[o.pion.a];
+  const pd = o.pion && o.pion.de != null ? c.releves[o.pion.de] : pn;
+  const pion = pn ? (() => {
+    const x1 = pn.cx, y1 = pn.cy - 31, x0 = pd.cx, y0 = pd.cy - 31;
+    const corps = o.pion.emoji ? `<text class="carte-pion-e" x="0" y="6" text-anchor="middle">${esc(o.pion.emoji)}</text>`
+      : '<g fill="var(--primaire)"><circle cx="0" cy="-4" r="4.5"/><path d="M-7,9 Q-7,-1 0,-1 Q7,-1 7,9 Z"/></g>';
+    return `<g class="carte-pion${pd === pn ? ' carte-pion--fixe' : ''}" aria-hidden="true" pointer-events="none"
+      style="--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--xm:${(x0 + x1) / 2}px;--ym:${Math.min(y0, y1) - 40}px">
+      <circle r="13" class="carte-pion-f"/>${corps}</g>`;
+  })() : '';
+
   // Une image en lecture seule ; un groupe dès qu'elle contient des secteurs ou des relevés à toucher
   // (une « image » ne peut pas contenir de boutons : les lecteurs d'écran ne les verraient pas).
-  const role = cliquable || avecReleves ? 'group' : 'img';
+  const role = cliquable || avecReleves || reperer ? 'group' : 'img';
   const etiquette = o.titre || (neutre ? 'Carte schématique de la presqu\'île de Forillon en 1970 : sept secteurs, six villages habités'
     : `Carte schématique de votre ligne : ${r.dans} secteur${r.dans > 1 ? 's' : ''} sur ${r.total} dans le parc, ${r.vides.length} village${r.vides.length > 1 ? 's' : ''} vidé${r.vides.length > 1 ? 's' : ''}, corridor ${corridor}`);
   const svg = `<svg class="carte${mini ? ' carte--mini' : ''}" viewBox="0 0 460 380" role="${role}" aria-label="${esc(etiquette)}">
@@ -164,7 +186,7 @@ export function carte(c, e, o = {}) {
       transform="rotate(-90 22 150)" pointer-events="none">GASPÉSIE</text>
     <text x="230" y="36" class="mono" font-size="10" fill="var(--roche)">GOLFE DU SAINT-LAURENT</text>
     <text x="300" y="366" class="mono" font-size="10" fill="var(--roche)">BAIE DE GASPÉ</text>`}
-    ${zones}${touches}${contour}${trait}${maisons}${enveloppe}${noms}${pins}
+    ${zones}${touches}${contour}${trait}${maisons}${enveloppe}${noms}${pins}${pion}
     ${mini ? '' : `<g transform="translate(414,36)" aria-hidden="true"><path d="M0,-16 L5,4 L0,0 L-5,4 Z" fill="var(--encre)"/>
       <text x="0" y="18" text-anchor="middle" class="mono" font-size="9" fill="var(--doux)">N</text></g>`}
   </svg>`;
@@ -201,8 +223,10 @@ function legende(c, e, { neutre, bascule, court = false }) {
         Gespe'gewa'gi : ${e.gespeg ? 'affiché' : 'masqué'}</button>` : ''}
     </div>
     ${court ? '<p class="avert avert--court">Carte schématique : positions justes, pas les formes ni les tailles.</p>'
-    : `<p class="avert">Carte schématique : les positions sont justes, pas les formes ni les tailles. Les six villages
-      sont les principaux secteurs expropriés en 1970, selon Parcs Canada.</p>`}`;
+    : `<p class="avert">Carte schématique : les positions sont justes, pas les formes ni les tailles. ${neutre
+      // avant la décision de 1970, rien ne dit encore le départ des familles (le choc reste pour l'étape 5)
+      ? 'Les six villages sont les principaux du territoire en 1970, selon Parcs Canada.'
+      : 'Les six villages sont les principaux secteurs expropriés en 1970, selon Parcs Canada.'}</p>`}`;
 }
 
 /**

@@ -28,7 +28,9 @@ export const etat = {
 const uiDepart = () => ({ secteur: null, questionLue: false, avantPasse: false, povVoir: null, effet: null, nouvelles: [], avis: {}, avisEnvoye: false, avisPasse: false,
   secteurTouche: false, secteurDecide: false, ecran: null,
   rendue: -1, erreur: '', lus: new Set(), compVu: 0, compNeuf: false, bravos: '{}', releveVu: null,
-  rythme: undefined, attend: undefined, finFetee: false, collecte: null, jetonNeuf: null });
+  rythme: undefined, attend: undefined, finFetee: false, collecte: null, jetonNeuf: null,
+  // étape 2 : les essais ratés pour repérer le lieu de chaque relevé (un indice après deux), le relevé du dernier raté
+  essais: {}, rate: null, contexteVu: false });
 export const ui = { ...uiDepart(), signalFerme: 0, bravoVu: 0 };
 /** Une autre équipe va jouer sur cet appareil : rien de l'écran de la précédente ne passe chez elle. */
 export const remettreUi = () => Object.assign(ui, uiDepart());

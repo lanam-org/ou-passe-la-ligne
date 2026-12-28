@@ -221,7 +221,7 @@ export function vueDirect() {
 // Ce que l'équipe a à faire, étape par étape, et des phrases pour relancer sans donner la réponse.
 const MISSIONS = {
   arrivee: ['Lire la question du jeu, puis écrire une hypothèse.', ['Lisez la question à voix haute. Que vous demande-t-on ?', 'Pensez à la côte gaspésienne : qui pouvait vivre là ?']],
-  marche: ['Faire les six relevés sur la carte, puis répondre aux questions des relevés.', ['Quel relevé n\'avez-vous pas encore ouvert ?', 'Relisez le relevé : la réponse y est.']],
+  marche: ['Lire les six relevés (la liste, à droite), repérer le lieu de chacun sur la carte, puis répondre aux questions sous la carte.', ['Quel relevé n\'avez-vous pas encore lu ?', 'Où est ce lieu ? Regardez la flèche du nord : le nord est en haut.', 'Relisez le relevé : la réponse y est.']],
   dossier: ['Choisir les trois documents les plus utiles, lire le verdict, puis répondre à la question.', ['Ce document aide-t-il à dire QUI a le droit d\'habiter ici ?', 'Un document vrai peut ne pas servir à CETTE question.']],
   // « Prendre position » : les étapes 4 et 5 fusionnées (le tracé, puis les points de vue)
   trace: ['Donner une zone à chaque secteur, en garder au moins un en préservation, écrire pourquoi et arrêter la ligne ; puis entendre les quatre points de vue, changer la ligne si l\'équipe le veut, répondre aux questions.', ['Touchez un secteur, puis choisissez sa zone à droite.', 'Que protège votre ligne ? Qui doit partir ?', 'Les maisons barrées : ce sont les villages que vous videz.', 'Ce point de vue change-t-il votre ligne ?', 'Regardez le corridor et les maisons barrées sur votre carte.']],

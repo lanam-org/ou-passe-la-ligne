@@ -224,7 +224,15 @@
    "sert": [
     "F2.1"
    ],
-   "surprise": false
+   "surprise": false,
+   "lieu": {
+    "cibles": [
+     "gespeg"
+    ],
+    "consigne": "Ce nom est écrit sur votre carte, en haut, avec un trait en tirets autour des secteurs. Touchez le nom Gespe'gewa'gi.",
+    "indice": "Cherchez en haut de la carte, au-dessus du golfe : le nom en lettres capitales."
+   },
+   "jeanne": "Avant de parler du parc, je commence toujours par le nom du territoire. Il était là bien avant nos cartes."
   },
   {
    "cx": 262,
@@ -247,7 +255,15 @@
    "sert": [
     "F2.2"
    ],
-   "surprise": false
+   "surprise": false,
+   "lieu": {
+    "cibles": [
+     "grave"
+    ],
+    "consigne": "Grande-Grave est au sud de la presqu'île, au bord de la baie de Gaspé. Touchez ce village sur la carte.",
+    "indice": "Le sud, c'est en bas de la carte (la flèche N montre le nord). Cherchez le nom Grande-Grave."
+   },
+   "jeanne": "Grande-Grave, c'est ma halte préférée. Les maisons des pêcheurs regardent encore la baie."
   },
   {
    "cx": 62,
@@ -271,56 +287,66 @@
     "F2.3",
     "F5.1"
    ],
-   "surprise": false
+   "surprise": false,
+   "lieu": {
+    "cibles": [
+     "morris"
+    ],
+    "consigne": "Le passage part de l'ouest du parc, du côté de la Gaspésie. Touchez le secteur par où il passe.",
+    "indice": "L'ouest, c'est à gauche de la carte. Le secteur touche la bande « Gaspésie »."
+   },
+   "jeanne": "Ici, je regarde surtout le sol : des pistes d'orignal, de renard… Les animaux ne connaissent pas les limites d'un parc."
   },
   {
    "cx": 240,
    "cy": 172,
-   "t": "Les maisons qui étaient là",
-   "x": "À l'intérieur de la limite, il y avait 214 résidences, mais aussi 78 chalets, 15 commerces, 3 églises et 2 écoles. Peu après le départ des familles, le gouvernement a brûlé presque tous les bâtiments.",
-   "s": "Journal Le Soir, 2020 · Canadian Geographic, 2023",
+   "t": "Les maisons du territoire",
+   "x": "En 1970, sur le territoire qui deviendra le parc, il y a 214 résidences, mais aussi 78 chalets, 15 commerces, 3 églises et 2 écoles. Des familles y vivent, certaines depuis des générations.",
+   "s": "Journal Le Soir, 2020 · M. Mimeault, Encyclobec",
    "copie": [
     {
      "q": "s'applique à 225 familles, 983 personnes, 214 résidences, 78 chalets, 22 bâtiments divers, 15 commerces, 3 églises, 2 écoles et 1 400 terres à bois",
      "src": "Journal Le Soir, 18 août 2020, propos de J.-M. Fallu",
      "url": "https://journallesoir.ca/2020/08/18/la-creation-du-parc-national-forillon-a-necessite-lexpulsion-de-225-familles/"
-    },
-    {
-     "q": "Not long after they left, the government burned down almost all of the buildings and other structures",
-     "src": "Canadian Geographic, 2023",
-     "url": "https://canadiangeographic.ca/articles/acknowledging-forillon-national-parks-controversial-beginnings/",
-     "trad": "Peu après leur départ, le gouvernement a incendié presque tous les bâtiments et autres structures"
     }
    ],
    "sert": [
     "F1.2",
     "F2.4"
    ],
-   "surprise": false
+   "surprise": false,
+   "lieu": {
+    "cibles": [
+     "rosiers"
+    ],
+    "consigne": "Un exemple : le village de Cap-des-Rosiers, sur la côte nord, au bord du golfe. Touchez-le sur la carte.",
+    "indice": "Le nord, c'est en haut de la carte. Cap-des-Rosiers est le deuxième village de la côte nord, en partant de l'ouest."
+   },
+   "jeanne": "Compter les maisons, c'est compter les gens. Gardez ces nombres en tête : ils vont revenir."
   },
   {
-   "cx": 148,
-   "cy": 296,
-   "t": "Le kiosque d'accueil",
-   "x": "Pendant quarante ans, les familles expropriées sont entrées ici comme des visiteurs. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants. En 2020, il va jusqu'à la 6e génération.",
-   "s": "Parcs Canada, contexte de création · Le Soleil, 2010 · Radio-Canada, 2020",
+   "cx": 215,
+   "cy": 205,
+   "t": "Les terres à bois",
+   "x": "Derrière les villages de la côte, l'intérieur de la presqu'île est couvert de forêt. Il est découpé en terres à bois : environ 1 400. Une terre à bois, c'est un lot de forêt dont une famille tire son bois.",
+   "s": "Journal Le Soir, 2020",
    "copie": [
     {
-     "q": "Depuis dix ans, les expropriés et leurs descendants ont accès gratuitement au parc, une demande qui traînait depuis plusieurs années.",
-     "src": "Radio-Canada, 2020",
-     "url": "https://ici.radio-canada.ca/nouvelle/1508849/parc-canada-expropriation-gaspesie-gaspe"
-    },
-    {
-     "q": "En 2020, le programme des laissez-passer a été étendu aux 4e, 5e et 6e générations.",
-     "src": "Parcs Canada, contexte de création",
-     "url": "https://parcs.canada.ca/pn-np/qc/forillon/culture/contexte-creation-forillon"
+     "q": "s'applique à 225 familles, 983 personnes, 214 résidences, 78 chalets, 22 bâtiments divers, 15 commerces, 3 églises, 2 écoles et 1 400 terres à bois",
+     "src": "Journal Le Soir, 18 août 2020, propos de J.-M. Fallu",
+     "url": "https://journallesoir.ca/2020/08/18/la-creation-du-parc-national-forillon-a-necessite-lexpulsion-de-225-familles/"
     }
    ],
-   "sert": [
-    "F2.5",
-    "F2.7"
-   ],
-   "surprise": false
+   "sert": [],
+   "surprise": false,
+   "lieu": {
+    "cibles": [
+     "foret"
+    ],
+    "consigne": "Les terres à bois sont à l'intérieur de la presqu'île, derrière les villages. Touchez ce secteur.",
+    "indice": "C'est le plus grand secteur, sans maison, au centre et jusqu'au bout de la presqu'île."
+   },
+   "jeanne": "Derrière les villages, la forêt. En 1970, chaque lot a son propriétaire."
   },
   {
    "cx": 318,
@@ -348,7 +374,15 @@
    "sert": [
     "F2.6"
    ],
-   "surprise": false
+   "surprise": false,
+   "lieu": {
+    "cibles": [
+     "foret"
+    ],
+    "consigne": "Le Cap-Bon-Ami est à l'est, vers le bout de la presqu'île, du côté du golfe. Dans quel secteur se trouve-t-il ?",
+    "indice": "Plus à l'est que Cap-des-Rosiers : le grand secteur qui va jusqu'au bout de la presqu'île."
+   },
+   "jeanne": "Le Cap-Bon-Ami, au lever du soleil… Lisez bien qui se rassemble ici, et depuis quand."
   }
  ],
  "documents": [
@@ -457,26 +491,6 @@
    ],
    "sert": [
     "F3.2"
-   ],
-   "surprise": false
-  },
-  {
-   "id": "d6",
-   "genre": "Document officiel",
-   "utile": true,
-   "t": "Un laissez-passer… en 2010",
-   "x": "Pendant quarante ans, les expropriés sont entrés sur leur ancien territoire comme des visiteurs. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants ; en 2020, il va jusqu'à la 6e génération.",
-   "s": "Parcs Canada, contexte de création · Le Soleil, 2010",
-   "v": "Décisif, et c'est exactement la question posée : après le départ, qui a le droit de revenir ?",
-   "copie": [
-    {
-     "q": "Depuis dix ans, les expropriés et leurs descendants ont accès gratuitement au parc, une demande qui traînait depuis plusieurs années.",
-     "src": "Radio-Canada, 2020",
-     "url": "https://ici.radio-canada.ca/nouvelle/1508849/parc-canada-expropriation-gaspesie-gaspe"
-    }
-   ],
-   "sert": [
-    "F2.5"
    ],
    "surprise": false
   },
@@ -913,16 +927,6 @@
    "attendu": "Nommez trois sortes de bâtiments, avec leur nombre."
   },
   {
-   "id": "F2.5",
-   "forme": "Carte · point 5",
-   "q": "Après leur départ, les familles pouvaient-elles revenir dans le parc ? À quelles conditions ?",
-   "sources": [
-    "Parcs Canada, contexte de création · A",
-    "Le Soleil, 2010 · B"
-   ],
-   "sort": "reprise"
-  },
-  {
    "id": "F2.6",
    "forme": "Carte · point 6",
    "q": "Les Mi'gmaq utilisent-ils encore ce territoire aujourd'hui ? Donnez un exemple.",
@@ -931,20 +935,6 @@
     "Parcs Canada, 2025 · A"
    ],
    "sort": "reprise"
-  },
-  {
-   "id": "F2.7",
-   "forme": "Ouverte",
-   "etape": "marche",
-   "ecrit": true,
-   "sort": "posee",
-   "q": "Entrer comme visiteur là où sa famille a vécu : est-ce juste ? Pourquoi ?",
-   "eleve": "Entrer comme visiteur là où sa famille a vécu : est-ce juste ? Pourquoi ?",
-   "attendu": "Répondez par oui ou par non. Donnez une raison.",
-   "sources": [
-    "Parcs Canada, contexte de création · A",
-    "Le Soleil, 2010 · B"
-   ]
   },
   {
    "id": "F3.1",
@@ -957,6 +947,19 @@
    "etape": "dossier",
    "eleve": "Quelles sont les trois informations les plus utiles pour répondre à la question du jeu ?",
    "ecrit": false
+  },
+  {
+   "id": "F3.4",
+   "forme": "Ouverte",
+   "etape": "dossier",
+   "ecrit": true,
+   "sort": "posee",
+   "q": "Pourquoi ces trois documents ? Pour chacun, dites en quoi il aide à répondre à la question du jeu.",
+   "eleve": "Pourquoi ces trois documents ? Pour chacun, dites en quoi il aide à répondre à la question du jeu.",
+   "attendu": "Une raison par document, avant de voir le verdict.",
+   "sources": [
+    "Chaque document porte sa source."
+   ]
   },
   {
    "id": "F3.2",
@@ -1123,6 +1126,31 @@
    "ecrit": true,
    "eleve": "Était-il obligatoire de vider le territoire ? Regardez « Ailleurs au Canada : Banff ».",
    "attendu": "Répondez par oui ou par non. Donnez une raison tirée d'un des encadrés."
+  },
+  {
+   "id": "F2.5",
+   "forme": "Ouverte",
+   "q": "Après leur départ, les familles pouvaient-elles revenir dans le parc ? À quelles conditions ?",
+   "sources": [
+    "Parcs Canada, contexte de création · A",
+    "Le Soleil, 2010 · B"
+   ],
+   "sort": "reprise",
+   "etape": "bilan"
+  },
+  {
+   "id": "F2.7",
+   "forme": "Ouverte",
+   "etape": "bilan",
+   "ecrit": true,
+   "sort": "posee",
+   "q": "Entrer comme visiteur là où sa famille a vécu : est-ce juste ? Pourquoi ?",
+   "eleve": "Entrer comme visiteur là où sa famille a vécu : est-ce juste ? Pourquoi ?",
+   "attendu": "Répondez par oui ou par non. Donnez une raison.",
+   "sources": [
+    "Parcs Canada, contexte de création · A",
+    "Le Soleil, 2010 · B"
+   ]
   },
   {
    "id": "F6.3",
@@ -1348,16 +1376,17 @@
   },
   "marche": {
    "t": "La carte est le terrain, pas une illustration",
-   "p": "Plutôt qu'un bloc de contexte à lire, six relevés posés sur la carte elle-même. Le guide donne une chose à la fois, et chacune servira plus tard : le territoire était habité, le corridor peut se rompre, les maisons ont existé, l'accès se paie.",
+   "p": "Plutôt qu'un bloc de contexte à lire, six relevés, chacun avec une tâche : le lire, puis repérer son lieu sur la carte (le nord, l'ouest, la côte). Le guide donne une chose à la fois, et chacune servira plus tard : le territoire était habité, le corridor peut se rompre, les maisons et les terres à bois appartenaient à des familles. Leur départ, lui, reste caché jusqu'à l'étape 5.",
    "l": [
-    "Les pastilles sont numérotées et visibles : on signale où cliquer, on ne fait pas fouiller au hasard.",
-    "Le carnet se remplit (six sur six), mais ce n'est pas un score : il n'est comparé à personne et rien ne se gagne.",
+    "Les relevés se choisissent dans la liste, à droite ; le jeton se pose sur la carte quand l'équipe a trouvé le lieu, et le pion de l'équipe y saute.",
+    "Après deux essais ratés, un indice précis : on ne fait pas fouiller au hasard.",
+    "Les questions restent sous la carte, toujours au même endroit ; une question à venir garde sa place.",
     "C'est le seul moment du jeu où l'équipe reçoit sans avoir à trier."
    ]
   },
   "dossier": {
    "t": "Trier vaut mieux que calculer",
-   "p": "Douze documents, quatre qui ne servent pas à cette question-là (quatorze et cinq avec les documents en option). On ne demande pas de calculer : on demande lesquels servent, et pourquoi. La consigne est simple ; le travail ne l'est pas.",
+   "p": "Onze documents, quatre qui ne servent pas à cette question-là (treize et cinq avec les documents en option). L'équipe dit pourquoi elle retient ses trois documents avant de voir le verdict. On ne demande pas de calculer : on demande lesquels servent, et pourquoi. La consigne est simple ; le travail ne l'est pas.",
    "l": [
     "Les documents inutiles ne sont pas des pièges : ils sont vrais, et chacun porte sa source. Deux d'entre eux servent même à une autre question du jeu.",
     "Un document contient deux nombres qui semblent se contredire. Les deux sources ont raison : elles ne comptent pas la même chose. C'est voulu."
@@ -1856,6 +1885,30 @@
     "F7.4"
    ],
    "surprise": true
+  },
+  {
+   "id": "apres",
+   "t": "Et les familles, après ?",
+   "texte": "Pendant quarante ans, les familles expropriées sont entrées dans le parc comme des visiteurs, au kiosque d'accueil. Depuis 2010, un laissez-passer gratuit leur est offert, ainsi qu'à leurs descendants. En 2020, il va jusqu'à la 6e génération.",
+   "src": "Parcs Canada, contexte de création · Le Soleil, 2010 · Radio-Canada, 2020",
+   "copie": [
+    {
+     "q": "Depuis dix ans, les expropriés et leurs descendants ont accès gratuitement au parc, une demande qui traînait depuis plusieurs années.",
+     "src": "Radio-Canada, 2020",
+     "url": "https://ici.radio-canada.ca/nouvelle/1508849/parc-canada-expropriation-gaspesie-gaspe"
+    },
+    {
+     "q": "En 2020, le programme des laissez-passer a été étendu aux 4e, 5e et 6e générations.",
+     "src": "Parcs Canada, contexte de création",
+     "url": "https://parcs.canada.ca/pn-np/qc/forillon/culture/contexte-creation-forillon"
+    }
+   ],
+   "sert": [
+    "F2.5",
+    "F2.7"
+   ],
+   "surprise": true,
+   "paires": []
   }
  ],
  "sources": [
@@ -1938,7 +1991,8 @@
    "F8.1": "dec",
    "F8.2": "dec",
    "F2.7": "dec",
-   "F7.8": "dec"
+   "F7.8": "dec",
+   "F3.4": "cpt"
   }
  },
  "agir": {
@@ -2085,5 +2139,18 @@
   "relance": "Votre corridor vient de casser : les animaux de la forêt ne peuvent plus rejoindre le cœur de la Gaspésie. Est-ce voulu ? Vous pouvez garder ce choix ; dites pourquoi dans votre réponse.",
   "horsEx": "Ex. : un village qui reste comme avant, sans parc.",
   "exSource": "Parcs Canada, plan directeur du parc national Forillon, 2022 · Parcs Canada, système de zonage des parcs nationaux"
+ },
+ "contexte": {
+  "t": "Où sommes-nous ?",
+  "jeanne": "Bonjour ! Je m'appelle Jeanne, et je suis garde-parc ici. Avant de partir sur le terrain, regardons où nous sommes.",
+  "lignes": [
+   "Le parc national Forillon est au bout de la péninsule gaspésienne, dans l'est du Québec, entre le golfe du Saint-Laurent et la baie de Gaspé.",
+   "Un parc national est un territoire protégé par la loi : on y protège la nature, et on l'ouvre aux visiteurs.",
+   "Forillon a été créé en 1970. Votre équipe va découvrir ce territoire, puis tracer sa propre limite du parc.",
+   "Tout est réel : le territoire, les chiffres, les documents. Seule Jeanne, la garde-parc, est un personnage inventé."
+  ],
+  "legende": "Carte schématique du sud du Québec. Données : Natural Earth (domaine public).",
+  "s": "Parcs Canada, parc national Forillon",
+  "bouton": "Nous savons où nous sommes"
  }
 }

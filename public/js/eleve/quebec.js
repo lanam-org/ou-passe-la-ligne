@@ -18,13 +18,12 @@ export function carteQuebec() {
   return `<svg class="carte-qc" viewBox="0 0 ${W} ${H}" role="img"
     aria-label="Carte schématique du sud du Québec : Forillon est au bout de la péninsule gaspésienne, à l'est, loin de Montréal et de Québec.">
     <rect width="${W}" height="${H}" fill="var(--mer)"/>
-    <path d="${VOISINS}" fill="var(--fond-2)" stroke="var(--trait)" stroke-width="0.8"/>
+    <path d="${VOISINS}" fill="var(--trait)" stroke="var(--fort)" stroke-width="0.8"/>
     <path d="${QC}" fill="var(--surface)" stroke="var(--fort)" stroke-width="1.1" stroke-linejoin="round"/>
     ${Object.entries(VILLES).map(([n, [x, y]]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="var(--encre)"/>
       <text x="${x + 6}" y="${y + 4}" class="carte-qc-v">${n}</text>`).join('')}
     <polygon points="${etoile(fx, fy, 9)}" fill="var(--encre)" stroke="var(--surface)" stroke-width="1.2"/>
     <path d="M${fx - 6},${fy - 8} L${fx - 40},${fy - 48}" stroke="var(--encre)" stroke-width="1"/>
     <text x="${fx - 44}" y="${fy - 52}" text-anchor="end" class="carte-qc-f">Parc national Forillon</text>
-    <text x="10" y="${H - 10}" class="carte-qc-s">Données : Natural Earth (domaine public)</text>
   </svg>`;
 }

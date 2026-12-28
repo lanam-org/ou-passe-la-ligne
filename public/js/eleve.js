@@ -450,7 +450,7 @@ document.addEventListener('click', async (ev) => {
   const { c, E, S, code } = etat;
   if (!E) return;
   // le journal : un geste dans l'étape (la scène ou le carnet ; pas la barre du bas), l'aide « Où chercher »
-  if (ev.target.closest('#scene :is(button, textarea, summary, [data-sect], [data-releve]), #carnet :is(button, textarea, summary)')) premierGeste();
+  if (ev.target.closest('#scene :is(button, textarea, summary, [data-sect], [data-releve], [data-reperer]), #carnet :is(button, textarea, summary)')) premierGeste();
   if (ev.target.closest('.lien-ou') && journal()) E.compteurs.aideOu += 1;
   if (ev.target.closest('[data-fermer-bravo]')) return fermerBravo();
   // fermer l'onglet de l'aperçu ; si le navigateur refuse, revenir à l'espace enseignant
@@ -493,14 +493,33 @@ document.addEventListener('click', async (ev) => {
     if (i !== E.etape && i <= E.atteinte) { E.compteurs.sauts += 1; marquerEnvoyees(); J.allerA(c, E, i); sauverTout(); }
     return rendre();
   }
+  // Étape 2 : un relevé choisi dans la liste (ou son jeton sur la carte) s'ouvre à droite ; il compte comme fait quand
+  // l'équipe a repéré son lieu sur la carte (retours d'essai, 21 et 22 déc. 2026 : une tâche par relevé)
   const rl = ev.target.closest('[data-releve]');
   if (rl) {
     const i = Number(rl.dataset.releve);
-    if (!E.releves.includes(i)) ui.jetonNeuf = i;   // un relevé lu pour la première fois : son jeton se retourne
-    const nouvelles = J.ouvrirReleve(c, E, i);
-    ui.releveVu = i;   // le carnet montre CE relevé, même déjà lu
-    dire(`Relevé ${i + 1}, ${c.releves[i].t} : ${c.releves[i].x}`);
-    return apres(nouvelles);
+    const r = c.releves[i];
+    ui.releveVu = i; ui.rate = null;   // le carnet montre CE relevé, même déjà repéré
+    if (!r.lieu && !E.releves.includes(i)) { ui.jetonNeuf = i; return apres(J.ouvrirReleve(c, E, i)); }   // sans lieu à repérer
+    dire(`Relevé ${i + 1}, ${r.t} : ${r.x}${!E.releves.includes(i) && r.lieu ? ` Votre tâche : ${r.lieu.consigne}` : ''}`);
+    rendre();
+    if (ev.detail === 0) document.querySelector('#carnet .releve-c')?.focus?.();
+    return;
+  }
+  const rp = ev.target.closest('[data-reperer]');
+  if (rp) {
+    const i = ui.releveVu, r = c.releves[i];
+    if (etapeIci() !== 'marche' || i == null || !r?.lieu || E.releves.includes(i)) return;
+    if (r.lieu.cibles.includes(rp.dataset.reperer)) {
+      ui.jetonNeuf = i; ui.rate = null;   // trouvé : le jeton se pose et se retourne, le pion y saute
+      const nouvelles = J.ouvrirReleve(c, E, i);
+      dire(`Trouvé ! Le relevé ${i + 1} est posé sur la carte. ${c.releves.length - E.releves.length ? `Encore ${c.releves.length - E.releves.length}.` : 'Les six sont faits.'}`);
+      return apres(nouvelles);
+    }
+    ui.essais[i] = (ui.essais[i] || 0) + 1; ui.rate = i;
+    if (journal()) { E.compteurs.reperesRates = (E.compteurs.reperesRates || 0) + 1; sauver(); }   // le journal : un essai raté
+    dire(`Pas là. ${ui.essais[i] >= 2 ? `Indice : ${r.lieu.indice}` : 'Relisez la tâche, et regardez la flèche du nord.'}`);
+    return rendre();
   }
   const doc = ev.target.closest('[data-doc]');
   if (doc) { J.basculerDoc(E, doc.dataset.doc); return apres(); }
@@ -577,6 +596,7 @@ document.addEventListener('click', async (ev) => {
     if (ecran?.ecran) {
       if (!ecran.peut) return;
       premierGeste();
+      if (ecran.ecran === 'contexte') ui.contexteVu = true;
       if (ecran.ecran === 'question') ui.questionLue = true;
       if (ecran.ecran === 'avant') { ui.avantPasse = true; marquerEnvoyees(); }
       // le temps de ces écrans compte à part (« avant ») : l'arrivée repart de zéro, avec son temps prévu
@@ -649,7 +669,7 @@ document.addEventListener('toggle', (ev) => {
 // la carte au clavier : secteurs et pastilles sont des boutons
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Enter' && ev.key !== ' ') return;
-  const cible = ev.target.closest && ev.target.closest('[data-sect],[data-releve]');
+  const cible = ev.target.closest && ev.target.closest('[data-sect],[data-releve],[data-reperer]');
   if (!cible || !etat.E) return;
   ev.preventDefault();
   cible.dispatchEvent(new MouseEvent('click', { bubbles: true }));
