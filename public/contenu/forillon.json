@@ -2156,5 +2156,33 @@
   "legende": "Carte schématique du sud du Québec. Données : Natural Earth (domaine public).",
   "s": "Parcs Canada, parc national Forillon",
   "bouton": "Nous savons où nous sommes"
+ },
+ "cadenas": {
+  "t": "Les archives de 1970 sont sous clé",
+  "jeanne": "Avant de voir ce qui est arrivé en 1970, il faut ouvrir les archives. Le code est dans ce que vous avez déjà lu : les points de vue de l'étape 4.",
+  "groupes": [
+   {
+    "q": "Combien de familles vivent dans ces villages ?",
+    "code": "225",
+    "unite": "familles",
+    "ou": "Le point de vue 3 (les familles) : son titre.",
+    "pov": 2
+   },
+   {
+    "q": "Combien de mois le plan de 1970 leur a-t-il laissés pour partir ?",
+    "code": "18",
+    "unite": "mois",
+    "ou": "Le point de vue 3 (les familles) : sa dernière phrase.",
+    "pov": 2
+   },
+   {
+    "q": "En quelle année le gouvernement du Canada a-t-il reconnu la Nation Mi'gmaq de Gespeg ?",
+    "code": "1973",
+    "depart": "1900",
+    "unite": "",
+    "ou": "Le point de vue 4 (la Nation Mi'gmaq de Gespeg).",
+    "pov": 3
+   }
+  ]
  }
 }

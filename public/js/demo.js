@@ -77,9 +77,13 @@ function equipes(c, maintenant) {
         e.comps = 3; peindre(c, e, (f) => q(0.5 + f / 2), [['grave', 'village']]);
         e.comps = 4; r(e, 'F5.4', "Les Mi'gmaq, depuis bien avant 1970. Personne leur a demandé leur avis.");
         k(e, { povRelus: 2, aideOu: 1, lignePdv: { ...e.zones },
+          reactions: { 0: { r: 'garde', p: 'corridor' }, 1: { r: 'change', p: 'region' }, 2: { r: 'change', p: 'familles' }, 3: { r: 'garde', p: 'gespeg' } },
           envoyees: ['AV1', 'AV2', 'F1.2', 'F2.1', 'F2.4', 'F3.2', 'F4.3'], revisions: { 'F4.3': 1 } });
       }],
-      [4, (e) => { r(e, 'F6.1', 'Ils ont pris tout le territoire et 225 familles ont dû partir. Nous on garde quatre villages.'); pr(e, { bilan: 20000 }); }],
+      [4, (e) => {
+        k(e, { cadenasRates: 1, cadenasOuvert: 'code' });   // le cadenas des archives : ouvert au deuxième essai
+        r(e, 'F6.1', 'Ils ont pris tout le territoire et 225 familles ont dû partir. Nous on garde quatre villages.'); pr(e, { bilan: 20000 });
+      }],
       [3, (e) => {
         r(e, 'F8.1', "Uluru. Comme là-bas, les Mi'gmaq pourraient être plus nombreux au conseil qui gère Forillon.");
         r(e, 'F8.2', 'Le parc près de l’école ferme à 22 h. On pourrait écrire à la ville pour demander des activités le soir.');
@@ -113,6 +117,7 @@ function equipes(c, maintenant) {
         pr(e, { trace: 52000 }); k(e, { sansZone: 3, changeZone: 1, ligneTrace: { ...e.zones } });
         e.comps = 1; peindre(c, e, (f) => q(0.6 + f * 0.4), [['morris', 'sauvage']]);
         r(e, 'F5.1', 'Moins bien, à cause des autos. On a changé Rivière-Morris pour le corridor.');
+        k(e, { reactions: { 0: { r: 'change', p: 'corridor' } } });
         e.comps = 2;
       }]
     ]),

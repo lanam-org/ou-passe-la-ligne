@@ -334,6 +334,9 @@ dit((await eleve.textContent('.panneau-s')).includes('Cap-des-Rosiers') && await
 await eleve.click('[data-zone="village"]');
 dit(await eleve.locator('.effet').count() === 1, 'étape 4 : le geste affiche aussitôt sa conséquence');
 dit(await eleve.locator('svg.carte .sect--balaye[data-sect="rosiers"]').count() === 1, 'étape 4 : la zone posée balaie son secteur (Playtest 5)');
+dit(await eleve.locator('.jauges [role="meter"]').count() === 3 && /monte/.test(await eleve.textContent('.jauges'))
+  && (await eleve.textContent('.jauges-n')).includes('ne se mesure pas'),
+  'étape 4 : trois jauges de compromis (nature, familles, visiteurs) disent ce qui monte ; Gespe’gewa’gi ne se mesure pas (Playtest 5)');
 dit((await eleve.textContent('.panneau-s')).includes('L\'Anse-au-Griffon'), 'étape 4 : un secteur décidé, le suivant à décider se présente');
 await zoner('foret', 'sauvage');
 await zoner('morris', 'hors');
@@ -366,6 +369,14 @@ dit((await eleve.textContent('#titre')).includes('Entendre d\'autres points de v
   && await eleve.isVisible('[data-pov-suivant]') && await eleve.locator('#hint [data-vers-pov]').count() === 1,
   'étape 4 : la ligne arrêtée, la même étape passe aux points de vue, avec leur propre bouton (pas celui du bas)');
 await eleve.click('[data-pov-suivant]'); await eleve.waitForTimeout(120);
+// points de vue piochés (Playtest 5) : la carte suivante se pioche après la réaction (on change ou on garde, et pourquoi)
+const reagir = async (r, p) => { await eleve.click(`[data-reaction="${r}"]`); await eleve.waitForTimeout(40); await eleve.click(`[data-raison="${p}"]`); await eleve.waitForTimeout(60); };
+dit(await eleve.isDisabled('[data-pov-suivant]') && await eleve.locator('.reaction [data-reaction]').count() === 2
+  && await eleve.locator('.reaction [data-raison]').count() === 5 && (await eleve.textContent('#hint')).includes('Réagissez'),
+  'étape 4 : la carte suivante attend la réaction de l’équipe (on change ou on garde, et pourquoi)');
+await reagir('garde', 'corridor');
+dit(!(await eleve.isDisabled('[data-pov-suivant]')) && (await eleve.textContent('.pov-carte .pov-tampon')).includes('Gardé'),
+  'étape 4 : la réaction donnée, un tampon se pose sur la carte jouée, et la suivante se pioche');
 dit(!(await eleve.textContent('#app')).toLowerCase().includes('complication')
   && (await eleve.textContent('.comp .sur')).includes('Point de vue 1 sur 4'), 'étape 4 : « D\'autres points de vue », le mot « complication » n\'apparaît plus');
 dit(await sansDefiler(eleve, '#carnet .comp') && await sansDefiler(eleve, '[data-sect]'),
@@ -376,7 +387,10 @@ dit((await eleve.textContent('#carnet .changez')).includes('Changez-vous votre t
 dit(await eleve.locator('.plus-loin [data-rep="F5.1"]').count() === 1 && await eleve.locator('.q-sous .qe--bientot').count() === 1,
   'étape 4 : la question de la route, facultative, est à part ; la question requise à venir garde sa place sous la carte');
 await ecrire(eleve, 'F5.1', 'Moins bien : la route coupe les passages des animaux.');
-for (let k = 0; k < 3; k++) { await eleve.click('[data-pov-suivant]'); await eleve.waitForTimeout(80); }   // points de vue 2 à 4
+for (const [r, p] of [['change', 'familles'], ['garde', 'region'], ['change', 'gespeg']]) {   // points de vue 2 à 4
+  await eleve.click('[data-pov-suivant]'); await eleve.waitForTimeout(80); await reagir(r, p);
+}
+dit(await eleve.locator('.pov-carte .pov-tampon').count() === 4, 'étape 4 : les quatre cartes jouées portent leur tampon');
 await eleve.click('[data-pov="0"]');
 dit((await eleve.textContent('#carnet .comp h3')).includes('route 132'), 'étape 4 : un point de vue déjà lu se relit (1, 2, 3, 4)');
 await eleve.click('[data-pov="3"]');
@@ -388,6 +402,23 @@ await ecrire(eleve, 'F5.4', "Les Mi'gmaq, depuis des temps immémoriaux.");
 await capture(eleve, '07-complications');
 await auditer(eleve, 'équipe · étape 4, points de vue');
 await suivant(eleve);
+
+// ---------------------------------------------------------------- avant l'étape 5 : le cadenas des archives (Playtest 5)
+await eleve.waitForSelector('.cad');
+dit((await eleve.textContent('#titre')).includes('archives') && await eleve.isDisabled('#suivant') && await eleve.locator('.cad [data-chiffre]').count() === 9,
+  'avant l’étape 5 : les archives de 1970 sont sous clé (trois codes, neuf chiffres)');
+await eleve.click('[data-cad-essayer]'); await eleve.waitForTimeout(150);
+dit(await eleve.locator('.cad-ou').count() === 3 && await eleve.locator('.cad-relire').count() === 3 && !(await eleve.locator('[data-cad-sans]').count()),
+  'cadenas : après un essai raté, « Où chercher » et le point de vue à relire, sous chaque code ; pas encore d’ouverture sans code');
+for (const [g, v] of [[0, '225'], [1, '18']]) for (let d = 0; d < v.length; d++) await eleve.fill(`[data-chiffre="${g}:${d}"]`, v[d]);
+for (let k = 0; k < 3; k++) await eleve.click('[data-roue="2:2"][data-sens="-1"]');   // 1900 → 1970 (0, 9, 8, 7)
+for (let k = 0; k < 3; k++) await eleve.click('[data-roue="2:3"][data-sens="1"]');    // 1970 → 1973
+dit(await eleve.inputValue('[data-chiffre="2:2"]') === '7' && await eleve.inputValue('[data-chiffre="2:3"]') === '3', 'cadenas : les roues tournent (▲ ▼), et on peut aussi taper');
+await capture(eleve, '07b-cadenas');
+await auditer(eleve, 'équipe · cadenas des archives');
+await eleve.click('[data-cad-essayer]');
+await eleve.waitForSelector('.deux-cartes', { timeout: 6000 });
+dit((await eleve.textContent('#titre')).includes('Découvrir la décision de 1970'), 'cadenas : le bon code ouvre les archives, et l’étape 5 apparaît');
 
 // ---------------------------------------------------------------- l'enseignant·e suit, et envoie un message
 await prof.click('[data-equipe="orignal"]');
@@ -567,6 +598,10 @@ await prof.click('[data-proj-prog]');
 await prof.waitForSelector('.piste');
 dit(await prof.locator('.piste > li').count() === 8 && (await prof.textContent('.piste')).includes('Orignal'),
   'la progression à projeter : une colonne par étape, et chaque équipe dessus');
+const defi = await prof.textContent('.defi');
+dit(await prof.locator('.defi [role="meter"]').count() === 3 && /Lieux trouvés\s*\d+ sur 12/.test(defi) && await prof.locator('.defi-f > li').count() === 6
+  && !/Orignal|Phoque/.test(defi),
+  'la progression projetée : le défi de la classe (trois barres communes, la fresque de six dessins), sans nom d’équipe (Playtest 5)');
 await capture(prof, '09e-progression');
 await auditer(prof, 'enseignant · progression projetée');
 await prof.click('[data-proj-prog]');
@@ -786,7 +821,8 @@ if (MESURE) {
   const [dl] = await Promise.all([prof.waitForEvent('download'), prof.click('[data-export]')]);
   const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
   dit(csv.split('\n').length === 3 && !/Orignal|Phoque/.test(csv), 'le CSV a une ligne par équipe et aucun nom');
-  dit(['av1_acteurs', 'ap1_acteurs', 'secteurs_changes_pdv', 'cadre_spontane', 'inactif_s', 'blocages_arrivee', 'premier_s_marche', 'obs_participe', 'messages_classe']
+  dit(['av1_acteurs', 'ap1_acteurs', 'secteurs_changes_pdv', 'cadre_spontane', 'inactif_s', 'blocages_arrivee', 'premier_s_marche', 'obs_participe', 'messages_classe',
+    'reperes_rates', 'reactions_pdv', 'reactions_change', 'cadenas_rates', 'cadenas_ouvert']
     .every((k) => csv.includes(`"${k}"`) || csv.split('\n')[0].includes(k)), 'le CSV porte les nouvelles mesures, en nombres');
   await prof.click('[data-onglet="questionnaire"]');
   await prof.waitForTimeout(300);

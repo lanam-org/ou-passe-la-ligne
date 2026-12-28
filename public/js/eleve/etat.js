@@ -43,7 +43,9 @@ const uiDepart = () => ({ secteur: null, questionLue: false, avantPasse: false, 
   rendue: -1, erreur: '', lus: new Set(), compVu: 0, compNeuf: false, bravos: '{}', releveVu: null,
   rythme: undefined, attend: undefined, finFetee: false, collecte: null, jetonNeuf: null,
   // au tracé : le secteur qui vient de recevoir sa zone, et ce qu'il était avant (la zone le balaie, une fois)
-  pose: null,
+  pose: null, jaugesAvant: null, tamponNeuf: null,
+  // avant l'étape 5 : le cadenas des archives (les chiffres des roues, les codes justes au dernier essai, les essais)
+  cadenas: null, cadenasOk: null, cadenasEssais: 0, cadenasOuvre: false, cadenasSecoue: false,
   // étape 2 : les essais ratés pour repérer le lieu de chaque relevé (un indice après deux), le relevé du dernier raté
   essais: {}, rate: null, contexteVu: false,
   // étape 4 : les encadrés du tracé ouverts ou repliés à la main (sinon : ouverts tant qu'aucun secteur n'est décidé)

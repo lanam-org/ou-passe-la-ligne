@@ -22,6 +22,21 @@ jeu ») ; aucun score, aucun classement, aucune minuterie. Maquettes : les six m
   navigateur (aucun fichier) ; jamais de son pour une erreur. Le curseur forestier (une flèche d'écorce, une épinette
   sur ce qui se touche) sur la carte seulement, jamais dans les réponses, coupé en contraste élevé ; l'équipe peut
   l'enlever. Ces choix restent dans le navigateur (rien n'est envoyé). Aucune donnée nouvelle.
+- **Jauges de compromis (étape 4)** : sous la conséquence du geste, trois jauges (nature, familles, visiteurs et
+  région), chacune aux couleurs et au motif d'une zone, avec son niveau en mots (faible, moyen, fort) et ce qui monte
+  ou baisse. Aucune ligne ne remplit les trois. Gespe'gewa'gi n'y est pas : il ne se mesure pas. Affichage seulement.
+- **Points de vue piochés (étape 4)** : après chaque point de vue, l'équipe réagit (« On change notre tracé » ou « On
+  garde notre ligne ») et dit pourquoi, d'un mot (le corridor, les familles, la région, Gespe'gewa'gi, autre chose) ;
+  la carte suivante se pioche ensuite. Un tampon (« Changé », « Gardé ») se pose sur chaque carte jouée.
+  **Donnée nouvelle** (dans `compteurs`, un code, jamais un texte) : la réaction et sa raison, par point de vue.
+- **Le cadenas des archives (avant l'étape 5)** : trois codes (225 familles, 18 mois, 1973), dans les points de vue de
+  l'étape 4. Des roues (▲ ▼) et des cases où l'on tape ; après un essai raté, « Où chercher » et le point de vue à
+  relire ; après trois, « Ouvrir sans le code ». **Donnée nouvelle** : les essais ratés, et comment il s'est ouvert.
+- **Défi de la classe** : sous la progression projetée, trois barres communes (lieux trouvés, points de vue entendus,
+  lignes arrêtées) et une fresque des six dessins de l'étape 2, qui se dévoilent avec la classe. Aucun nom d'équipe,
+  aucun classement ; chez l'équipe, une phrase seulement. Calculé à partir des fiches : aucune donnée nouvelle.
+- Côté enseignant·e : les réactions et le cadenas dans « Où en est l'équipe » et dans l'export CSV (`reactions_pdv`,
+  `reactions_change`, `cadenas_rates`, `cadenas_ouvert`, et `reperes_rates`, qui manquait).
 
 ## Playtest 4 — retours des deux premiers essais, suite · 28 décembre 2026
 
