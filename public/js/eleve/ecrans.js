@@ -56,9 +56,15 @@ function suivante() {
   return vis[i + 1] ? `Suivant : ${vis[i + 1].t}` : 'Terminer la partie';
 }
 
-/** La ligne telle que la décision de 1970 l'a tracée : les sept secteurs dans le parc, les six villages vidés. */
-const ligne1970 = (c, E) => ({ zones: Object.fromEntries(c.secteurs.map((s) => [s.id, 'sauvage'])),
-  historique: Object.fromEntries(c.secteurs.map((s) => [s.id, ['sauvage']])), gespeg: E.gespeg, releves: [] });
+/**
+ * La ligne telle que la décision de 1970 l'a tracée : les sept secteurs dans le parc, les six villages vidés. Une
+ * enquête créée par l'enseignant·e dit sa décision, secteur par secteur (c.decision.zones).
+ */
+const zoneDecision = (c, s) => { const z = c.decision?.zones?.[s.id] || 'sauvage'; return z === 'hors' ? null : z; };
+const ligne1970 = (c, E) => ({ zones: Object.fromEntries(c.secteurs.map((s) => [s.id, zoneDecision(c, s)])),
+  historique: Object.fromEntries(c.secteurs.map((s) => [s.id, [zoneDecision(c, s) || 'hors']])), gespeg: E.gespeg, releves: [] });
+/** L'année de la décision (1970 à Forillon). */
+const annee = (c) => c.textes?.annee || '1970';
 
 /**
  * La carte et le panneau de choix, côte à côte : on touche un secteur, puis on choisit sa zone. Sous la carte, ce que
@@ -99,7 +105,7 @@ function encadresTrace(c, E) {
  */
 function guideTrace(c, E, reste, pres) {
   const n = c.secteurs.length;
-  if (reste === n) return `Voici le territoire en 1970. <b>À vous de tracer la limite du parc</b> : touchez un secteur, puis choisissez sa zone.
+  if (reste === n) return `Voici le territoire en ${annee(c)}. <b>À vous de tracer la limite du parc</b> : touchez un secteur, puis choisissez sa zone.
     Il n'y a pas de bonne réponse, mais chaque secteur doit avoir une zone, et au moins un doit être en préservation.`;
   const r = J.releve(c, E);
   if (reste) return `Encore ${reste} secteur${reste > 1 ? 's' : ''}. ${r.vides.length
@@ -163,7 +169,7 @@ function pointsDeVue(c, E) {
   return {
     guide: !E.comps ? `Votre ligne est arrêtée. Bon… maintenant, d'autres gens ont leur mot à dire : <b>${lettres(n)} points de vue.</b>
         Touchez « Entendre le premier point de vue », à droite.`
-      : tous ? `Voilà les ${lettres(n)}. Le dernier change la question elle-même, je sais. <b>Votre ligne vous convient-elle encore ?</b>
+      : tous ? `Voilà les ${lettres(n)}.${c.enquete ? '' : ' Le dernier change la question elle-même, je sais.'} <b>Votre ligne vous convient-elle encore ?</b>
         Répondez aux questions, puis passez à la suite.`
         : `${esc(c.complications[E.comps - 1]?.jeanne || `Point de vue ${E.comps} sur ${n}.`)} <b>Lisez-le, regardez votre carte, puis décidez :</b> changez-vous votre tracé ?`,
     sousTitre: 'Entendre d\'autres points de vue',
@@ -194,15 +200,15 @@ function pointsDeVue(c, E) {
 /** Ce que dit Jeanne au portrait du territoire : une réplique par relevé (le contenu), puis la tâche du moment. */
 function guideMarche(c, E, r, trouve, aReperer) {
   const reste = c.releves.length - E.releves.length;
-  if (!reste) return `Les six relevés sont faits, et vous avez trouvé chaque lieu. <b>Chacun va servir.</b> Répondez aux questions sous la carte, puis passez à la suite.`;
+  if (!reste) return `Les ${lettres(c.releves.length)} relevés sont faits, et vous avez trouvé chaque lieu. <b>Chacun va servir.</b> Répondez aux questions sous la carte, puis passez à la suite.`;
   if (!r) return `Bienvenue sur le terrain ! Je fais cette tournée chaque matin. <b>Choisissez un relevé dans la liste, à droite.</b>
-    Lisez-le, puis trouvez son lieu sur la carte. Six relevés, six lieux.`;
+    Lisez-le, puis trouvez son lieu sur la carte. ${lettres(c.releves.length, true)} relevés, ${lettres(c.releves.length)} lieux.`;
   if (aReperer) return `${esc(r.jeanne || '')} <b>Maintenant, trouvez ce lieu sur la carte.</b>`;
   return `Trouvé ! ${trouve && ui.jetonNeuf != null ? 'Votre pion y est. ' : ''}<b>Encore ${reste} relevé${reste > 1 ? 's' : ''}.</b> Choisissez le suivant dans la liste.`;
 }
 
 /** Le décor dessiné du lieu d'un relevé (lot 3) : rien tant qu'il n'existe pas. */
-const decorReleve = (i) => (DECORS[i] ? `<div class="decor" aria-hidden="true">${DECORS[i]}</div>` : '');
+const decorReleve = (i) => (!etat.c.enquete && DECORS[i] ? `<div class="decor" aria-hidden="true">${DECORS[i]}</div>` : '');
 
 export const ECRANS = {
   arrivee: () => {
@@ -215,10 +221,10 @@ export const ECRANS = {
     if (X && !ui.contexteVu && !ui.questionLue && ((debut && !(aa.length && R(J.idAvant(0)))) || (etat.apercu && E.etape === 0 && !ui.avantPasse))) return {
       ecran: 'contexte', titre: X.t, sansBandeau: true,
       guide: esc(X.jeanne || ''),
-      h: `<div class="contexte"><figure class="contexte-carte">${carteQuebec()}
-          <figcaption class="avert avert--court">${esc(X.legende || '')}</figcaption></figure>
+      h: `<div class="contexte">${X.sansCarte ? '' : `<figure class="contexte-carte">${carteQuebec()}
+          <figcaption class="avert avert--court">${esc(X.legende || '')}</figcaption></figure>`}
         <ul class="contexte-l">${(X.lignes || []).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-        ${refSource({ s: X.s })}</div>`,
+        ${X.s ? refSource({ s: X.s }) : ''}</div>`,
       btn: X.bouton || 'Continuer', peut: true, hint: ''
     };
     // La question du jeu, AVANT l'arrivée (Playtest 2) : lue à voix haute, en équipe, puis on entre.
@@ -243,22 +249,22 @@ export const ECRANS = {
       };
     }
     return {
-      guide: `Bienvenue à Forillon ! <b>Ici, tout est réel</b> : le territoire, les chiffres, les documents. Il n'y a que moi
+      guide: c.textes?.arriveeGuide || `Bienvenue à Forillon ! <b>Ici, tout est réel</b> : le territoire, les chiffres, les documents. Il n'y a que moi
         d'inventée. Votre équipe va tracer la limite d'un parc. <b>D'abord, écrivez une hypothèse.</b>`,
       // la question tout de suite sous la mission : c'est ce qu'il y a à faire ; le reste se lit après.
-      h: `<p class="serif lead">En 1970, le gouvernement a tracé une ligne sur ce territoire. À l'intérieur :
-          un parc national. À l'extérieur : la vie continue.</p>
+      h: `<p class="serif lead">${c.textes?.arriveeLead ? esc(c.textes.arriveeLead) : `En 1970, le gouvernement a tracé une ligne sur ce territoire. À l'intérieur :
+          un parc national. À l'extérieur : la vie continue.`}</p>
         ${blocQuestions('arrivee')}
         ${IMAGES ? '' : `<img class="banniere" src="${IMAGE_TEMPORAIRE}" alt="" width="306" height="175">`}
         <p class="serif lead" style="margin-top:22px">Vous n'êtes pas des camps qui s'affrontent.
           Vous êtes <b>une équipe</b>. Vous avez la même question devant vous.</p>
         <div class="paires">
-          <div class="paire"><span class="v">7</span><span class="k">secteurs réels à zoner</span></div>
+          <div class="paire"><span class="v">${c.secteurs.length}</span><span class="k">secteurs réels à zoner</span></div>
           <div class="paire"><span class="v">${c.documents.length}</span><span class="k">documents, dont ${lettres(horsSujet(c))} qui ne servent pas</span></div>
           <div class="paire"><span class="v">1</span><span class="k">ligne à tracer : la vôtre</span></div>
         </div>
-        <p class="avert">Le lieu est réel : le parc national Forillon, en Gaspésie, créé le 8 juin 1970,
-          sur Gespe'gewa'gi. La limite que vous tracerez est la vôtre.</p>
+        <p class="avert">${c.textes?.arriveeAvert ? esc(c.textes.arriveeAvert) : `Le lieu est réel : le parc national Forillon, en Gaspésie, créé le 8 juin 1970,
+          sur Gespe'gewa'gi. La limite que vous tracerez est la vôtre.`}</p>
         ${plusLoin('arrivee')}`,
       carnet: [{ t: 'Le parcours', h: `<ol class="parcours">${etapesVisibles().filter((x) => x.id !== 'avis')
         .map((x) => `<li><span>${esc(x.t)}</span></li>`).join('')}</ol>
@@ -280,12 +286,12 @@ export const ECRANS = {
     const trouve = iVu != null && E.releves.includes(iVu);
     const aReperer = r && !trouve ? r.lieu : null;
     const essais = (iVu != null && ui.essais[iVu]) || 0;
-    const nomLieu = (id) => (id === 'gespeg' ? 'Gespe\'gewa\'gi' : c.secteurs.find((s) => s.id === id)?.nom || '');
+    const nomLieu = (id) => (id === 'gespeg' ? c.enquete?.ancestral || 'Gespe\'gewa\'gi' : c.secteurs.find((s) => s.id === id)?.nom || '');
     const qsIci = Rg.questionsVisibles(c, E, 'marche').filter((q) => (r?.sert || []).includes(q.id));
     const tache = !aReperer ? '' : `<div class="reperer" role="group" aria-label="Votre tâche">
         <p class="reperer-t"><span aria-hidden="true">⌖</span> Votre tâche : repérez le lieu sur la carte</p>
         <p>${esc(aReperer.consigne)}</p>
-        ${aReperer.cibles.includes('gespeg') && !E.gespeg ? '<p class="hint">Gespe\'gewa\'gi est masqué : affichez-le, sous la carte.</p>' : ''}
+        ${aReperer.cibles.includes('gespeg') && !E.gespeg ? `<p class="hint">${esc(nomLieu('gespeg'))} est masqué : affichez-le, sous la carte.</p>` : ''}
         ${ui.rate === iVu ? `<p class="reperer-rate" role="status">Pas là. ${esc(essais >= 2 ? `Indice : ${aReperer.indice}` : 'Relisez la tâche, et regardez la flèche du nord.')}</p>` : ''}
       </div>`;
     const carteReleve = r ? `<div class="bloc releve-c${ui.jetonNeuf === iVu ? ' releve-c--trouve' : ''}">${decorReleve(iVu)}<div class="trouve">
@@ -382,30 +388,34 @@ export const ECRANS = {
     const paires = (p) => p.length ? `<div class="paires">${p.map(([v, k]) =>
       `<div class="paire"><span class="v">${esc(v)}</span><span class="k">${esc(k)}</span></div>`).join('')}</div>` : '';
     const b0 = c.bilan[0];
+    const rd = J.releve(c, ligne1970(c, E));   // ce que la vraie ligne fait, comme la ligne de l'équipe
     // après 1970-1975 : « Et les familles, après ? » (le laissez-passer, gardé pour ici : retour d'essai, 22 déc. 2026),
     // puis les autres blocs ; chaque question suit le bloc qui la sert
     const apres = c.bilan.find((b) => b.id === 'apres');
     const suite = [apres, ...c.bilan.slice(1).filter((b) => b !== apres)].filter(Boolean);
     return {
-      guide: `Je ne vais pas vous dire si votre ligne est bonne. <b>Je vais vous montrer ce que la vraie ligne a fait, en 1970.</b>
+      guide: `Je ne vais pas vous dire si votre ligne est bonne. <b>Je vais vous montrer ce que la vraie ligne a fait, en ${annee(c)}.</b>
         Prenez votre temps : c'est le moment le plus dur de la tournée.`,
       h: `<div class="deux-cartes">
           <figure><figcaption>Votre ligne</figcaption>${carte(c, E, { sansLegende: true })}
-            <p class="serif texte">${r.vides.length === nv ? 'Vous videz les six villages, comme en 1970. '
+            <p class="serif texte">${r.vides.length === nv && nv === rd.vides.length ? `Vous videz ${nv > 1 ? `les ${lettres(nv)} villages` : 'le village'}, comme en ${annee(c)}. `
               : r.vides.length ? `Vous videz ${liste(r.vides)}. ` : 'Vous ne videz aucun village. '}${r.gardes.length ? `Vous gardez ${liste(r.gardes)} dans le parc. ` : ''}${
               r.dehors.length ? `Vous laissez ${liste(r.dehors)} hors du parc. ` : ''}Votre corridor : ${esc(r.corridor)}.</p></figure>
-          <figure><figcaption>La ligne de 1970</figcaption>${carte(c, ligne1970(c, E), { sansLegende: true,
-            titre: 'Carte schématique de la ligne de 1970 : les sept secteurs dans le parc, les six villages vidés' })}
-            <p class="serif texte">Les sept secteurs entrent dans le parc. Les six villages sont vidés : 225 familles partent.
-              Le corridor reste continu, puisque tout est protégé.</p></figure>
+          <figure><figcaption>La ligne de ${annee(c)}</figcaption>${carte(c, ligne1970(c, E), { sansLegende: true,
+            titre: c.enquete ? `Carte schématique de la ligne de ${annee(c)} : ${rd.dans} secteurs dans le parc, ${rd.vides.length} villages vidés`
+              : 'Carte schématique de la ligne de 1970 : les sept secteurs dans le parc, les six villages vidés' })}
+            <p class="serif texte">${c.enquete ? `${rd.dans} secteur${rd.dans > 1 ? 's' : ''} sur ${rd.total} dans le parc. ${rd.vides.length
+              ? `Villages vidés : ${liste(rd.vides)}.` : 'Aucun village vidé.'}${c.corridor.length ? ` Corridor : ${esc(rd.corridor)}.` : ''}`
+              : `Les sept secteurs entrent dans le parc. Les six villages sont vidés : 225 familles partent.
+              Le corridor reste continu, puisque tout est protégé.`}</p></figure>
         </div>
         ${legendeComplete(c, E)}
-        <h3 class="sous">De 1970 à 1975</h3>
+        ${(b0.chrono || []).length ? `<h3 class="sous">${esc(b0.chronoTitre || 'De 1970 à 1975')}</h3>` : ''}
         <ol class="chrono">${(b0.chrono || []).map((x) => `<li><span class="chrono-d">${esc(x.d)}</span><span>${esc(x.t)}</span></li>`).join('')}</ol>
-        <h3 class="sous">${esc(b0.t)}</h3>${paires(b0.paires)}<p class="serif texte">${esc(b0.texte)}</p>
+        <h3 class="sous">${esc(b0.t)}</h3>${paires(b0.paires)}<p class="serif texte">${esc(b0.texte)}</p>${c.enquete ? refSource({ s: b0.src }) : ''}
         ${blocQuestions('bilan', (q) => !suite.some((b) => (b.sert || []).includes(q.id)))}
         ${suite.map((b) => `<details class="d-sources d-plus" open><summary>${esc(b.t)}</summary>${paires(b.paires)}
-          <p class="serif texte">${esc(b.texte)}</p>${b.id === 'apres' ? refSource({ s: b.src }) : ''}</details>
+          <p class="serif texte">${esc(b.texte)}</p>${b.id === 'apres' || c.enquete ? refSource({ s: b.src }) : ''}</details>
           ${blocQuestions('bilan', (q) => (b.sert || []).includes(q.id))}`).join('')}
         ${plusLoin('bilan')}`,
       btn: suivante(), peut: ok('bilan'), hint: ok('bilan') ? '' : PAS_FINI

@@ -27,13 +27,13 @@ const DELAI = 3000;
 // chaque Chromebook ; il n'est gardé que là où l'espace enseignant l'a ouvert.
 // En fin de liste : les pages relais, une adresse par onglet de l'espace enseignant.
 const COQUILLE = [
-  './', 'index.html', 'eleve.html', 'enseignant.html', 'dossier.html', 'confidentialite.html', 'ecoles.html', '404.html',
+  './', 'index.html', 'eleve.html', 'enseignant.html', 'dossier.html', 'confidentialite.html', 'ecoles.html', 'enquete.html', '404.html',
   'css/site.css', 'contenu/forillon.json', 'images/temporaire.png',
   'images/forillon-penouille-800.webp', 'images/forillon-penouille-1600.webp', 'images/garde-parc-160.webp',
   'polices/atkinson-hyperlegible-next.woff2', 'polices/atkinson-hyperlegible-next-italique.woff2',
   'polices/atkinson-hyperlegible-mono.woff2', 'polices/OFL.txt',
   'js/aide.js', 'js/carte.js', 'js/config.js', 'js/demo.js', 'js/donnees.js', 'js/dossier.js', 'js/dossierdoc.js',
-  'js/eleve.js', 'js/enseignant.js', 'js/horsligne.js', 'js/imprimer.js', 'js/jeu.js', 'js/local.js', 'js/outils.js',
+  'js/eleve.js', 'js/enquete.js', 'js/enquete/modele.js', 'js/enseignant.js', 'js/horsligne.js', 'js/imprimer.js', 'js/jeu.js', 'js/local.js', 'js/outils.js',
   'js/reglages.js', 'js/seance.js', 'js/secours.js', 'js/theme.js', 'js/version.js',
   'js/enseignant/accueil.js', 'js/enseignant/apres.js', 'js/enseignant/debrief.js', 'js/enseignant/direct.js',
   'js/enseignant/editeur.js', 'js/enseignant/etat.js', 'js/enseignant/observation.js', 'js/enseignant/pfeq.js', 'js/enseignant/preparer.js', 'js/enseignant/rapport.js',

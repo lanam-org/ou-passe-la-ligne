@@ -175,7 +175,11 @@ export function reglagesDuFormat(base, format = 'standard', garder = {}) {
   const questions = {};
   for (const q of base.banque) {
     if (etatStandard(q) === 'fixe') continue;
-    questions[q.id] = q.option ? (options.includes(q.option) ? etatOption(q) : 'off') : f.questions[q.id] || etatStandard(q);
+    // une enquête créée par l'enseignant·e (enquete/modele.js) dit l'état de chacune de ses questions (`defaut`) ;
+    // en version courte, ses facultatives se retirent
+    questions[q.id] = q.option ? (options.includes(q.option) ? etatOption(q) : 'off')
+      : q.defaut ? (format === 'courte' && q.defaut === 'facultative' ? 'off' : q.defaut)
+        : f.questions[q.id] || etatStandard(q);
   }
   return {
     format, miseEnRoute: f.miseEnRoute, minutes: { ...f.minutes }, questions,

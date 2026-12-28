@@ -1956,3 +1956,34 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .carte-qc-v{font-family:var(--f);font-size:13px;font-weight:700;fill:var(--encre);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
 .carte-qc-f{font-family:var(--f);font-size:14px;font-weight:800;fill:var(--encre);paint-order:stroke;stroke:var(--surface);stroke-width:3.5px}
 .contexte-l{margin:0;padding-left:20px;display:grid;gap:10px;font-size:16px;line-height:1.55}
+/* « Créer ma propre enquête » (enquete.html) : le modèle vide, étape par étape ; la carte dessinée d'office à côté */
+.enq-page{max-width:1100px}
+.enq-nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:14.5px}
+.enq-nav a{color:var(--primaire);font-weight:700}
+.enq-sect{scroll-margin-top:90px}
+.enq-champ{margin-top:12px}
+.enq-champ input,.enq-champ textarea,.enq-champ select{font:inherit;font-weight:400;font-size:15.5px;padding:9px 11px;border-radius:var(--r-s);
+  border:1px solid var(--bord);background:var(--surface);color:var(--encre);width:100%}
+.enq-champ textarea{resize:vertical;min-height:64px}
+.enq-champ input:focus,.enq-champ textarea:focus,.enq-champ select:focus{outline:3px solid var(--primaire);outline-offset:1px;border-color:var(--primaire)}
+.enq-champ small{font-weight:400}
+.enq-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px;align-items:end}
+.enq-item,.enq-groupe,.enq-cases{border:1px solid var(--trait);border-radius:var(--r-s);padding:6px 14px 14px;margin:12px 0}
+.enq-item > legend,.enq-groupe > legend,.enq-cases > legend{font-weight:800;padding:0 6px}
+.enq-cases{display:flex;flex-wrap:wrap;gap:6px 16px}
+.enq-case{align-self:center;margin-top:30px}
+.enq-outils{display:flex;justify-content:flex-end;margin-top:10px}
+.enq-carte-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.enq-carte-g{grid-template-columns:1fr}}
+.enq-carte{margin:0;position:sticky;top:96px}
+.enq-carte .carte{width:100%;height:auto}
+.enq-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}
+.enq-chrono{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:0 12px}
+.enq-etat{margin-top:12px;padding:12px 14px;border-radius:var(--r-s);border-left:4px solid var(--eco);background:var(--surface)}
+.enq-etat--pret{border-left-color:var(--env)}
+.enq-etat-t{font-weight:800}
+.enq-etat ul{margin:6px 0 0;padding-left:20px;font-size:14.5px;line-height:1.5}
+.enq-etat summary{cursor:pointer;font-weight:700;color:var(--primaire);margin-top:4px}
+.enq-conseils{color:var(--doux)}
+.enq-import{cursor:pointer}
+.enq-msg{min-height:1.4em;margin-top:6px}

@@ -20,7 +20,7 @@ import { $, esc, typo, messageErreur, validationEnFrancais, icone } from './outi
 import * as J from './jeu.js';
 import * as Rg from './reglages.js';
 import { NOMS_EQUIPES, EMOJIS_EQUIPES, texteRetour, retourDe, rejoindre, cheminSeance, cheminEquipe, normaliserCode, codeValide, expiration, CLE_APERCU } from './seance.js';
-import { etat, ui, page, appliquerReglages, idx, avisActif, etapesVisibles, remettreUi } from './eleve/etat.js';
+import { etat, ui, page, appliquerReglages, idx, avisActif, etapesVisibles, remettreUi, enEnquete } from './eleve/etat.js';
 import { ECRANS, gabarit, rendreFin } from './eleve/ecrans.js';
 import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante } from './eleve/questions.js';
 import { signalLu, relireAnnonces, dire, direEffet, sansBalises, fermerBravo, annoncer, bravosRecus, rendreSignal } from './eleve/annonces.js';
@@ -159,7 +159,7 @@ function entrerApercu() {
   let lu = null;
   try { lu = JSON.parse(localStorage.getItem(CLE_APERCU) || 'null'); } catch { /* vide : le jeu d'origine */ }
   etat.apercu = true;
-  appliquerReglages(lu?.config || null);
+  appliquerReglages(enEnquete ? null : lu?.config || null);   // une enquête créée : ses questions, sans les réglages de Forillon
   const E = J.nouvelEtat(etat.c, 'Aperçu', 'apercu');
   E.atteinte = etat.c.etapes.length - 1;
   const etape = Number(params.get('etape'));   // depuis le détail d'une équipe : l'étape où elle se trouve
@@ -167,8 +167,9 @@ function entrerApercu() {
   Object.assign(etat, { code: null, idEq: 'apercu', E, S: { etat: 'ouverte', config: lu?.config || null, chrono: null } });
   $('#retour-accueil').hidden = true;
   document.body.dataset.ecran = 'jeu';
-  $('#app').innerHTML = `<div class="apercu-bande" role="status"><p><b>Aperçu enseignant·e</b> : le jeu tel que les équipes le
-      voient, avec vos réglages. Rien n'est enregistré. Toutes les étapes sont ouvertes : touchez une case du sentier, en haut, pour y aller.</p>
+  $('#app').innerHTML = `<div class="apercu-bande" role="status"><p>${enEnquete
+      ? `<b>Aperçu de votre enquête</b> : « ${esc(etat.c.enquete?.titre || '')} », le brouillon gardé dans ce navigateur. Rien n'est enregistré.`
+      : '<b>Aperçu enseignant·e</b> : le jeu tel que les équipes le voient, avec vos réglages. Rien n\'est enregistré.'} Toutes les étapes sont ouvertes : touchez une case du sentier, en haut, pour y aller.</p>
       <button class="btn btn--f btn--s" type="button" data-fermer-apercu>${icone('croix')} Fermer l'aperçu</button></div>` + gabarit();
   $('#equipe').textContent = 'Aperçu enseignant·e';
   rendre();
@@ -454,7 +455,7 @@ document.addEventListener('click', async (ev) => {
   if (ev.target.closest('.lien-ou') && journal()) E.compteurs.aideOu += 1;
   if (ev.target.closest('[data-fermer-bravo]')) return fermerBravo();
   // fermer l'onglet de l'aperçu ; si le navigateur refuse, revenir à l'espace enseignant
-  if (ev.target.closest('[data-fermer-apercu]')) { window.close(); setTimeout(() => { location.href = 'enseignant.html'; }, 300); return; }
+  if (ev.target.closest('[data-fermer-apercu]')) { window.close(); setTimeout(() => { location.href = enEnquete ? 'enquete.html' : 'enseignant.html'; }, 300); return; }
   if (ev.target.closest('[data-imprimer-fin]')) return window.print();
   if (ev.target.closest('[data-quitter-demander]')) { const d = $('#d-quitter'); d.returnValue = ''; return d.showModal(); }
   const al = ev.target.closest('[data-aller]');

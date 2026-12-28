@@ -792,6 +792,45 @@ await prof.emulateMedia({ media: 'screen' });
 await prof.evaluate(() => window.dispatchEvent(new Event('afterprint')));
 dit(!(await prof.evaluate(() => document.body.classList.contains('imprime'))), 'après l’impression, l’écran revient');
 
+// ---------------------------------------------------------------- « Créer ma propre enquête » (lot 3, première version)
+if (MODE === 'local') {
+  const enq = await page(ctxProf, '/enquete.html', 'enquête');
+  await enq.waitForSelector('#enq-etat');
+  dit((await enq.textContent('#enq-etat')).includes('il manque') && await enq.isDisabled('[data-essayer]')
+    && await enq.locator('.enq-sect').count() === 7 && await enq.locator('#enq-carte svg.carte').count() === 1,
+    'créer ma propre enquête : le modèle vide, en sept parties, avec sa carte dessinée d’office ; « Essayer » attend qu’il soit rempli');
+  await auditer(enq, 'enseignant · créer ma propre enquête');
+  await enq.fill('[data-f="secteurs.0.nom"]', 'Hameau d’essai');
+  await enq.waitForTimeout(500);
+  dit((await enq.textContent('#enq-carte')).includes('Hameau d’essai'), 'le nom d’un secteur s’écrit aussitôt sur la carte');
+  await enq.setInputFiles('[data-importer]', join(ICI, 'enquete-essai.json'));
+  await enq.waitForFunction(() => document.querySelector('#enq-etat')?.textContent.includes('Prête'));
+  dit(!(await enq.isDisabled('[data-essayer]')) && (await enq.inputValue('[data-f="titre"]')).includes('Enquête d’essai'.replace('’', "'")),
+    'un fichier d’enquête s’importe ; complète, elle est prête à essayer');
+  const [jeu] = await Promise.all([ctxProf.waitForEvent('page'), enq.click('[data-essayer]')]);
+  jeu.on('pageerror', (e) => erreurs.push(`aperçu d’enquête : ${e.message}`));
+  await jeu.waitForSelector('#titre');
+  dit((await jeu.textContent('.apercu-bande')).includes('Aperçu de votre enquête') && (await jeu.textContent('#titre')).includes('Où sommes-nous')
+    && !(await jeu.locator('svg.carte-qc').count()), 'l’enquête s’essaie comme une équipe, dans l’aperçu (sans la carte du Québec)');
+  await jeu.click('[data-etape="3"]'); await jeu.waitForTimeout(150);
+  const txtJeu = await jeu.textContent('#app');
+  dit(await jeu.locator('svg.carte .sect[data-sect]').count() === 5 && txtJeu.includes('Qui peut rester sur un territoire protégé')
+    && !/Forillon|Gespe'gewa'gi|Mi'gmaq/.test(txtJeu), 'son territoire, ses cinq secteurs et sa question remplacent Forillon');
+  await jeu.click('[data-etape="4"]'); await jeu.waitForTimeout(150);
+  dit((await jeu.textContent('#titre')).includes('Découvrir la décision de 1981') && (await jeu.textContent('#app')).includes('La ligne de 1981'),
+    'sa vraie décision se dessine à côté de la ligne de l’équipe');
+  await capture(jeu, '15-enquete-apercu');
+  await auditer(jeu, 'aperçu d’une enquête créée');
+  await jeu.close();
+  const [dlE] = await Promise.all([enq.waitForEvent('download'), enq.click('[data-exporter]')]);
+  const exE = JSON.parse(await readFile(await dlE.path(), 'utf8'));
+  dit(exE.format === 'olp-enquete' && exE.secteurs.length === 5, 'l’enquête s’exporte en fichier, pour la garder ou la partager');
+  await enq.click('[data-vider="demander"]'); await enq.click('[data-vider="oui"]');
+  await enq.waitForFunction(() => document.querySelector('#enq-etat')?.textContent.includes('il manque'));
+  dit(true, '« Recommencer à vide » (confirmé) remet le modèle vide');
+  await enq.close();
+}
+
 // ---------------------------------------------------------------- petit écran
 const ctxPetit = await contexte(400, 820);
 if (MODE === 'local') {

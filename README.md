@@ -13,10 +13,11 @@ démonstration : tout reste dans le navigateur de la personne qui essaie, rien n
 | Page | Pour qui | Ce qu'on y fait |
 |---|---|---|
 | `index.html` | tout le monde | Choisir : équipe ou enseignant·e |
-| `eleve.html` | une équipe, un Chromebook | Entrer le code, choisir un nom d'animal, jouer les 8 étapes : Arriver, Faire le portrait du territoire, Se questionner, Prendre position, Entendre d'autres points de vue, Découvrir la décision de 1970, Agir aujourd'hui, Revenir sur sa démarche |
+| `eleve.html` | une équipe, un Chromebook | Entrer le code, choisir un nom d'animal, jouer les 7 étapes : Arriver (après « Où sommes-nous ? »), Faire le portrait du territoire, Se questionner, Prendre position (le tracé, puis les autres points de vue), Découvrir la décision de 1970, Agir aujourd'hui, Revenir sur sa démarche |
 | `dossier.html` | les élèves, avant la séance | Le dossier élève (le dossier documentaire à lire avant la séance) : le portrait et les documents, sans les surprises ; imprimable |
 | `enseignant.html` | l'enseignant·e | Se connecter (Google, facultatif), retrouver ses séances, en créer une, suivre en direct, afficher le code et son code QR, chrono de classe, envoyer un message, réglages, débrief, questions, dossier documentaire, mesures, rapport imprimable, trousse d'essai (« Démarrer en 5 minutes », grille d'observation) |
 | `confidentialite.html` | tout le monde (parents, écoles, service informatique) | Ce que le site enregistre, pourquoi, où, combien de temps ; la responsable et ses coordonnées ; les droits ; les adresses à autoriser dans le filtre de l'école. Liée en bas de chaque page |
+| `enquete.html` | l'enseignant·e | « Créer ma propre enquête » (première version) : le modèle vide d'une enquête sur un autre territoire protégé, à remplir étape par étape (secteurs, relevés, documents, points de vue, vraie décision) ; sa carte dessinée d'office ; « Essayer comme une équipe » (l'aperçu des équipes joue le brouillon) ; export et import en fichier. Le brouillon reste dans le navigateur. Liée depuis « Plus d'outils » |
 | `ecoles.html` | la direction, la ou le responsable de la vie privée, le service informatique | La fiche pour l'école : les éléments factuels d'une ÉFVP (inventaire des données, cycle de vie, fournisseurs et lieux, sécurité, risques), imprimable. Liée depuis Confidentialité et l'accueil de l'espace enseignant·e |
 
 ## Le dossier documentaire
@@ -40,11 +41,11 @@ Dans l'onglet « Réglages » d'une séance, avant ou pendant la partie (« Appl
 mène à chaque section ; les onglets Questions et Dossier y mènent aussi, ouverts au bon endroit :
 
 - La durée. Trois formats : courte (35 min), standard (50 min, par défaut), deux périodes (100 min, les
-  32 questions, coupure après le tracé) ; ou « Sur mesure » : la durée totale tapée à l'accueil, répartie
+  33 questions, coupure après le dossier) ; ou « Sur mesure » : la durée totale tapée à l'accueil, répartie
   comme le standard, puis l'onglet Réglages s'ouvre pour choisir les questions. Ensuite chaque étape à la
   minute près. En direct, « +5 min », « −5 min » (jusqu'à 1 min) ou « Terminer l'étape maintenant » pour
   l'étape où se trouvent la plupart des équipes.
-- Les questions. Chacune des 32 questions de la banque : requise, facultative ou retirée, trois choix visibles
+- Les questions. Chacune des 33 questions de la banque : requise, facultative ou retirée, trois choix visibles
   (et, sous chaque question de l'onglet Questions, « Rendre facultative ou retirer »). Et jusqu'à
   douze questions ajoutées (écrites en équipe ou orales au débrief). Une équipe déjà plus loin retrouve
   une nouvelle question requise dans « À rattraper ». Une réponse déjà écrite n'est jamais effacée.
@@ -196,7 +197,7 @@ répond ensuite. Chaque question dit « Ce qu'on attend » et « Où chercher »
 choisit sa zone dans le panneau à côté de la carte ; la conséquence vient sous la carte, la question à droite : tout
 se voit d'un seul regard (la page remonte la carte sous la barre du haut au premier geste). La phrase sous
 « Continuer » dit ce qui manque, et mène à la réponse quand c'est elle. Les textes longs s'ouvrent à la demande
-(« Lire » sur chaque document, les douze documents après le verdict, les trois derniers blocs de la décision de 1970).
+(« Lire » sur chaque document, les onze documents après le verdict ; les blocs de la décision de 1970 sont ouverts).
 Les gestes reconnus s'annoncent d'un « Bravo » en jouant ; leur liste attend le retour sur la démarche. Ni compte à
 rebours (sauf si l'enseignant·e l'allume, dans Réglages), ni source, ni lien externe à l'écran des équipes. Le test
 vérifie la règle à chaque étape.
@@ -338,7 +339,7 @@ On peut aussi tout héberger chez Firebase (`firebase deploy`).
 
 | Fichier | Rôle |
 |---|---|
-| `public/contenu/forillon.json` | Tout le contenu du jeu : secteurs, relevés, documents, complications, les 32 questions, le bilan, « Agir aujourd'hui » (ailleurs), les sources |
+| `public/contenu/forillon.json` | Tout le contenu du jeu : secteurs, relevés, documents, complications, les 33 questions, le bilan, « Agir aujourd'hui » (ailleurs), les sources |
 | `public/contenu/guide.json` | Le guide de l'enseignant·e : la réponse attendue et les notes de chaque question. Seul l'espace enseignant·e le charge |
 | `public/js/jeu.js` | Les règles, sans affichage : ce que la ligne protège, les villages, le corridor, les gestes reconnus, les indicateurs |
 | `public/js/reglages.js` | Les formats, les questions posées ou ajoutées, les corrections, le chrono : le contenu « réglé » d'une séance |

@@ -6,11 +6,24 @@
 import { mesure } from '../config.js';
 import { chargerContenu } from '../outils.js';
 import * as Rg from '../reglages.js';
+import { completerModele, versContenu, CLE_ENQUETE } from '../enquete/modele.js';
 
 // Le contenu d'origine, puis le contenu tel que la séance le règle (questions,
 // minutes, corrections). Les réglages arrivent avec la séance et peuvent
 // changer en cours de partie : le contenu est alors recalculé et l'écran redessiné.
-export const base = await chargerContenu();
+// L'aperçu d'une enquête créée par l'enseignant·e (eleve.html?apercu=1&enquete=1) joue son brouillon, gardé dans
+// ce navigateur (enquete.html) : son contenu remplace celui de Forillon.
+export const enEnquete = (() => { const p = new URLSearchParams(location.search); return p.get('apercu') === '1' && p.get('enquete') === '1'; })();
+async function chargerBase() {
+  const forillon = await chargerContenu();
+  if (!enEnquete) return forillon;
+  try {
+    const m = completerModele(JSON.parse(localStorage.getItem(CLE_ENQUETE) || 'null'));
+    if (m) return versContenu(m, forillon);
+  } catch (e) { console.warn('Brouillon d\'enquête illisible : le jeu d\'origine', e); }
+  return forillon;
+}
+export const base = await chargerBase();
 
 export const etat = {
   code: null, idEq: null,   // la séance et l'équipe

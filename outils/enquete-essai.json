@@ -1,0 +1,37 @@
+{
+ "format": "olp-enquete", "version": 1,
+ "titre": "Enquête d'essai (fictive)", "lieu": "le parc du Lac-Essai (fictif)", "region": "dans une région fictive", "annee": "1981", "decideur": "le gouvernement",
+ "question": "Qui peut rester sur un territoire protégé ? (question d'essai)",
+ "contexte": ["Le parc du Lac-Essai est un territoire inventé pour tester le modèle.", "Un parc est un territoire protégé par la loi."],
+ "ancestral": { "nom": "Territoire-Essai", "peuple": "d'une Nation fictive" },
+ "secteurs": [
+  { "id": "s1", "nom": "Hameau-Nord", "habite": true, "fait": "Fait d'essai sur le hameau.", "source": "Source d'essai" },
+  { "id": "s2", "nom": "Les Pins", "habite": false, "fait": "Fait d'essai sur la forêt.", "source": "Source d'essai" },
+  { "id": "s3", "nom": "La Baie", "habite": true, "fait": "Fait d'essai sur la baie.", "source": "Source d'essai" },
+  { "id": "s4", "nom": "Le Plateau", "habite": false, "fait": "Fait d'essai sur le plateau.", "source": "Source d'essai" },
+  { "id": "s5", "nom": "Pointe-Sud", "habite": true, "fait": "Fait d'essai sur la pointe.", "source": "Source d'essai" }
+ ],
+ "corridor": ["s2", "s4"],
+ "releves": [
+  { "titre": "Le nom du territoire", "texte": "Relevé d'essai : le nom qui entoure la carte.", "source": "Source d'essai", "lieu": "ancestral", "consigne": "", "question": "Quel est le nom du territoire ?" },
+  { "titre": "Le hameau", "texte": "Relevé d'essai : des familles vivent au hameau.", "source": "Source d'essai", "lieu": "s1", "consigne": "", "question": "" },
+  { "titre": "La forêt des Pins", "texte": "Relevé d'essai : la forêt relie le parc à l'arrière-pays.", "source": "Source d'essai", "lieu": "s2", "consigne": "", "question": "" }
+ ],
+ "documents": [
+  { "genre": "Statistique", "titre": "Document utile 1", "texte": "Texte d'essai.", "source": "Source d'essai", "utile": true, "verdict": "Utile (essai)." },
+  { "genre": "Témoignage", "titre": "Document utile 2", "texte": "Texte d'essai.", "source": "Source d'essai", "utile": true, "verdict": "Utile (essai)." },
+  { "genre": "Document officiel", "titre": "Document utile 3", "texte": "Texte d'essai.", "source": "Source d'essai", "utile": true, "verdict": "Utile (essai)." },
+  { "genre": "Tableau", "titre": "Document utile 4", "texte": "Texte d'essai.", "source": "Source d'essai", "utile": true, "verdict": "Utile (essai)." },
+  { "genre": "Communiqué", "titre": "Document hors sujet 5", "texte": "Texte d'essai.", "source": "Source d'essai", "utile": false, "verdict": "Hors sujet (essai)." },
+  { "genre": "Statistique", "titre": "Document hors sujet 6", "texte": "Texte d'essai.", "source": "Source d'essai", "utile": false, "verdict": "Hors sujet (essai)." }
+ ],
+ "pointsDeVue": [
+  { "qui": "la forêt", "titre": "Point de vue d'essai 1", "texte": "Texte d'essai <b>sans HTML actif</b>.", "source": "Source d'essai", "consigne": "Regardez le corridor.", "secteurs": ["s2", "s4"], "question": "" },
+  { "qui": "les familles", "titre": "Point de vue d'essai 2", "texte": "Texte d'essai.", "source": "Source d'essai", "consigne": "Regardez les maisons.", "secteurs": ["s1", "s3", "s5"], "question": "Qui vit ici ? (essai)" }
+ ],
+ "decision": { "texte": "Décision d'essai : tout entre dans le parc.", "source": "Source d'essai",
+  "zones": { "s1": "sauvage", "s2": "preservation", "s3": "plein", "s4": "sauvage", "s5": "hors" },
+  "chrono": [{ "date": "Mai 1981", "texte": "Décision d'essai." }] },
+ "depuis": { "titre": "Et depuis ?", "texte": "Suite d'essai.", "source": "Source d'essai" },
+ "questions": { "hypothese": "", "documents": "", "decision": "" }
+}
