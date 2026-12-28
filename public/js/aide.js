@@ -19,10 +19,12 @@
   var BULLES = {
     eleve: [
       ['el-prog', '#prog .sentier', 'Le sentier de vos étapes : votre animal est votre pion. Sous chaque case, un point par question. Touchez une case déjà franchie pour y revenir.'],
-      ['el-releve', '[data-releve]', 'Touchez un relevé pour l’ouvrir.'],
+      ['el-releve', '#carnet [data-releve]', 'Choisissez un relevé : lisez-le, puis trouvez son lieu sur la carte.'],
+      ['el-reperer', '.reperer', 'Votre tâche : touchez le bon lieu sur la carte. Un indice vient si vous ratez.'],
       ['el-rep', '[data-rep]', 'Écrit en équipe, enregistré tout seul.'],
       ['el-envoi', '#etat-envoi', 'Vert : l’enseignant·e a vos réponses.'],
-      ['el-carte', '.trace-choix', 'Un secteur sur la carte, puis sa zone ici.']
+      ['el-carte', '.trace-choix', 'Un secteur sur la carte, puis sa zone ici.'],
+      ['el-pov', '[data-pov-suivant]', 'Les points de vue arrivent un à un, par ce bouton. Celui du bas, lui, change d’étape.']
     ],
     prof: [
       ['en-creer', '#creer', 'Donne le code à mettre au tableau.'],

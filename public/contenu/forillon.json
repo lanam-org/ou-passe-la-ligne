@@ -696,7 +696,8 @@
      "foret"
     ],
     "pourquoi": "Le corridor de votre carte passe par Rivière-Morris et la forêt."
-   }
+   },
+   "jeanne": "La route 132, je la prends chaque matin pour venir travailler. Je n'avais jamais pensé aux animaux qui doivent la traverser."
   },
   {
    "id": "promesse",
@@ -729,7 +730,8 @@
      "rosiers"
     ],
     "pourquoi": "Les visiteurs : aujourd'hui, le parc les accueille entre autres à Penouille, à Grande-Grave et à Cap-des-Rosiers."
-   }
+   },
+   "jeanne": "En 1970, beaucoup de gens d'ici voyaient le parc comme une chance. Des emplois, des visiteurs… Écoutez ce qu'on leur promettait."
   },
   {
    "id": "familles",
@@ -760,7 +762,8 @@
      "ship"
     ],
     "pourquoi": "Les six villages habités en 1970."
-   }
+   },
+   "jeanne": "Celui-là me touche. Derrière chaque maison de votre carte, il y a des noms de famille."
   },
   {
    "id": "gespeg",
@@ -789,7 +792,8 @@
    "touche": {
     "secteurs": [],
     "pourquoi": "Gespe'gewa'gi couvre les sept secteurs, dedans comme dehors. Ce point de vue ne se règle pas en changeant une zone : il change la question."
-   }
+   },
+   "jeanne": "Le dernier point de vue ne se règle pas en changeant une zone. Il change la question."
   }
  ],
  "mentions": {
