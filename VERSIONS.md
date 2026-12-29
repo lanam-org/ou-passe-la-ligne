@@ -8,9 +8,13 @@ une bande « version en cours de développement ». La version s'affiche en bas 
 Une version publiée = une étiquette git `playtest-N`, dont le message est le titre de la version. La version en
 préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l'affiche. Publier : README, « Versions ».
 
-## Playtest 5 · en préparation
+## Playtest 6 · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 4. Ludifier sans score (constat des essais : « on dirait très peu un
+À `…/dev/` seulement : le travail après Playtest 5.
+
+## Playtest 5 — ludifier sans score · 29 décembre 2026
+
+Étiquette `playtest-5`. Ludifier sans score (constat des essais : « on dirait très peu un
 jeu ») ; aucun score, aucun classement, aucune minuterie. Maquettes : les six mécaniques retenues le 28 décembre 2026.
 
 - **La brume sur la carte (étape 2)** : le territoire est dans la brume au départ. Un lieu trouvé la dissipe sur son
