@@ -46,6 +46,8 @@ const uiDepart = () => ({ secteur: null, questionLue: false, avantPasse: false, 
   pose: null, jaugesAvant: null, tamponNeuf: null,
   // avant l'étape 5 : le cadenas des archives (les chiffres des roues, les codes justes au dernier essai, les essais)
   cadenas: null, cadenasOk: null, cadenasEssais: 0, cadenasOuvre: false, cadenasSecoue: false,
+  // le bas du carnet (look RPG) : l'onglet ouvert, « journal » (de quête) ou « sac »
+  carnetOnglet: 'journal',
   // étape 2 : les essais ratés pour repérer le lieu de chaque relevé (un indice après deux), le relevé du dernier raté
   essais: {}, rate: null, contexteVu: false,
   // étape 4 : les encadrés du tracé ouverts ou repliés à la main (sinon : ouverts tant qu'aucun secteur n'est décidé)

@@ -6,6 +6,7 @@
 // un clic (pointer-events: none), et rien ne bouge si l'appareil demande moins d'animations.
 
 import { esc } from '../outils.js';
+import { romain } from './sentier.js';
 
 export const calme = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
@@ -28,9 +29,13 @@ export const carteEntree = (emoji, nom) =>
  * Une nouvelle étape : la presqu'île, où le pion de l'équipe saute jusqu'à sa nouvelle case (sentier.js), puis le
  * numéro, le titre et, dessous, la question du jeu (on la répète tout au long du parcours).
  */
-export const carteEtape = (n, titre, question = '', plateau = '') =>
-  carte(`${plateau}<p class="anim-n">Étape ${esc(n)}</p><p class="anim-t">${esc(titre)}</p>${question
-    ? `<p class="anim-q">${esc(question)}</p>` : ''}`, `anim-carte--etape${plateau ? ' anim-carte--plateau' : ''}`, plateau ? 2100 : question ? 2600 : 1600);
+export const carteEtape = (n, titre, question = '', plateau = '', sobre = '') =>
+  // look RPG (Playtest 6) : une carte de chapitre, sa bannière et son chiffre romain. `sobre` (l'étape 5) : sans
+  // dorure ni pion qui saute, une phrase calme à la place de la question
+  (sobre ? carte(`<p class="anim-n">Chapitre ${romain(n)}</p><p class="anim-t">${esc(titre)}</p><p class="anim-q">${esc(sobre)}</p>`,
+    'anim-carte--etape anim-carte--sobre', 2600)
+    : carte(`${plateau}<p class="anim-n"><span>Chapitre ${romain(n)}</span></p><p class="anim-t">${esc(titre)}</p>${question
+      ? `<p class="anim-q">${esc(question)}</p>` : ''}`, `anim-carte--etape${plateau ? ' anim-carte--plateau' : ''}`, plateau ? 2100 : question ? 2600 : 1600));
 
 /** Des confettis, pour un bravo (couleurs des tuiles de réponse). */
 export function confettis(n = 60) {

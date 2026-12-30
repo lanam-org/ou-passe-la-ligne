@@ -281,6 +281,16 @@ for (let i = 1; i < 6; i++) {
 }
 dit(!(await eleve.locator('svg.carte .brume-s:not(.brume-s--leve)').count()) && (await eleve.textContent('.brume-t')).includes('tout le territoire'),
   'étape 2 : les six lieux trouvés, la brume se lève sur tout le territoire');
+// le look RPG (Playtest 6) : la quête, Jeanne dans sa boîte de dialogue, le journal de quête et le sac de terrain
+dit((await eleve.textContent('#titre .quete-n')).includes('Quête II') && await eleve.locator('.guide #guide-tout').count() === 1
+  && /Quête 2 sur \d/.test(await eleve.textContent('#prog')),
+  'look RPG : la quête II, et Jeanne dans sa boîte de dialogue (« Tout afficher »)');
+dit((await eleve.textContent('#carnet .collecte .objectifs')).includes('6 sur 6'), 'look RPG : le journal de quête coche « Trouver les lieux des relevés » (6 sur 6)');
+await eleve.click('[data-carnet-onglet="sac"]');
+dit(await eleve.locator('#carnet .collecte .sac .sac-o:not(.sac-o--vide)').count() === 6
+  && (await eleve.getAttribute('[data-carnet-onglet="sac"]', 'aria-selected')) === 'true',
+  'look RPG : le sac de terrain contient les six relevés trouvés');
+await eleve.click('[data-carnet-onglet="journal"]');
 dit(!(await eleve.locator('#app a[href^="http"]').count()) && /^Source\s:/.test(await eleve.textContent('#carnet .trouve .ref-src')),
   'étape 2 : la source nommée sous le relevé (retour d’expert, 4 déc.), mais aucun lien externe chez les équipes (ils restent dans le dossier)');
 // la carte est dessinée pour le jeu (pas une image à faire autoriser) : toujours là, qui change avec la ligne

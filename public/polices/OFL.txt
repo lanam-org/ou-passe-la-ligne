@@ -1,3 +1,4 @@
+Copyright 2011 The Alegreya SC Project Authors (https://github.com/huertatipografica/Alegreya-SC)
 Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
 Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono)
 

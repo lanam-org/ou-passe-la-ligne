@@ -14,7 +14,7 @@ import * as Rg from '../reglages.js';
 import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete, blocJauges } from '../carte.js';
 import { aUnBravo, retourDe, texteRetour, EMOJIS_EQUIPES } from '../seance.js';
 import { etat, ui, avisActif, etapesVisibles } from './etat.js';
-import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo, plusLoin, questionsSous } from './questions.js';
+import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo, plusLoin, questionsSous, numeroCarte } from './questions.js';
 import { confettis } from './anime.js';
 import { DECORS } from './decors.js';
 import { carteQuebec } from './quebec.js';
@@ -273,6 +273,41 @@ function brumeTexte(c, b) {
   const n = b.restent.length, t = c.secteurs.length;
   return `<p class="hint brume-t">${n ? `<span aria-hidden="true">☁</span> Encore dans la brume : ${n} secteur${n > 1 ? 's' : ''} sur ${t}. Chaque lieu trouvé la dissipe.`
     : '<span aria-hidden="true">☀</span> La brume s\'est levée : tout le territoire est dévoilé.'}</p>`;
+}
+
+/* ------------------------------------------------------------ le journal de quête (look RPG, Playtest 6) */
+
+/**
+ * Les objectifs de la quête en cours, cochés au fur et à mesure : ce que le jeu demande vraiment pour passer (les
+ * mêmes règles que le bouton du bas), dits comme une liste de quête. Les questions facultatives n'y sont pas.
+ */
+export function objectifsQuete(c, E) {
+  const id = c.etapes[E.etape]?.id;
+  const l = [];
+  const qs = (etapeId) => Rg.questionsVisibles(c, E, etapeId).filter((q) => q.requise)
+    .map((q) => ({ t: q.id === 'F3.4' ? 'Dire pourquoi ces trois documents' : `Répondre à la question ${numeroCarte(q.id)}`, fait: R(q.id) }));
+  if (id === 'arrivee') l.push(...qs('arrivee'));
+  if (id === 'marche') {
+    l.push({ t: c.releves.some((r) => r.lieu) ? 'Trouver les lieux des relevés' : 'Lire les relevés', fait: E.releves.length >= c.releves.length,
+      compte: `${E.releves.length} sur ${c.releves.length}` }, ...qs('marche'));
+  }
+  if (id === 'dossier') {
+    l.push({ t: 'Retenir trois documents', fait: E.docs.length >= 3 || !!E.juge, compte: `${Math.min(E.docs.length, 3)} sur 3` }, ...qs('dossier'),
+      { t: 'Découvrir le verdict', fait: !!E.juge });
+  }
+  if (id === 'trace') {
+    const n = c.secteurs.length, reste = J.aDecider(c, E).length;
+    const pres = c.secteurs.some((s) => E.zones[s.id] === 'preservation');
+    l.push({ t: `Donner une zone aux ${lettres(n)} secteurs`, fait: !reste, compte: `${n - reste} sur ${n}` },
+      { t: 'Au moins un secteur en préservation', fait: pres }, ...qs('trace'),
+      { t: 'Arrêter votre ligne', fait: J.ligneArretee(E) });
+    const nc = c.complications.length, reagis = Array.from({ length: E.comps }, (_, i) => J.reagi(E, i)).filter(Boolean).length;
+    if (J.ligneArretee(E)) l.push({ t: `Entendre les ${lettres(nc)} points de vue, et réagir à chacun`, fait: reagis >= nc, compte: `${reagis} sur ${nc}` });
+  }
+  if (id === 'bilan') { if (c.cadenas) l.push({ t: 'Ouvrir les archives de 1970', fait: !!E.compteurs?.cadenasOuvert }); l.push(...qs('bilan')); }
+  if (id === 'agir') l.push(...qs('agir'));
+  if (id === 'debrief') l.push(...qs('debrief'));
+  return l;
 }
 
 /* ------------------------------------------------------------ le cadenas des archives (Playtest 5) */
@@ -653,7 +688,8 @@ export const gabarit = () => `
         <!-- la garde-parc a un visage (demande d'Ana, 21 déc.) : un portrait provisoire, petit, à côté de sa bulle -->
         <div class="guide guide--portrait"><img class="garde-portrait" src="images/garde-parc-160.webp" alt="" width="64" height="64"><div class="bulle">
           <p class="nom">Jeanne Element <small>· garde-parc (personnage fictif)</small></p>
-          <p id="guide-txt">…</p></div></div>
+          <p id="guide-txt">…</p>
+          <button type="button" class="guide-tout" id="guide-tout" hidden>Tout afficher <span aria-hidden="true">▼</span></button></div></div>
         <div class="scene-c" id="scene"></div>
       </section>
       <div class="pied">
