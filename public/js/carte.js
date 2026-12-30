@@ -28,6 +28,25 @@ const MOTIFS = `<defs>
     <line x1="0" y1="0" x2="0" y2="10" stroke="var(--fort)" stroke-width="3"/></pattern>
 </defs>`;
 
+// La carte du monde (look RPG, Playtest 6) : des vagues dans la mer, un trait de côte dessiné à la main, des arbres dans
+// la forêt, une rose des vents à QUATRE branches (l'étoile à huit pointes est un symbole mi'gmaq : pas sans la Nation),
+// un cartouche. Pour la carte de Forillon seulement (une enquête créée garde la carte simple). Positions inchangées.
+const MONDE = `<defs>
+  <pattern id="m-vagues" width="34" height="20" patternUnits="userSpaceOnUse">
+    <path d="M3,12 q5,-5 10,0 t10,0" fill="none" stroke="var(--vague)" stroke-width="1.2" stroke-linecap="round"/></pattern>
+  <filter id="f-crayon" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</defs>`;
+const COTE = 'M40,108 L140,112 L262,136 L360,176 L428,236 L380,262 L292,292 L150,318 L40,332';
+const ARBRES = 'M170,190 l6,-12 l6,12 Z M190,206 l6,-12 l6,12 Z M226,214 l7,-14 l7,14 Z M246,230 l6,-12 l6,12 Z M270,196 l6,-12 l6,12 Z '
+  + 'M318,216 l6,-12 l6,12 Z M332,196 l6,-12 l6,12 Z M372,214 l6,-12 l6,12 Z M206,242 l6,-12 l6,12 Z M160,238 l6,-12 l6,12 Z M396,226 l5,-10 l5,10 Z';
+const ROSE = `<g class="rose" transform="translate(420,46)" aria-hidden="true">
+    <circle r="18" class="rose-f"/><path d="M0,-15 L3.5,0 L0,15 L-3.5,0 Z" class="rose-ns"/><path d="M-15,0 L0,-3.5 L15,0 L0,3.5 Z" class="rose-eo"/>
+    <path d="M0,-15 L3.5,0 L-3.5,0 Z" class="rose-n"/><text y="-21" text-anchor="middle" class="rose-t">N</text></g>`;
+const CARTOUCHE = `<g class="cartouche" aria-hidden="true"><rect x="6" y="6" width="132" height="36" rx="3"/><rect x="9" y="9" width="126" height="30" rx="2" class="cartouche-i"/>
+    <text x="72" y="22" text-anchor="middle" class="cartouche-t">Presqu'île de Forillon</text>
+    <text x="72" y="33" text-anchor="middle" class="cartouche-s">carte schématique · 1970</text></g>`;
+
 // La brume de l'étape 2 (Playtest 5) : des volutes floues, posées sur les secteurs pas encore dévoilés.
 const BRUME = `<defs>
   <pattern id="m-brume" width="60" height="40" patternUnits="userSpaceOnUse">
@@ -202,6 +221,10 @@ export function carte(c, e, o = {}) {
     </g>`;
   }).join('') : '';
 
+  // le chemin de l'équipe, en pointillés, d'un lieu trouvé à l'autre (look RPG, Playtest 6)
+  const chemin = avecReleves && o.seulsLus && e.releves.length > 1 && !mini
+    ? `<polyline class="chemin-eq" points="${e.releves.map((i) => `${c.releves[i].cx},${c.releves[i].cy}`).join(' ')}" pointer-events="none" aria-hidden="true"/>` : '';
+
   // Le pion de l'équipe (son animal ; un pion dessiné dans l'aperçu), au-dessus du jeton du dernier lieu repéré ; il
   // saute depuis le lieu d'avant (retour d'essai, 21 déc. 2026 : « le pion pourrait voyager sur la carte »)
   const pn = o.pion && c.releves[o.pion.a];
@@ -218,19 +241,24 @@ export function carte(c, e, o = {}) {
   // Une image en lecture seule ; un groupe dès qu'elle contient des secteurs ou des relevés à toucher
   // (une « image » ne peut pas contenir de boutons : les lecteurs d'écran ne les verraient pas).
   const role = cliquable || avecReleves || reperer ? 'group' : 'img';
+  // la carte du monde : la carte de Forillon (pas une enquête créée, qui dessine sa propre carte), pas la mini-carte
+  const monde = !mini && !c.carte;
   const etiquette = o.titre || (neutre ? c.textes?.carteTitre || 'Carte schématique de la presqu\'île de Forillon en 1970 : sept secteurs, six villages habités'
     : `Carte schématique de votre ligne : ${r.dans} secteur${r.dans > 1 ? 's' : ''} sur ${r.total} dans le parc, ${r.vides.length} village${r.vides.length > 1 ? 's' : ''} vidé${r.vides.length > 1 ? 's' : ''}, corridor ${corridor}`);
   const svg = `<svg class="carte${mini ? ' carte--mini' : ''}" viewBox="0 0 460 380" role="${role}" aria-label="${esc(etiquette)}">
-    ${MOTIFS}
+    ${MOTIFS}${monde ? MONDE : ''}
     <rect x="0" y="0" width="460" height="380" fill="var(--mer)"/>
-    <path d="${G.terre || 'M0,96 L40,108 L40,332 L0,344 Z'}" fill="var(--terre)" pointer-events="none"/>
+    ${monde ? '<rect class="vagues" x="0" y="0" width="460" height="380" fill="url(#m-vagues)" pointer-events="none"/>' : ''}
+    <path d="${G.terre || 'M0,96 L40,108 L40,332 L0,344 Z'}" fill="var(--terre)" pointer-events="none" ${monde ? 'filter="url(#f-crayon)"' : ''}/>
+    ${monde ? `<path class="haut-fond" d="${COTE}" pointer-events="none" filter="url(#f-crayon)"/>` : ''}
     ${mini ? '' : G.etiquettes ? G.etiquettes.map((x) => `<text x="${x.x}" y="${x.y}" class="mono" font-size="10" fill="var(--roche)">${esc(x.t)}</text>`).join('')
     : `<text x="22" y="150" class="mono" font-size="9" fill="var(--roche)" text-anchor="middle"
       transform="rotate(-90 22 150)" pointer-events="none">GASPÉSIE</text>
     <text x="230" y="36" class="mono" font-size="10" fill="var(--roche)">GOLFE DU SAINT-LAURENT</text>
     <text x="300" y="366" class="mono" font-size="10" fill="var(--roche)">BAIE DE GASPÉ</text>`}
-    ${zones}${touches}${contour}${trait}${maisons}${brume}${enveloppe}${noms}${pins}${pion}
-    ${mini ? '' : `<g transform="translate(414,36)" aria-hidden="true"><path d="M0,-16 L5,4 L0,0 L-5,4 Z" fill="var(--encre)"/>
+    ${zones}${monde ? `<path class="cote" d="${COTE}" pointer-events="none" filter="url(#f-crayon)"/>` : ''}${monde && neutre
+      ? `<path class="carte-arbres" d="${ARBRES}" pointer-events="none" aria-hidden="true"/>` : ''}${touches}${contour}${trait}${maisons}${brume}${enveloppe}${noms}${chemin}${pins}${pion}
+    ${mini ? '' : monde ? ROSE + CARTOUCHE : `<g transform="translate(414,36)" aria-hidden="true"><path d="M0,-16 L5,4 L0,0 L-5,4 Z" fill="var(--encre)"/>
       <text x="0" y="18" text-anchor="middle" class="mono" font-size="9" fill="var(--doux)">N</text></g>`}
   </svg>`;
 

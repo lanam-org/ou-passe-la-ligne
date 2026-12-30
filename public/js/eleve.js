@@ -21,13 +21,13 @@ import * as J from './jeu.js';
 import * as Rg from './reglages.js';
 import { NOMS_EQUIPES, EMOJIS_EQUIPES, texteRetour, retourDe, rejoindre, cheminSeance, cheminEquipe, normaliserCode, codeValide, expiration, CLE_APERCU } from './seance.js';
 import { etat, ui, page, appliquerReglages, idx, avisActif, etapesVisibles, remettreUi, enEnquete } from './eleve/etat.js';
-import { ECRANS, gabarit, rendreFin } from './eleve/ecrans.js';
+import { ECRANS, gabarit, rendreFin, objectifsQuete } from './eleve/ecrans.js';
 import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante } from './eleve/questions.js';
 import { signalLu, relireAnnonces, dire, direEffet, sansBalises, fermerBravo, annoncer, bravosRecus, rendreSignal } from './eleve/annonces.js';
 import { sauver, sauverTout, remettreEnvoi } from './eleve/envoi.js';
 import { carteEntree, carteEtape, sautiller, calme } from './eleve/anime.js';
-import { son, sceau, monterReglagesEffets } from './eleve/effets.js';
-import { sentier, miniCarte, collecte, comptes } from './eleve/sentier.js';
+import { son, sceau, monterReglagesEffets, objetObtenu } from './eleve/effets.js';
+import { sentier, miniCarte, collecte, comptes, romain, objetsSac } from './eleve/sentier.js';
 
 validationEnFrancais();
 monterReglagesEffets();   // « Sons et curseur », en haut de la page (sons coupés par défaut)
@@ -62,9 +62,19 @@ function accueil(prerempli = '', erreur = '', nomChoisi = '') {   // le nom choi
   document.body.dataset.ecran = 'accueil';
   $('#retour-accueil').hidden = false;   // une erreur de porte ? on revient à l'accueil du site
   $('#quitter').hidden = true;
+  // l'écran titre (look RPG, Playtest 6) : le nom du jeu, la question ; puis « Nouvelle partie »
+  const nQuetes = etat.c.etapes.filter((x) => x.id !== 'avis').length;
   $('#app').innerHTML = typo(`<section class="rejoindre scene">
+    <div class="titre-jeu">
+      <svg class="titre-jeu-d" viewBox="0 0 600 120" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+        <path d="M0,120 L0,62 Q80,50 160,58 Q260,44 340,64 Q430,78 520,96 L600,110 L600,120 Z"/>
+        <path d="M40,64 l7,-16 l7,16 Z M70,60 l6,-14 l6,14 Z M120,58 l7,-16 l7,16 Z M210,54 l6,-14 l6,14 Z M300,60 l7,-16 l7,16 Z" class="titre-jeu-a"/></svg>
+      <p class="titre-jeu-s">${etat.c.enquete ? '' : 'Forillon, 1970 · '}une enquête en ${nQuetes} quêtes</p>
+      <p class="titre-jeu-t">Où passe la ligne ?</p>
+      <p class="titre-jeu-q">${esc(etat.c.question)}</p>
+    </div>
     <div class="scene-c">
-      <h2>Rejoindre la séance</h2>
+      <h2>Nouvelle partie · rejoindre la séance</h2>
       <p class="hint" style="margin-top:6px">Un seul ordinateur par équipe. Pas de prénom, ni ici ni dans vos réponses :
         votre équipe porte le nom d'un animal de Forillon.</p>
       <form id="f-rejoindre" autocomplete="off" novalidate>
@@ -179,6 +189,48 @@ function entrerApercu() {
 
 /* ------------------------------------------------------------ le rendu */
 
+/** Le bas du carnet : le journal de quête (objectifs de la quête en cours) et le sac (look RPG, Playtest 6). */
+const optsCarnet = () => ({ defi: !etat.apercu, objectifs: objectifsQuete(etat.c, etat.E), quete: etat.c.etapes[etat.E.etape], onglet: ui.carnetOnglet });
+
+/**
+ * Jeanne parle comme dans un RPG (Playtest 6) : sa réplique s'écrit mot à mot. Un clic dans la boîte, ou « Tout
+ * afficher », la montre d'un coup. Le lecteur d'écran a tout le texte tout de suite (les mots cachés ne sont qu'à
+ * opacité nulle) ; rien ne s'écrit si l'appareil demande moins d'animations, ni à l'étape 5 (le ton y reste sobre).
+ */
+let guideMinuterie = null;
+function finirGuide() {
+  clearTimeout(guideMinuterie); clearInterval(guideMinuterie);
+  const el = $('#guide-txt');
+  el?.classList.remove('guide-ecrit');
+  el?.querySelectorAll('.mot').forEach((m) => m.classList.add('vu'));
+  const b = $('#guide-tout'); if (b) b.hidden = true;
+}
+function ecrireGuide(el, delai = 0) {
+  finirGuide();
+  const mots = [];
+  const marcher = (n) => {
+    for (const x of [...n.childNodes]) {
+      if (x.nodeType === 3) {
+        const f = document.createDocumentFragment();
+        x.textContent.split(/(\s+)/).forEach((m) => {
+          if (!m) return;
+          if (/^\s+$/.test(m)) { f.append(m); return; }
+          const sp = document.createElement('span'); sp.className = 'mot'; sp.textContent = m; mots.push(sp); f.append(sp);
+        });
+        x.replaceWith(f);
+      } else if (x.nodeType === 1) marcher(x);
+    }
+  };
+  marcher(el);
+  if (!mots.length) return;
+  el.classList.add('guide-ecrit');
+  const b = $('#guide-tout'); if (b) b.hidden = false;
+  let i = 0;
+  guideMinuterie = setTimeout(() => {
+    guideMinuterie = setInterval(() => { if (i < mots.length) mots[i++].classList.add('vu'); else finirGuide(); }, 45);
+  }, delai);
+}
+
 /** Le pion de l'équipe : son animal (dans l'aperçu de l'enseignant·e, un pion dessiné). */
 const pion = () => (etat.apercu ? '' : EMOJIS_EQUIPES[etat.E.nom] || '');
 
@@ -187,7 +239,7 @@ function rendreProg() {
   const { c, E } = etat;
   const vis = etapesVisibles(), e = c.etapes[E.etape];
   $('#prog').innerHTML = `${sentier(c, vis, idx, E, pion())}
-    <div class="prog-l"><span>Étape ${e.n} sur ${vis.length} · <b>${esc(e.t)}</b></span>
+    <div class="prog-l"><span>Quête ${e.n} sur ${vis.length} · <b>${esc(e.t)}</b></span>
       <span>${E.etape < vis.length - 1 ? `Ensuite : ${esc(vis[E.etape + 1].t)}` : 'Dernière étape'}</span></div>`;
 }
 
@@ -203,7 +255,7 @@ function majQuestion(id) {
   });
   rendreProg();
   const z = document.querySelector('#carnet .collecte');
-  if (z) z.outerHTML = typo(collecte(c, E, ui.collecte, { defi: !etat.apercu }));
+  if (z) z.outerHTML = typo(collecte(c, E, ui.collecte, optsCarnet()));
   ui.collecte = comptes(c, E);
 }
 
@@ -234,10 +286,16 @@ function rendre() {
     ? { id: document.activeElement.dataset.rep, a: document.activeElement.selectionStart, b: document.activeElement.selectionEnd } : null;
 
   // « Prendre position » a deux moments (tracer, puis entendre les autres points de vue) : le second titre les nomme
-  $('#titre').innerHTML = esc(v.titre || e.t) + (v.sousTitre ? ` <small class="titre-s">· ${esc(v.sousTitre)}</small>` : '');
+  $('#titre').innerHTML = `<span class="quete-n" aria-hidden="true">Quête ${romain(e.n)}</span><span class="cache-visuel">Quête ${esc(e.n)} : </span>`
+    + esc(v.titre || e.t) + (v.sousTitre ? ` <small class="titre-s">· ${esc(v.sousTitre)}</small>` : '');
   $('#bandeau-q').hidden = !!v.sansBandeau;   // l'écran « La question du jeu » la montre déjà, en grand
   majMinutes();
-  $('#guide-txt').innerHTML = typo(v.guide);
+  // la réplique de Jeanne : elle ne se réécrit que si elle change (un geste qui ne change rien ne la relance pas)
+  const replique = typo(v.guide), gt = $('#guide-txt');
+  if (gt.dataset.brut !== replique) {
+    gt.innerHTML = replique; gt.dataset.brut = replique;
+    if (!calme() && e.id !== 'bilan') ecrireGuide(gt, focusTitre ? 1700 : 0); else finirGuide();
+  }
   $('#scene').innerHTML = typo((e.id === 'avis' ? '' : rattrapage()) + v.h);
   // la carte d'une nouvelle étape rappelle la question du jeu (Playtest 2 : la répéter tout au long du parcours)
   if (focusTitre) {
@@ -246,7 +304,8 @@ function rendre() {
     const pos = (i) => vis.findIndex((x) => idx(x.id) === i);
     const de = pos(venue);
     carteEtape(e.n, e.t, ['debrief', 'avis'].includes(e.id) ? '' : c.question,
-      miniCarte(c, vis.length, de >= 0 ? de : null, pos(E.etape), emoji));
+      miniCarte(c, vis.length, de >= 0 ? de : null, pos(E.etape), emoji),
+      e.id === 'bilan' ? `Ce qui est arrivé en ${c.textes?.annee || '1970'}. Prenez votre temps.` : '');
   }
   else if (actif) {
     const t = document.querySelector(`[data-rep="${CSS.escape(actif.id)}"]`);
@@ -265,7 +324,13 @@ function rendre() {
   // ce que l'équipe a rassemblé (des cases qui se remplissent), au bas du carnet, des relevés au retour sur la démarche
   const blocs = [...(v.carnet || []).map((b) => b.brut ?? `<div class="bloc"><h3>${esc(b.t)}</h3>${b.h}</div>`), mentions];
   if (blocs.some((b) => b.trim()) && ['marche', 'dossier', 'trace', 'debrief'].includes(e.id)) {
-    blocs.push(collecte(c, E, ui.collecte, { defi: !etat.apercu }));
+    blocs.push(collecte(c, E, ui.collecte, optsCarnet()));
+  }
+  // « Objet obtenu » (look RPG, Playtest 6) : ce qui vient d'entrer dans le sac, dit une fois. Jamais à l'étape 5 (le
+  // ton y reste sobre), ni pour le sceau (il a déjà son moment), ni à l'arrivée dans une étape.
+  if (ui.collecte && e.id !== 'bilan' && !focusTitre) {
+    const neufs = objetsSac(c, E, ui.collecte).filter((o) => o.neuf && o.k !== 'sceau');
+    if (neufs.length) objetObtenu(neufs[neufs.length - 1].nom);
   }
   ui.collecte = comptes(c, E);
   ui.jetonNeuf = null;   // le jeton du relevé qu'on vient d'ouvrir s'est retourné une fois
@@ -587,6 +652,17 @@ document.addEventListener('click', async (ev) => {
   }
   // « Entendre le point de vue suivant » : son propre bouton, à côté du point de vue (retours d'essai, 21 et 22 déc. 2026 :
   // le bouton du bas, qui sert aussi à changer d'étape, mêlait les deux)
+  // Jeanne : un clic dans sa boîte (ou « Tout afficher ») montre toute sa réplique (look RPG, Playtest 6)
+  if (ev.target.closest('.guide')) finirGuide();
+  // le bas du carnet : le journal de quête ou le sac (seul ce bloc se redessine ; le focus reste sur l'onglet)
+  const og = ev.target.closest('[data-carnet-onglet]');
+  if (og) {
+    ui.carnetOnglet = og.dataset.carnetOnglet;
+    const z = document.querySelector('#carnet .collecte');
+    if (z) z.outerHTML = typo(collecte(c, E, ui.collecte, optsCarnet()));
+    document.querySelector(`[data-carnet-onglet="${ui.carnetOnglet}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   // Le cadenas des archives (Playtest 5), avant l'étape 5 : des roues, « Essayer d'ouvrir », « Ouvrir sans le code »
   const roue = ev.target.closest('[data-roue]');
   if (roue && ui.cadenas) {

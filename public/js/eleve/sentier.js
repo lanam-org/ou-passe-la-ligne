@@ -11,7 +11,10 @@
 // plateau d'Ecosystem. Le pion est l'animal de l'équipe.
 
 import { esc } from '../outils.js';
-import { aDecider, repondu, questionsAvantApres, idAvant, idApres, apresDemande } from '../jeu.js';
+import { aDecider, repondu, questionsAvantApres, idAvant, idApres, apresDemande, ligneArretee } from '../jeu.js';
+
+/** Les quêtes portent des chiffres romains (look RPG, Playtest 6) ; le texte lu garde les chiffres arabes. */
+export const romain = (n) => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][Number(n)] || String(n);
 
 /** Le pion : l'animal de l'équipe ; à défaut (aperçu), un pion dessiné. */
 const PION_DESSIN = '<svg viewBox="-8 -10 16 20" width="16" height="20" aria-hidden="true"><circle cx="0" cy="-5" r="4.2" fill="currentColor"/>'
@@ -50,14 +53,14 @@ export function sentier(c, vis, idx, E, emoji) {
   const cases = vis.map((x) => {
     const i = idx(x.id);
     const etat = i < E.etape ? 'fait' : i === E.etape ? 'ici' : 'avenir';
-    const dedans = etat === 'fait' ? '✓' : etat === 'ici' ? (emoji || PION_DESSIN) : esc(x.n);
+    const dedans = etat === 'fait' ? '✓' : etat === 'ici' ? (emoji || PION_DESSIN) : romain(x.n);
     const qs = questionsDe(c, E, x.id), rep = qs.filter((id) => repondu(E, id)).length;
     const jetons = qs.length ? `<span class="sentier-q" aria-hidden="true">${qs.map((id) => `<i class="${repondu(E, id) ? 'on' : ''}"></i>`).join('')}</span>` : '';
     const dit = qs.length ? ` ; ${rep} question${qs.length > 1 ? 's' : ''} répondue${rep > 1 ? 's' : ''} sur ${qs.length}` : '';
     return `<button type="button" data-etape="${i}" class="sentier-c sentier-c--${etat}"
       ${etat === 'ici' ? 'aria-current="step"' : ''} ${i > E.atteinte ? 'disabled' : ''}
-      aria-label="Étape ${esc(x.n)} : ${esc(x.t)}${etat === 'fait' ? ' (faite)' : ''}${dit}"
-      title="${esc(x.n)}. ${esc(x.t)}${qs.length ? ` · un point par question : ${rep} sur ${qs.length} répondue${rep > 1 ? 's' : ''}` : ''}">
+      aria-label="Quête ${esc(x.n)} : ${esc(x.t)}${etat === 'fait' ? ' (faite)' : ''}${dit}"
+      title="Quête ${romain(x.n)} · ${esc(x.t)}${qs.length ? ` · un point par question : ${rep} sur ${qs.length} répondue${rep > 1 ? 's' : ''}` : ''}">
       <span aria-hidden="true">${dedans}</span>${jetons}</button>`;
   }).join('');
   return `<div class="sentier" style="--avance:${part.toFixed(3)}">${cases}${PHARE}</div>`;
@@ -123,37 +126,77 @@ export function comptes(c, E) {
     docs: [E.docs.length, 3],
     secteurs: [c.secteurs.length - aDecider(c, E).length, c.secteurs.length],
     pov: [E.comps, c.complications.length],
+    sceau: [ligneArretee(E) ? 1 : 0, 1],
+    cle: [E.compteurs?.cadenasOuvert ? 1 : 0, c.cadenas ? 1 : 0],
     questions: [qs.filter((id) => repondu(E, id)).length, qs.length]
   };
 }
 
-// chaque rangée dit son étape (retour d'essai, 22 déc. 2026 : « documents retenus 0 sur 3 », à l'étape 2, faisait
-// croire à un oubli) ; une rangée d'une étape à venir est grisée et le dit
-const LIGNES = [
-  ['releves', 'Relevés lus', 'marche'],
-  ['docs', 'Documents retenus', 'dossier'],
-  ['secteurs', 'Secteurs décidés', 'trace'],
-  ['pov', 'Points de vue entendus', 'trace'],
-  ['questions', 'Questions répondues', '']
-];
+// Les objets du sac, dessinés au trait (couleur d'écorce) : une page de relevé, un document roulé, une carte de point
+// de vue, le sceau de la ligne, la clé des archives.
+const ICONES = {
+  releve: 'M7,4 L22,4 L26,8 L26,28 L7,28 Z',
+  doc: 'M6,7 Q6,4 9,4 L26,4 L26,25 Q26,28 23,28 L6,28 Z M9,4 Q12,4 12,7 L12,10 L6,10',
+  pov: 'M8,5 L24,5 Q27,5 27,8 L27,25 Q27,28 24,28 L8,28 Q5,28 5,25 L5,8 Q5,5 8,5 Z',
+  sceau: 'M16,3 L19,7 L24,6 L25,11 L29,14 L26,18 L27,23 L22,24 L19,28 L16,25 L13,28 L10,24 L5,23 L6,18 L3,14 L7,11 L8,6 L13,7 Z',
+  cle: 'M5,16 A5,5 0 1 1 15,16 A5,5 0 1 1 5,16 Z M15,14.5 L28,14.5 L28,18 L25,18 L25,21 L22,21 L22,18 L15,18 Z'
+};
 
 /**
- * Le carnet qui se remplit, comme une piste de plateau : une rangée de cases par chose à rassembler. Pas de points :
- * seulement ce qui est fait. Les cases remplies depuis le dernier affichage (`avant`) apparaissent avec un petit saut.
+ * Le sac de terrain (look RPG, Playtest 6) : chaque chose rassemblée y entre comme un objet ; ce qui viendra reste
+ * grisé, sans être dévoilé. `avant` : les compteurs au dernier affichage (les objets neufs sautent une fois).
+ */
+export function objetsSac(c, E, avant = null) {
+  const l = [];
+  const neuf = (k, i) => !!avant && i >= (avant[k]?.[0] ?? Infinity);
+  const ajouter = (k, faits, total, f) => {
+    for (let i = 0; i < total; i++) l.push(i < faits ? { k, ...f(i), neuf: neuf(k, i) } : { k, vide: true });
+  };
+  ajouter('releves', E.releves.length, c.releves.length, (i) => {
+    const r = E.releves[i];
+    return { icone: 'releve', marque: String(r + 1), court: `Relevé ${r + 1}`, nom: `Relevé ${r + 1} · ${c.releves[r].t}` };
+  });
+  ajouter('docs', E.docs.length, 3, (i) => {
+    const d = c.documents.find((x) => x.id === E.docs[i]);
+    return { icone: 'doc', marque: '', court: `Doc. ${String(E.docs[i]).replace(/^d/, '')}`, nom: `Document · ${d ? d.t : E.docs[i]}` };
+  });
+  ajouter('sceau', ligneArretee(E) ? 1 : 0, 1, () => ({ icone: 'sceau', marque: '', court: 'Sceau', nom: 'Le sceau « Ligne arrêtée »' }));
+  ajouter('pov', E.comps, c.complications.length, (i) => ({ icone: 'pov', marque: String(i + 1), court: `P. de vue ${i + 1}`,
+    nom: `Point de vue ${i + 1} · ${c.complications[i].t}` }));
+  if (c.cadenas) ajouter('cle', E.compteurs?.cadenasOuvert ? 1 : 0, 1, () => ({ icone: 'cle', marque: '', court: 'Clé', nom: 'La clé des archives de 1970' }));
+  return l.map((o) => ({ ...o, icone: o.icone || { releves: 'releve', docs: 'doc', pov: 'pov' }[o.k] || o.k }));
+}
+
+/**
+ * Le bas du carnet (look RPG, Playtest 6) : deux onglets, le journal de quête (les objectifs de la quête en cours,
+ * cochés au fur et à mesure) et le sac de terrain. Dessous, toujours : les questions répondues, et le défi de la
+ * classe. Aucun point, aucun classement. `o` : { defi, objectifs: [{ t, fait, compte }], quete: { n, t }, onglet }.
  */
 export function collecte(c, E, avant, o = {}) {
   const k = comptes(c, E);
-  const rangees = LIGNES.map(([id, nom, etapeId]) => {
-    const [fait, total] = k[id];
-    const deja = avant ? avant[id]?.[0] ?? fait : fait;
-    const x = etapeId && c.etapes.find((y) => y.id === etapeId);
-    const plusTard = x && c.etapes.indexOf(x) > E.atteinte;
-    const cs = Array.from({ length: total }, (_, i) => `<i class="${i < fait ? 'on' : ''}${i < fait && i >= deja ? ' neuf' : ''}"></i>`).join('');
-    return `<li class="${fait >= total ? 'complet' : ''}${plusTard ? ' col--plus-tard' : ''}"><span class="col-k">${x ? `<span class="col-e">Étape ${esc(x.n)}</span> ` : ''}${nom}</span>
-      <span class="col-c" aria-hidden="true">${cs}</span><span class="col-n">${plusTard ? 'à venir' : `${fait} sur ${total}`}</span></li>`;
-  }).join('');
-  // le défi de la classe (Playtest 5) : une phrase, sans comparaison ; les barres communes sont à l'écran de la classe
-  return `<div class="bloc collecte"><h3>Ce que vous avez rassemblé</h3><ul class="col-l">${rangees}</ul>
+  const sac = objetsSac(c, E, avant);
+  const n = sac.filter((x) => !x.vide).length;
+  const journal = (o.onglet || 'journal') === 'journal';
+  const [qf, qt] = k.questions, qd = avant ? avant.questions?.[0] ?? qf : qf;
+  const cs = Array.from({ length: qt }, (_, i) => `<i class="${i < qf ? 'on' : ''}${i < qf && i >= qd ? ' neuf' : ''}"></i>`).join('');
+  const objectifs = o.objectifs || [];
+  return `<div class="bloc collecte">
+    <div class="onglets-c" role="tablist" aria-label="Votre carnet">
+      <button type="button" role="tab" id="onglet-journal" data-carnet-onglet="journal" aria-selected="${journal}" aria-controls="panneau-carnet">Journal de quête</button>
+      <button type="button" role="tab" id="onglet-sac" data-carnet-onglet="sac" aria-selected="${!journal}" aria-controls="panneau-carnet">Sac (${n})</button>
+    </div>
+    <div class="panneau-c" id="panneau-carnet" role="tabpanel" aria-labelledby="${journal ? 'onglet-journal' : 'onglet-sac'}">${journal
+      ? `${o.quete ? `<p class="journal-t">Quête ${romain(o.quete.n)} · ${esc(o.quete.t)}</p>` : ''}
+        ${objectifs.length ? `<ul class="objectifs">${objectifs.map((x) => `<li class="${x.fait ? 'fait' : ''}"><span class="obj-c" aria-hidden="true">${x.fait ? '✓' : ''}</span>
+          <span>${esc(x.t)}${x.compte ? ` <small>${esc(x.compte)}</small>` : ''}<span class="cache-visuel">${x.fait ? ' : fait' : ' : à faire'}</span></span></li>`).join('')}</ul>`
+          : '<p class="hint">Rien d\'obligatoire ici : lisez, puis continuez.</p>'}`
+      : `<ul class="sac" aria-label="Le sac : ${n} objet${n > 1 ? 's' : ''}">${sac.map((x) => x.vide
+        ? `<li class="sac-o sac-o--vide" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="${ICONES[x.icone]}"/></svg></li>`
+        : `<li class="sac-o${x.neuf ? ' neuf' : ''}" title="${esc(x.nom)}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${ICONES[x.icone]}"/>${x.marque
+          ? `<text x="16" y="21" text-anchor="middle">${esc(x.marque)}</text>` : ''}</svg><span class="sac-n" aria-hidden="true">${esc(x.court)}</span><span class="cache-visuel">${esc(x.nom)}</span></li>`).join('')}</ul>`}
+    </div>
+    <ul class="col-l"><li class="${qf >= qt ? 'complet' : ''}"><span class="col-k">Questions répondues</span>
+      <span class="col-c" aria-hidden="true">${cs}</span><span class="col-n">${qf} sur ${qt}</span></li></ul>
     ${!o.defi || c.enquete ? '' : `<p class="defi-l"><span aria-hidden="true">✦</span> Vos lieux trouvés, vos points de vue et votre ligne comptent aussi
       pour le défi de toute la classe, sur l'écran de la classe.</p>`}</div>`;
 }

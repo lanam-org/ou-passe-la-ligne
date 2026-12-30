@@ -82,6 +82,26 @@ export function sceau(texte = 'Ligne arrêtée') {
   setTimeout(() => z.remove(), 1900);
 }
 
+/* ------------------------------------------------------------ « Objet obtenu » (look RPG, Playtest 6) */
+
+/**
+ * Ce qui vient d'entrer dans le sac de terrain : une petite plaque en haut à droite, un instant. Décorative (le
+ * lecteur d'écran entend déjà le geste) ; sans mouvement si l'appareil le demande.
+ */
+export function objetObtenu(nom) {
+  document.querySelectorAll('.objet-z').forEach((x) => x.remove());
+  const z = document.createElement('div');
+  z.className = 'objet-z';
+  z.setAttribute('aria-hidden', 'true');
+  const d = document.createElement('div');
+  d.className = 'objet';
+  const t = document.createElement('p'); t.className = 'objet-t'; t.textContent = 'Objet obtenu';
+  const n = document.createElement('p'); n.className = 'objet-n'; n.textContent = nom;
+  d.append(t, n); z.appendChild(d);
+  document.body.appendChild(z);
+  setTimeout(() => z.remove(), 2900);
+}
+
 /* ------------------------------------------------------------ « Sons et curseur », en haut de la page */
 
 // un haut-parleur : avec ses ondes si les sons sont allumés, barré d'une croix s'ils sont coupés

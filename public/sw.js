@@ -32,7 +32,7 @@ const COQUILLE = [
   'images/forillon-penouille-800.webp', 'images/forillon-penouille-1600.webp', 'images/garde-parc-160.webp',
   'images/curseur-fleche.svg', 'images/curseur-main.svg',
   'polices/atkinson-hyperlegible-next.woff2', 'polices/atkinson-hyperlegible-next-italique.woff2',
-  'polices/atkinson-hyperlegible-mono.woff2', 'polices/OFL.txt',
+  'polices/atkinson-hyperlegible-mono.woff2', 'polices/alegreya-sc-800.woff2', 'polices/OFL.txt',
   'js/aide.js', 'js/carte.js', 'js/config.js', 'js/demo.js', 'js/donnees.js', 'js/dossier.js', 'js/dossierdoc.js',
   'js/eleve.js', 'js/enquete.js', 'js/enquete/modele.js', 'js/enseignant.js', 'js/horsligne.js', 'js/imprimer.js', 'js/jeu.js', 'js/local.js', 'js/outils.js',
   'js/reglages.js', 'js/seance.js', 'js/secours.js', 'js/theme.js', 'js/version.js',

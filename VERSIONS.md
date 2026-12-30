@@ -10,7 +10,25 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
 
 ## Playtest 6 · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 5.
+À `…/dev/` seulement : le travail après Playtest 5. Un air de RPG côté équipes (constat d'Ana : « plus moderne que
+RPG ») ; maquettes du 29 décembre 2026. Rien ne change dans les règles du jeu, ni dans les données.
+
+- **Le carnet de terrain** : papier crème, coutures en pointillés, une épaisseur sous chaque bloc. Titres en
+  Alegreya SC (licence libre, servie par le site), texte toujours en Atkinson.
+- **Jeanne dans une boîte de dialogue** : portrait encadré, plaque de nom ; sa réplique s'écrit mot à mot, et
+  « Tout afficher » (ou un clic dans la boîte) la montre d'un coup. Le lecteur d'écran a tout le texte tout de suite.
+- **Les étapes deviennent des quêtes** : « Quête II · Faire le portrait du territoire », le sentier en chiffres
+  romains, « Quête 2 sur 7 ». Côté enseignant·e, rien ne change.
+- **Journal de quête et sac** : le bas du carnet a deux onglets. Le journal coche les objectifs de la quête en cours
+  (les mêmes règles que le bouton du bas) ; le sac reçoit chaque relevé, document, point de vue, le sceau et la clé
+  des archives, avec « Objet obtenu » un instant.
+- **La carte du monde** : vagues, côte dessinée à la main, arbres dans la forêt, rose des vents à quatre branches
+  (l'étoile à huit pointes est un symbole mi'gmaq : pas sans la Nation), cartouche, chemin de l'équipe en pointillés.
+- **Cartes de chapitre et écran titre** : une bannière « Chapitre III » entre les quêtes ; l'entrée devient
+  « Nouvelle partie », les équipes en blasons.
+- **Étape 5 sobre** : ni texte mot à mot, ni « Objet obtenu » ; une carte de chapitre sans dorure.
+- En contraste élevé : ni papier, ni couture, ni vagues, ni arbres. Tout s'arrête si l'appareil demande moins
+  d'animations.
 
 ## Playtest 5 — ludifier sans score · 29 décembre 2026
 

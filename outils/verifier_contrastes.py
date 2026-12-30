@@ -89,6 +89,7 @@ SENS = [  # couleur de sens, et les fonds où elle s'écrit
     ('--gespeg', ['--surface', 'color-mix(in srgb,var(--gespeg) 8%,var(--surface))']),
     ('--roche', ['--mer', '--terre', '--surface']),
     ('--doux', ['--brume']), ('--encre', ['--brume']),   # les noms de la carte dans la brume (étape 2, Playtest 5)
+    ('--ecorce-t', ['--surface', '--fond-2']),   # look RPG (Playtest 6) : « Quête II », les onglets du carnet
     # familles de questions du dossier documentaire (pastilles)
     ('--fam-hab', ['--surface', '--fond']), ('--fam-pro', ['--surface', '--fond']),
     ('--fam-dec', ['--surface', '--fond']), ('--fam-cpt', ['--surface', '--fond']),
@@ -98,6 +99,9 @@ INVERSES = [  # texte clair sur fond foncé
     ('--nuit-txt', '--nuit'), ('#F2C46B', '--nuit'), ('#F2C46B', '--prof-bande'), ('#D9BE88', '--prof-bande'),
     ('#C5D2DA', '--prof-bande'), ('--prof-txt', '--prof-bande'),
     ('--surface', '--primaire'), ('--surface', '--env'),   # chiffres des pastilles de la carte
+    # look RPG (Playtest 6) : Jeanne dans sa boîte de dialogue, sa plaque de nom, « Objet obtenu », les onglets
+    ('--dialogue-txt', '--dialogue'), ('--or', '--dialogue'), ('--plaque-txt', '--plaque'), ('--or', '--plaque'),
+    ('--plaque-txt', '--ecorce'),
 ]
 CONTOURS = [('--bord', '--surface'), ('--bord', '--fond'), ('--bord', '--fond-2')]
 
