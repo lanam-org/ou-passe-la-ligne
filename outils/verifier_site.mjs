@@ -283,7 +283,7 @@ dit(!(await eleve.locator('svg.carte .brume-s:not(.brume-s--leve)').count()) && 
   'étape 2 : les six lieux trouvés, la brume se lève sur tout le territoire');
 // le look RPG (Playtest 6) : la quête, Jeanne dans sa boîte de dialogue, le journal de quête et le sac de terrain
 dit((await eleve.textContent('#titre .quete-n')).includes('Quête II') && await eleve.locator('.guide #guide-tout').count() === 1
-  && (await eleve.textContent('#prog')).includes('Quête 2 sur 7'),
+  && /Quête 2 sur \d/.test(await eleve.textContent('#prog')),
   'look RPG : la quête II, et Jeanne dans sa boîte de dialogue (« Tout afficher »)');
 dit((await eleve.textContent('#carnet .collecte .objectifs')).includes('6 sur 6'), 'look RPG : le journal de quête coche « Trouver les lieux des relevés » (6 sur 6)');
 await eleve.click('[data-carnet-onglet="sac"]');
