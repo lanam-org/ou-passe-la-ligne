@@ -8,9 +8,13 @@ une bande « version en cours de développement ». La version s'affiche en bas 
 Une version publiée = une étiquette git `playtest-N`, dont le message est le titre de la version. La version en
 préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l'affiche. Publier : README, « Versions ».
 
-## Playtest 6 · en préparation
+## Playtest 7 · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 5. Un air de RPG côté équipes (constat d'Ana : « plus moderne que
+À `…/dev/` seulement : le travail après Playtest 6.
+
+## Playtest 6 — un air de RPG · 29 décembre 2026
+
+Étiquette `playtest-6`. Un air de RPG côté équipes (constat d'Ana : « plus moderne que
 RPG ») ; maquettes du 29 décembre 2026. Rien ne change dans les règles du jeu, ni dans les données.
 
 - **Le carnet de terrain** : papier crème, coutures en pointillés, une épaisseur sous chaque bloc. Titres en
