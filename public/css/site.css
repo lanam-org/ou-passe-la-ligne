@@ -2202,6 +2202,17 @@ body[data-espace="eleve"] .garde-portrait{width:68px;height:68px;border-radius:1
 .guide-tout:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .guide-ecrit .mot{opacity:0}
 .guide-ecrit .mot.vu{opacity:1;transition:opacity .12s}
+#guide-txt:focus{outline:none}
+/* répondre à Jeanne (Playtest 7) : deux réponses, en vert (seul le vert se clique) ; aucune n'est mauvaise */
+.guide-choix{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.guide-choix[hidden]{display:none}
+.guide-choix-b{display:flex;gap:10px;align-items:center;text-align:left;min-height:46px;padding:8px 14px;border-radius:10px;
+  border:2px solid rgba(255,255,255,.55);background:var(--primaire);color:var(--sur-primaire);font-weight:700;font-size:16px;line-height:1.3;
+  cursor:pointer;transition:transform .12s ease,background-color .12s ease}
+.guide-choix-b:hover{background:var(--primaire-h);transform:translateX(4px)}
+.guide-choix-b:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+:root[data-theme="contrast"] .guide-choix-b{border-color:#FFFFFF}
+@media print{.guide-choix{display:none}}
 @media (max-width:560px){
   body[data-espace="eleve"] .guide.guide--portrait{grid-template-columns:52px minmax(0,1fr);gap:12px;margin:26px 16px 0}
   body[data-espace="eleve"] .garde-portrait{width:52px;height:52px}
@@ -2257,6 +2268,19 @@ body[data-espace="eleve"] .garde-portrait{width:68px;height:68px;border-radius:1
 .cartouche .cartouche-i{fill:none;stroke:var(--fort);stroke-width:.9}
 .cartouche-t{font-family:var(--f-t);font-weight:800;font-size:10.5px;fill:var(--encre)}
 .cartouche-s{font-family:var(--f);font-size:8.5px;fill:var(--doux)}
+/* la journée avance (Playtest 7) : un voile sous les noms, le soleil ou la lune, le soir des étoiles et des fenêtres */
+.carte .voile{fill:transparent;opacity:0;mix-blend-mode:multiply;transition:opacity .9s ease,fill .9s ease}
+.carte--matin .voile{fill:#F7E6C8;opacity:.3}
+.carte--fin .voile{fill:#E9CFA9;opacity:.24}
+.carte--soir .voile{fill:#5B6785;opacity:.26}
+.carte .etoiles,.carte .lumieres{opacity:0;transition:opacity .9s ease}
+.carte .etoiles{fill:#FBF8EF}.carte .lumieres{fill:#F6D27A;stroke:#8C6A2A;stroke-width:.6}
+.carte--soir .etoiles,.carte--soir .lumieres{opacity:1}
+.astre--soleil{fill:#F2B14C;stroke:#C98A2A;stroke-width:1}
+.astre--couchant{fill:#E39A57;stroke:#B8703A;stroke-width:1}
+.astre--lune{fill:#F1EBDA;stroke:#8C94AC;stroke-width:1}
+:root[data-theme="dark"] .carte .voile,:root[data-theme="contrast"] .carte .voile{opacity:0}
+:root[data-theme="contrast"] .carte :is(.etoiles,.lumieres,.astre){display:none}
 .chemin-eq{fill:none;stroke:var(--ecorce);stroke-width:2.2;stroke-dasharray:1 6;stroke-linecap:round;stroke-linejoin:round}
 :root[data-theme="contrast"] :is(.vagues,.haut-fond,.carte-arbres){display:none}
 :root[data-theme="contrast"] .cote{filter:none}

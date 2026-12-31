@@ -741,6 +741,7 @@
    "s": "Journal Le Soir, 2020 · M. Mimeault, Encyclobec",
    "quoi": "<b>Regardez votre carte : chaque maison barrée est un village que votre ligne vide.</b> Vous pouvez redessiner votre ligne, ou la garder et dire pourquoi.",
    "qui": "les familles",
+   "visage": "serieuse",
    "copie": [
     {
      "q": "Le 22 juillet, on rend public un plan d'expropriation accordant 18 mois aux propriétaires",
@@ -773,6 +774,7 @@
    "s": "Parcs Canada · Nation Micmac de Gespeg et Canada, 2024",
    "quoi": "Ce n'est pas un obstacle de plus sur votre carte : <b>c'est votre question qui était mal posée.</b> « Qui a le droit d'habiter ici » supposait que la réponse commençait en 1970.",
    "qui": "la Nation Mi'gmaq de Gespeg",
+   "visage": "serieuse",
    "copie": [
     {
      "q": "Les Mi'gmaq ont perdu le libre accès à leur territoire.",
@@ -796,6 +798,82 @@
    "jeanne": "Le dernier point de vue ne se règle pas en changeant une zone. Il change la question."
   }
  ],
+ "choix": {
+  "marche": {
+   "q": "Bienvenue sur le terrain ! Ce matin, la brume couvre le territoire. Six relevés à faire : <b>par où commence-t-on la tournée ?</b>",
+   "options": [
+    {
+     "id": "cote",
+     "t": "Par la côte : les villages d'abord.",
+     "r": "Les gens d'abord, alors. Je commence toujours par le nom du territoire, puis on file à Grande-Grave. <b>Vos relevés sont rangés dans cet ordre, à droite : lisez le premier, puis trouvez son lieu sur la carte.</b>",
+     "ordre": [
+      0,
+      1,
+      3,
+      2,
+      4,
+      5
+     ]
+    },
+    {
+     "id": "foret",
+     "t": "Par la forêt : les traces d'animaux.",
+     "r": "Alors on regarde le sol. Je commence toujours par le nom du territoire, puis direction Rivière-Morris. <b>Vos relevés sont rangés dans cet ordre, à droite : lisez le premier, puis trouvez son lieu sur la carte.</b>",
+     "ordre": [
+      0,
+      2,
+      4,
+      5,
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  "dossier": {
+   "q": "Le dossier est épais. <b>Qu'est-ce que vous lisez en premier ?</b>",
+   "options": [
+    {
+     "id": "chiffres",
+     "t": "Les chiffres : combien de gens, combien de maisons.",
+     "r": "D'accord : les chiffres sont en haut. Méfiez-vous quand même, deux documents ne donnent pas le même nombre. <b>Choisissez les trois documents les plus utiles.</b>",
+     "ordre": [
+      "d1",
+      "d2",
+      "d5",
+      "d11"
+     ]
+    },
+    {
+     "id": "voix",
+     "t": "Les voix : ce que racontent les gens et la Nation.",
+     "r": "Bonne idée : une voix dit ce qu'un chiffre tait. Elles sont en haut, les chiffres juste après. <b>Choisissez les trois documents les plus utiles.</b>",
+     "ordre": [
+      "d3",
+      "d14",
+      "d10"
+     ]
+    }
+   ]
+  },
+  "trace": {
+   "q": "Avant de tracer : <b>qu'est-ce que vous voulez regarder en premier ?</b>",
+   "options": [
+    {
+     "id": "nature",
+     "t": "La nature : la forêt et les animaux.",
+     "r": "Alors commencez par la forêt : c'est elle qui relie tout. <b>Elle est ouverte : choisissez sa zone.</b>",
+     "secteur": "foret"
+    },
+    {
+     "id": "familles",
+     "t": "Les familles : les villages.",
+     "r": "Alors commencez par Grande-Grave : des familles y vivent. <b>Le secteur est ouvert : choisissez sa zone.</b>",
+     "secteur": "grave"
+    }
+   ]
+  }
+ },
  "mentions": {
   "releves": {
    "nom": "Relevés complets",

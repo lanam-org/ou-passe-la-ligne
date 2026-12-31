@@ -39,6 +39,8 @@ export function nouvelEtat(c, nom, appareil) {
  *                                   'garde', p: la raison, un code de RAISONS_POV }) ; elle ouvre le point de vue suivant
  *   cadenasRates, cadenasOuvert     Playtest 5 : les essais ratés au cadenas des archives (avant l'étape 5), et comment
  *                                   il s'est ouvert ('code' ou 'sans' : « Ouvrir sans le code », après trois essais)
+ *   choix                           Playtest 7 : la réponse de l'équipe à Jeanne au début des quêtes II, III et IV
+ *                                   ({ marche: 'cote', dossier: 'voix', trace: 'familles' }) ; un code, jamais du texte
  *   premiere                        le temps avant le premier geste, par étape (-1 : aucun geste avant d'en partir)
  *   bulles                          les bulles d'aide vues, le « ? » touché, « Arrêter l'aide »
  *   ligneTrace, lignePdv            la ligne arrêtée, puis celle d'après les quatre points de vue (première fois). Depuis
@@ -50,7 +52,7 @@ export const nouveauxCompteurs = () => ({ retours: 0, sauts: 0, clicsVides: 0, g
   povRelus: 0, docsLus: [], relireDocs: 0, inactif: {}, inactifN: 0, envoyees: [], revisions: {},
   aideOu: 0, aideManque: 0, blocages: {}, sansZone: 0, changeZone: 0, premiere: {},
   bulles: { vues: 0, guide: 0, arret: 0 }, ligneTrace: null, lignePdv: null, reperesRates: 0,
-  reactions: {}, cadenasRates: 0, cadenasOuvert: null, depuis: Date.now() });
+  reactions: {}, cadenasRates: 0, cadenasOuvert: null, choix: {}, depuis: Date.now() });
 
 /**
  * Les compteurs d'une fiche, complétés : une fiche d'avant n'a pas les nouveaux. `depuis` dit quand le journal a
@@ -157,6 +159,28 @@ export function jauges(c, e) {
 export const RAISONS_POV = [['corridor', 'le corridor'], ['familles', 'les familles'], ['region', 'la région'],
   ['gespeg', ''], ['autre', 'autre chose']];
 export const reactionPov = (e, i) => e.compteurs?.reactions?.[i] || null;
+
+/**
+ * Répondre à Jeanne (Playtest 7) : au début des quêtes II, III et IV, l'équipe choisit par où commencer. Aucune
+ * mauvaise réponse : le choix change l'ordre de lecture (les relevés, le dossier) ou le premier secteur ouvert. Le
+ * contenu dit les choix (c.choix) ; une enquête sans choix n'en pose aucun.
+ */
+export const choixFait = (e, etape) => e.compteurs?.choix?.[etape] || null;
+export const optionChoisie = (c, e, etape) => c.choix?.[etape]?.options.find((o) => o.id === choixFait(e, etape)) || null;
+export function choisir(c, e, etape, id) {
+  if (!c.choix?.[etape]?.options.some((o) => o.id === id)) return false;
+  e.compteurs.choix = { ...(e.compteurs.choix || {}), [etape]: id };
+  return true;
+}
+/** Une liste rangée selon un ordre : d'abord ceux que l'ordre nomme (dans son ordre), puis les autres, comme avant. */
+export function ranger(liste, ordre = [], cle = (x) => x) {
+  const rang = (x) => { const i = ordre.indexOf(cle(x)); return i < 0 ? ordre.length : i; };
+  return liste.map((x, i) => [x, i]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).map(([x]) => x);
+}
+/** Les relevés (leurs rangs), dans l'ordre que l'équipe a choisi. */
+export const ordreReleves = (c, e) => ranger(c.releves.map((_, i) => i), optionChoisie(c, e, 'marche')?.ordre);
+/** Les documents du dossier, dans l'ordre que l'équipe a choisi. */
+export const ordreDocs = (c, e, docs = c.documents) => ranger(docs, optionChoisie(c, e, 'dossier')?.ordre, (d) => d.id);
 /** L'équipe a réagi au point de vue i (son choix ET sa raison). */
 export const reagi = (e, i) => !!(reactionPov(e, i)?.r && reactionPov(e, i)?.p);
 

@@ -77,8 +77,11 @@ contenu). À sa place, toujours la même image, `public/images/temporaire.png` (
 place, jamais rognée ni déformée. `images = true` la retire. Test : `node outils/verifier_site.mjs images`.
 
 Deux images sont déjà là (21 décembre 2026) : la photo de l'accueil, la plage de Penouille (Parcs Canada,
-`images/forillon-penouille-800.webp` et `-1600.webp`), et le portrait provisoire de la garde-parc
-(`images/garde-parc-160.webp`), à côté de sa bulle. Le crédit est sur la page « Confidentialité et à propos ».
+`images/forillon-penouille-800.webp` et `-1600.webp`), et les quatre visages de la garde-parc (Playtest 7 :
+`images/jeanne-calme.svg`, `-curieuse`, `-serieuse`, `-contente`), des dessins faits pour le jeu, dans sa boîte de
+dialogue. Pour mettre d'autres dessins (ceux d'Ana) : remplacer ces quatre fichiers, ou changer `VISAGES` dans
+`public/js/eleve/ecrans.js` (et la liste `COQUILLE` de `public/sw.js`). Le crédit est sur la page « Confidentialité
+et à propos ».
 
 La carte n'en dépend plus (Playtest 2) : c'est un schéma dessiné pour le jeu (`public/js/carte.js`), toujours affiché,
 qui change à chaque choix. Un secteur à décider est hachuré ; chaque zone a sa couleur ET son motif ; chaque village

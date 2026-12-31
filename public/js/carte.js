@@ -47,6 +47,16 @@ const CARTOUCHE = `<g class="cartouche" aria-hidden="true"><rect x="6" y="6" wid
     <text x="72" y="22" text-anchor="middle" class="cartouche-t">Presqu'île de Forillon</text>
     <text x="72" y="33" text-anchor="middle" class="cartouche-s">carte schématique · 1970</text></g>`;
 
+// La journée avance (Playtest 7) : le matin aux quêtes I et II, le plein jour aux III et IV, la fin de journée aux V et
+// VI, le soir à la VII. Un voile léger sous les noms (ils gardent leur halo et leur contraste), le soleil près du
+// cartouche ; le soir, la lune, des étoiles sur la mer et une fenêtre allumée dans chaque village habité. Le décor
+// seulement : rien ne change dans les règles. Ni en sombre, ni en contraste élevé (la feuille de style l'éteint).
+export const MOMENTS = { arrivee: 'matin', marche: 'matin', dossier: 'jour', trace: 'jour', bilan: 'fin', agir: 'fin', debrief: 'soir', avis: 'soir' };
+const ETOILES = [[40, 30], [92, 54], [300, 62], [380, 24], [440, 112], [330, 92], [196, 20], [12, 60]];
+const ASTRE = { matin: '<circle class="astre astre--soleil" cx="154" cy="26" r="7"/>', jour: '<circle class="astre astre--soleil" cx="154" cy="22" r="7"/>',
+  fin: '<circle class="astre astre--couchant" cx="154" cy="30" r="7"/>',
+  soir: '<path class="astre astre--lune" d="M157,16 a8,8 0 1,0 0,16 a6,6 0 1,1 0,-16 Z"/>' };
+
 // La brume de l'étape 2 (Playtest 5) : des volutes floues, posées sur les secteurs pas encore dévoilés.
 const BRUME = `<defs>
   <pattern id="m-brume" width="60" height="40" patternUnits="userSpaceOnUse">
@@ -99,7 +109,8 @@ function maison(x, y, etatV) {
  *              sur le jeton du relevé a, qui saute depuis celui du relevé de),
  *              brume: { restent: ids, levees: ids, gespeg: 'reste'|'levee'|null } (étape 2 : les secteurs encore dans
  *              la brume, et ceux où elle se lève à l'instant), pose: { id, avant, etaitDecide } (au tracé : la zone
- *              qu'on vient de poser balaie son secteur, par-dessus l'ancienne) }
+ *              qu'on vient de poser balaie son secteur, par-dessus l'ancienne), moment: 'matin'|'jour'|'fin'|'soir'
+ *              (Playtest 7 : la journée avance avec les quêtes ; la carte du monde seulement) }
  */
 export function carte(c, e, o = {}) {
   const { releves: avecReleves = false, cliquable = false, choisi = null, neutre = false, mini = false, reperer = false } = o;
@@ -243,9 +254,16 @@ export function carte(c, e, o = {}) {
   const role = cliquable || avecReleves || reperer ? 'group' : 'img';
   // la carte du monde : la carte de Forillon (pas une enquête créée, qui dessine sa propre carte), pas la mini-carte
   const monde = !mini && !c.carte;
+  // le moment de la journée (o.moment : matin, jour, fin, soir), sur la carte du monde seulement
+  const moment = monde && ASTRE[o.moment] ? o.moment : null;
+  const journee = !moment ? '' : `<g class="journee" aria-hidden="true" pointer-events="none">
+      <rect class="voile" x="0" y="0" width="460" height="380"/>
+      <g class="etoiles">${ETOILES.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3"/>`).join('')}</g>
+      <g class="lumieres">${c.secteurs.filter((s) => s.habite && place(s) && etatVillage(c, e, s, neutre) !== 'vide')
+        .map((s) => `<rect x="${place(s)[0] - 2}" y="${place(s)[1] + 2}" width="4" height="4" rx=".6"/>`).join('')}</g></g>`;
   const etiquette = o.titre || (neutre ? c.textes?.carteTitre || 'Carte schématique de la presqu\'île de Forillon en 1970 : sept secteurs, six villages habités'
     : `Carte schématique de votre ligne : ${r.dans} secteur${r.dans > 1 ? 's' : ''} sur ${r.total} dans le parc, ${r.vides.length} village${r.vides.length > 1 ? 's' : ''} vidé${r.vides.length > 1 ? 's' : ''}, corridor ${corridor}`);
-  const svg = `<svg class="carte${mini ? ' carte--mini' : ''}" viewBox="0 0 460 380" role="${role}" aria-label="${esc(etiquette)}">
+  const svg = `<svg class="carte${mini ? ' carte--mini' : ''}${moment ? ` carte--${moment}` : ''}" viewBox="0 0 460 380" role="${role}" aria-label="${esc(etiquette)}">
     ${MOTIFS}${monde ? MONDE : ''}
     <rect x="0" y="0" width="460" height="380" fill="var(--mer)"/>
     ${monde ? '<rect class="vagues" x="0" y="0" width="460" height="380" fill="url(#m-vagues)" pointer-events="none"/>' : ''}
@@ -257,8 +275,8 @@ export function carte(c, e, o = {}) {
     <text x="230" y="36" class="mono" font-size="10" fill="var(--roche)">GOLFE DU SAINT-LAURENT</text>
     <text x="300" y="366" class="mono" font-size="10" fill="var(--roche)">BAIE DE GASPÉ</text>`}
     ${zones}${monde ? `<path class="cote" d="${COTE}" pointer-events="none" filter="url(#f-crayon)"/>` : ''}${monde && neutre
-      ? `<path class="carte-arbres" d="${ARBRES}" pointer-events="none" aria-hidden="true"/>` : ''}${touches}${contour}${trait}${maisons}${brume}${enveloppe}${noms}${chemin}${pins}${pion}
-    ${mini ? '' : monde ? ROSE + CARTOUCHE : `<g transform="translate(414,36)" aria-hidden="true"><path d="M0,-16 L5,4 L0,0 L-5,4 Z" fill="var(--encre)"/>
+      ? `<path class="carte-arbres" d="${ARBRES}" pointer-events="none" aria-hidden="true"/>` : ''}${touches}${contour}${trait}${maisons}${brume}${journee}${enveloppe}${noms}${chemin}${pins}${pion}
+    ${mini ? '' : monde ? ROSE + CARTOUCHE + (moment ? `<g aria-hidden="true">${ASTRE[moment]}</g>` : '') : `<g transform="translate(414,36)" aria-hidden="true"><path d="M0,-16 L5,4 L0,0 L-5,4 Z" fill="var(--encre)"/>
       <text x="0" y="18" text-anchor="middle" class="mono" font-size="9" fill="var(--doux)">N</text></g>`}
   </svg>`;
 

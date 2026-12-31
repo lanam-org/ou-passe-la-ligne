@@ -21,7 +21,7 @@ import * as J from './jeu.js';
 import * as Rg from './reglages.js';
 import { NOMS_EQUIPES, EMOJIS_EQUIPES, texteRetour, retourDe, rejoindre, cheminSeance, cheminEquipe, normaliserCode, codeValide, expiration, CLE_APERCU } from './seance.js';
 import { etat, ui, page, appliquerReglages, idx, avisActif, etapesVisibles, remettreUi, enEnquete } from './eleve/etat.js';
-import { ECRANS, gabarit, rendreFin, objectifsQuete } from './eleve/ecrans.js';
+import { ECRANS, gabarit, rendreFin, objectifsQuete, VISAGES } from './eleve/ecrans.js';
 import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante } from './eleve/questions.js';
 import { signalLu, relireAnnonces, dire, direEffet, sansBalises, fermerBravo, annoncer, bravosRecus, rendreSignal } from './eleve/annonces.js';
 import { sauver, sauverTout, remettreEnvoi } from './eleve/envoi.js';
@@ -272,7 +272,7 @@ function rendre() {
   if (ui.rendue !== E.etape) {
     if (ui.rendue !== -1) { window.scrollTo({ top: 0 }); focusTitre = true; }
     ui.rendue = E.etape; ui.secteur = null; ui.povVoir = null;   // une nouvelle étape repart sans secteur choisi
-    ui.secteurTouche = false; ui.secteurDecide = false;
+    ui.secteurTouche = false; ui.secteurDecide = false; ui.choixOuvert = false;
   }
   ui.compNeuf = E.comps > ui.compVu; ui.compVu = E.comps;   // un point de vue qui vient d'arriver se signale, une fois
   const v = ECRANS[e.id]();
@@ -295,6 +295,17 @@ function rendre() {
   if (gt.dataset.brut !== replique) {
     gt.innerHTML = replique; gt.dataset.brut = replique;
     if (!calme() && e.id !== 'bilan') ecrireGuide(gt, focusTitre ? 1700 : 0); else finirGuide();
+  }
+  // son visage (Playtest 7) : il suit la réplique ; sérieux à l'étape 5
+  const visage = VISAGES[v.visage] ? v.visage : e.id === 'bilan' ? 'serieuse' : 'calme';
+  const portrait = $('#garde-portrait');
+  if (portrait && portrait.dataset.v !== visage) { portrait.src = VISAGES[visage]; portrait.dataset.v = visage; }
+  // répondre à Jeanne (Playtest 7) : ses deux réponses, sous sa réplique ; aucune n'est mauvaise
+  const gc = $('#guide-choix');
+  if (gc) {
+    gc.hidden = !v.choix;
+    gc.innerHTML = v.choix ? v.choix.options.map((o) => `<button type="button" class="guide-choix-b" data-choix="${esc(v.choix.etape)}:${esc(o.id)}">
+      <span aria-hidden="true">▶</span> <span>${esc(o.t)}</span></button>`).join('') : '';
   }
   $('#scene').innerHTML = typo((e.id === 'avis' ? '' : rattrapage()) + v.h);
   // la carte d'une nouvelle étape rappelle la question du jeu (Playtest 2 : la répéter tout au long du parcours)
@@ -579,6 +590,19 @@ document.addEventListener('click', async (ev) => {
     const i = Number(et.dataset.etape);
     if (i !== E.etape && i <= E.atteinte) { E.compteurs.sauts += 1; marquerEnvoyees(); J.allerA(c, E, i); sauverTout(); }
     return rendre();
+  }
+  // Répondre à Jeanne (Playtest 7) : le choix est gardé (un code) ; il range les relevés ou le dossier, ou ouvre un
+  // secteur. Le focus va à sa réplique : les boutons disparaissent.
+  const chx = ev.target.closest('[data-choix]');
+  if (chx) {
+    const [et, id] = chx.dataset.choix.split(':');
+    if (!J.choisir(c, E, et, id)) return;
+    const opt = J.optionChoisie(c, E, et);
+    if (opt.secteur) { ui.secteur = opt.secteur; ui.choixOuvert = true; }
+    apres();
+    dire(sansBalises(opt.r));
+    $('#guide-txt')?.focus({ preventScroll: true });
+    return;
   }
   // Étape 2 : un relevé choisi dans la liste (ou son jeton sur la carte) s'ouvre à droite ; il compte comme fait quand
   // l'équipe a repéré son lieu sur la carte (retours d'essai, 21 et 22 déc. 2026 : une tâche par relevé)
