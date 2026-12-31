@@ -11,7 +11,7 @@ import * as donnees from '../donnees.js';
 import { $, esc, typo, IMAGES, IMAGE_TEMPORAIRE } from '../outils.js';
 import * as J from '../jeu.js';
 import * as Rg from '../reglages.js';
-import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete, blocJauges } from '../carte.js';
+import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete, blocJauges, MOMENTS } from '../carte.js';
 import { aUnBravo, retourDe, texteRetour, EMOJIS_EQUIPES } from '../seance.js';
 import { etat, ui, avisActif, etapesVisibles } from './etat.js';
 import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo, plusLoin, questionsSous, numeroCarte } from './questions.js';
@@ -33,6 +33,30 @@ const horsSujet = (c) => c.documents.filter((d) => !d.utile).length;
 // La référence sous chaque affirmation (retour d'expert, 4 déc. 2026) : on prend l'habitude qu'une information a
 // une source. Le nom seulement : les liens restent dans le dossier documentaire.
 const refSource = (x) => (x?.s ? `<p class="ref-src">Source : ${esc(x.s)}</p>` : '');
+
+/**
+ * Les quatre visages de Jeanne (Playtest 7) : le visage suit la réplique, jamais une réponse de l'équipe. Calme par
+ * défaut ; curieuse quand elle pose une question ou une tâche ; contente quand un lieu est trouvé, un cadenas ouvert,
+ * une ligne arrêtée ; sérieuse à l'étape 5 et devant les points de vue durs. Des dessins du projet, à remplacer par
+ * ceux d'Ana (mêmes noms de fichiers).
+ */
+export const VISAGES = { calme: 'images/jeanne-calme.svg', curieuse: 'images/jeanne-curieuse.svg',
+  serieuse: 'images/jeanne-serieuse.svg', contente: 'images/jeanne-contente.svg' };
+
+/**
+ * Répondre à Jeanne (Playtest 7) : au début des quêtes II, III et IV (`quand`), elle pose une question et l'équipe
+ * choisit. Avant le choix : la question et les réponses ; après : sa réplique. Rien si l'enquête n'en a pas.
+ */
+/** Le moment de la journée de l'étape en cours (Playtest 7) : il habille la carte du monde. */
+const momentIci = () => MOMENTS[etat.c.etapes[etat.E?.etape]?.id] || 'jour';
+
+function choixDe(c, E, etape, quand) {
+  const C = c.choix?.[etape];
+  if (!C || !quand) return null;
+  const opt = J.optionChoisie(c, E, etape);
+  if (opt) return { dit: opt.r };
+  return { dit: C.q, pose: { etape, options: C.options.map((o) => ({ id: o.id, t: o.t })) } };
+}
 
 /**
  * Les points de vue, comme des cartes-personnages (l'allure d'un jeu de plateau) : face visible une fois entendus,
@@ -106,7 +130,7 @@ const annee = (c) => c.textes?.annee || '1970';
  * le dernier geste vient de changer : carte, choix, conséquence et (à droite) la question, d'un seul regard.
  */
 const carteEtChoix = (c, E, effet, o = {}) => `<div class="trace-g">
-    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches, pose: ui.pose,
+    <div class="trace-carte">${carte(c, E, { cliquable: true, choisi: ui.secteur, legendeCourte: true, touches: o.touches, pose: ui.pose, moment: momentIci(),
       entre: `<div class="bloc bloc--effet trace-effet">${effet}</div>${blocJauges(c, E, ui.jaugesAvant)}` })}</div>
     <div class="trace-choix">${panneauSecteur(c, E, ui.secteur)}</div>
   </div>`;
@@ -156,8 +180,13 @@ function tracer(c, E) {
   const manque = J.manqueLigne(c, E);
   const reste = J.aDecider(c, E).length;
   const pres = c.secteurs.some((s) => E.zones[s.id] === 'preservation');
+  const ch = choixDe(c, E, 'trace', reste === c.secteurs.length);
+  // le secteur que l'équipe a choisi de regarder d'abord s'ouvre, une fois (même après un rafraîchissement)
+  const opt = J.optionChoisie(c, E, 'trace');
+  if (opt?.secteur && reste === c.secteurs.length && !ui.choixOuvert) { ui.secteur = opt.secteur; ui.choixOuvert = true; }
   return {
-    guide: guideTrace(c, E, reste, pres),
+    guide: ch ? ch.dit : guideTrace(c, E, reste, pres),
+    choix: ch?.pose, visage: ch?.pose ? 'curieuse' : 'calme',
     sousTitre: 'Tracer votre ligne',
     h: encadresTrace(c, E) + carteEtChoix(c, E, effetRecent(c, ui.effet, c.position?.relance)),
     // à droite, sans défiler : ce qu'il faut pour arrêter la ligne, puis la question
@@ -212,6 +241,8 @@ function pointsDeVue(c, E) {
         : aReagir ? `${esc(c.complications[E.comps - 1]?.jeanne || `Point de vue ${E.comps} sur ${n}.`)} <b>Lisez-le, regardez votre carte, puis réagissez :</b> on change notre tracé, ou on le garde, et pourquoi ?`
           : 'Réaction notée. <b>Piochez la carte suivante</b>, à droite.',
     sousTitre: 'Entendre d\'autres points de vue',
+    // contente : la ligne est arrêtée ; sérieuse devant un point de vue dur (le contenu le dit : visage)
+    visage: !E.comps ? 'contente' : aReagir && c.complications[E.comps - 1]?.visage ? c.complications[E.comps - 1].visage : 'calme',
     h: carteEtChoix(c, E, effet ? effetRecent(c, effet) : `<p class="avert">${pv
       ? 'Chaque secteur que vous changez affiche ici ce que ça change.'
       : 'Votre ligne est arrêtée. Elle reste modifiable : chaque point de vue peut vous faire changer d\'avis.'}</p>`,
@@ -358,6 +389,7 @@ function cadenas(c, E) {
   }).join('');
   const sans = (essais >= 3 || etat.apercu) && !ouvre;
   return {
+    visage: ouvre ? 'contente' : 'curieuse',
     guide: ouvre ? 'Le code est juste. <b>Les archives s\'ouvrent…</b>'
       : essais ? `Pas encore. <b>Regardez « Où chercher »</b> sous chaque code qui n'est pas juste : tout est dans les points de vue de l'étape ${nomEtape()}.`
         : `${esc(K.jeanne || '')} <b>Trouvez les trois codes, puis essayez d'ouvrir.</b>`,
@@ -397,7 +429,7 @@ export const ECRANS = {
     };
     // La question du jeu, AVANT l'arrivée (Playtest 2) : lue à voix haute, en équipe, puis on entre.
     if (debut && !ui.questionLue && !(aa.length && R(J.idAvant(0)))) return {
-      ecran: 'question', titre: 'La question du jeu', sansBandeau: true,
+      ecran: 'question', titre: 'La question du jeu', sansBandeau: true, visage: 'curieuse',
       guide: 'Avant de partir, une question. <b>Lisez-la à voix haute, en équipe :</b> tout le jeu sert à y répondre. Moi, je me la pose encore.',
       h: `<div class="grande-q"><p class="grande-q-t">${esc(c.question)}</p>
         <p class="hint">Elle reviendra en haut de l'écran, à chaque étape.</p></div>`,
@@ -410,13 +442,14 @@ export const ECRANS = {
     if (aa.length && !passe && (debut || (etat.apercu && E.etape === 0))) {
       const fait = J.avantFait(c, E) || etat.apercu;
       return {
-        ecran: 'avant', titre: 'Avant de commencer',
+        ecran: 'avant', titre: 'Avant de commencer', visage: 'curieuse',
         guide: 'Deux hypothèses, <b>avant de jouer.</b> Il n\'y a pas de bonne réponse : écrivez ce que vous pensez maintenant. Je vous reposerai les mêmes questions à la fin… pour voir ce qui a changé.',
         h: aa.map((q, i) => blocQuestion({ id: J.idAvant(i), eleve: q.q, requise: true })).join(''),
         btn: 'Commencer', peut: fait, hint: fait ? '' : 'Écrivez vos deux hypothèses.', lien: false
       };
     }
     return {
+      visage: 'contente',
       guide: c.textes?.arriveeGuide || `Bienvenue à Forillon ! <b>Ici, tout est réel</b> : le territoire, les chiffres, les documents. Il n'y a que moi
         d'inventée. Votre équipe va tracer la limite d'un parc. <b>D'abord, écrivez une hypothèse.</b>`,
       // la question tout de suite sous la mission : c'est ce qu'il y a à faire ; le reste se lit après.
@@ -474,13 +507,18 @@ export const ECRANS = {
     const pionCarte = dernier != null ? { a: dernier, de: ui.jetonNeuf === dernier ? E.releves[E.releves.length - 2] ?? null : dernier } : null;
     const manque = [reste ? `Encore ${reste} relevé${reste > 1 ? 's' : ''} à lire et à repérer` : '', ok('marche') ? '' : 'une question à répondre'].filter(Boolean);
     const brume = brumeMarche(c, E, ui.jetonNeuf);
+    const ch = choixDe(c, E, 'marche', !E.releves.length && iVu == null);
     return {
-      guide: guideMarche(c, E, r, trouve, aReperer, !!brume),
-      h: carte(c, E, { releves: true, seulsLus: true, neutre: true, jetonNeuf: ui.jetonNeuf, reperer: !!aReperer,
+      guide: ch ? ch.dit : guideMarche(c, E, r, trouve, aReperer, !!brume),
+      choix: ch?.pose,
+      visage: ch?.pose || aReperer ? 'curieuse' : !reste || (trouve && ui.jetonNeuf === iVu) ? 'contente' : 'calme',
+      h: carte(c, E, { releves: true, seulsLus: true, neutre: true, jetonNeuf: ui.jetonNeuf, reperer: !!aReperer, moment: momentIci(),
         brume, entre: brumeTexte(c, brume),
         pion: pionCarte && { ...pionCarte, emoji: etat.apercu ? '' : EMOJIS_EQUIPES[E.nom] || '' } }) + questionsSous('marche'),
       // en haut à droite : la liste des six relevés ; dessous, celui qu'on lit et sa tâche
-      carnet: [{ t: 'Vos relevés', h: `<ol class="releves-l">${c.releves.map((x, i) => {
+      // dans l'ordre que l'équipe a choisi (Playtest 7) ; chaque relevé garde son numéro
+      carnet: [{ t: 'Vos relevés', h: `<ol class="releves-l">${J.ordreReleves(c, E).map((i) => {
+        const x = c.releves[i];
         const lu = E.releves.includes(i);
         return `<li><button type="button" class="lien${i === iVu ? ' lien--ici' : ''}" data-releve="${i}" ${i === iVu ? 'aria-current="true"' : ''}>
           <span class="rl-i${lu ? ' rl-i--fait' : ''}" aria-hidden="true">${lu ? '✓' : i + 1}</span>${lu || i === iVu ? esc(x.t) : `Relevé ${i + 1}`}</button></li>`;
@@ -494,13 +532,15 @@ export const ECRANS = {
   dossier: () => {
     const { c, E, B } = etat;
     const justif = Rg.questionsVisibles(c, E, 'dossier').find((q) => q.id === 'F3.4');
+    const ch = choixDe(c, E, 'dossier', !E.juge && !E.docs.length);
     if (!E.juge) return {
-      guide: E.docs.length === 3 && justif?.requise && !R(justif.id)
+      choix: ch?.pose, visage: ch?.pose ? 'curieuse' : 'calme',
+      guide: ch ? ch.dit : E.docs.length === 3 && justif?.requise && !R(justif.id)
         ? 'Trois choix. <b>Dites-moi pourquoi ceux-là</b>, à droite, avant que je vous montre le verdict.'
         : `Au bureau, maintenant. Mon tiroir déborde : <b>choisissez les trois documents les plus utiles</b> pour répondre à la
           question du jeu. Ouvrez-les avec « Lire ». Certains sont vrais, mais ne servent pas à cette question : ce n'est pas un piège, c'est le métier.`,
       // chaque document tient en deux lignes (sa nature, son titre) ; « Lire » ouvre le reste
-      h: `<div class="docs">${c.documents.map((d) => `<div class="doc-c">
+      h: `<div class="docs">${J.ordreDocs(c, E).map((d) => `<div class="doc-c">
             <button class="doc" data-doc="${d.id}" aria-pressed="${E.docs.includes(d.id)}">
               <span class="doc-k">${esc(d.genre)}</span><span class="doc-t">${esc(d.t)}</span></button>
             <details class="doc-plus" data-lire="${d.id}" ${ui.lus.has(d.id) ? 'open' : ''}><summary>Lire</summary>
@@ -524,6 +564,7 @@ export const ECRANS = {
       ? '<p class="verdict-m"><span aria-hidden="true">✓</span> Bon choix : ce document aide à répondre.</p>'
       : '<p class="verdict-m"><span aria-hidden="true">✗</span> Pas utile pour cette question.</p>';
     return {
+      visage: bons === 3 ? 'contente' : 'calme',
       guide: `${bons === 3 ? 'Trois sur trois ! ' : bons === 2 ? 'Deux sur trois : bien vu. ' : 'Pas facile, ce tri. '}Voici le verdict,
         <b>document par document.</b> ${bons === 3 ? 'Savoir mettre de côté, c\'est la moitié du travail.' : 'Lisez surtout ceux qui étaient utiles : ils vont servir.'}`,
       h: `${justif && R(justif.id) ? `<p class="aa-avant justif-avant"><span class="sur">Avant le verdict, vous aviez écrit :</span> « ${esc(E.reponses[justif.id])} »</p>` : ''}
@@ -568,11 +609,11 @@ export const ECRANS = {
       guide: `Je ne vais pas vous dire si votre ligne est bonne. <b>Je vais vous montrer ce que la vraie ligne a fait, en ${annee(c)}.</b>
         Prenez votre temps : c'est le moment le plus dur de la tournée.`,
       h: `<div class="deux-cartes">
-          <figure><figcaption>Votre ligne</figcaption>${carte(c, E, { sansLegende: true })}
+          <figure><figcaption>Votre ligne</figcaption>${carte(c, E, { sansLegende: true, moment: momentIci() })}
             <p class="serif texte">${r.vides.length === nv && nv === rd.vides.length ? `Vous videz ${nv > 1 ? `les ${lettres(nv)} villages` : 'le village'}, comme en ${annee(c)}. `
               : r.vides.length ? `Vous videz ${liste(r.vides)}. ` : 'Vous ne videz aucun village. '}${r.gardes.length ? `Vous gardez ${liste(r.gardes)} dans le parc. ` : ''}${
               r.dehors.length ? `Vous laissez ${liste(r.dehors)} hors du parc. ` : ''}Votre corridor : ${esc(r.corridor)}.</p></figure>
-          <figure><figcaption>La ligne de ${annee(c)}</figcaption>${carte(c, ligne1970(c, E), { sansLegende: true,
+          <figure><figcaption>La ligne de ${annee(c)}</figcaption>${carte(c, ligne1970(c, E), { sansLegende: true, moment: momentIci(),
             titre: c.enquete ? `Carte schématique de la ligne de ${annee(c)} : ${rd.dans} secteurs dans le parc, ${rd.vides.length} villages vidés`
               : 'Carte schématique de la ligne de 1970 : les sept secteurs dans le parc, les six villages vidés' })}
             <p class="serif texte">${c.enquete ? `${rd.dans} secteur${rd.dans > 1 ? 's' : ''} sur ${rd.total} dans le parc. ${rd.vides.length
@@ -675,8 +716,8 @@ export const ECRANS = {
 };
 
 /**
- * La page de jeu : la question, la scène et la mission, la barre du bas, le carnet. Plus de portrait à côté de la
- * mission (la vignette ne disait rien de ce qu'il faut faire) : la garde-parc est nommée, sa consigne prend la place.
+ * La page de jeu : la question, la scène et Jeanne (sa réplique, son visage, parfois une question à laquelle l'équipe
+ * répond), la barre du bas, le carnet.
  */
 export const gabarit = () => `
   <div class="question" id="bandeau-q"><span class="sur">La question</span><p>${esc(etat.c.question)}</p></div>
@@ -685,10 +726,11 @@ export const gabarit = () => `
       <section class="scene">
         <div class="scene-h"><h2 id="titre" tabindex="-1">…</h2>
           <span class="temps-z" id="temps-z"><span class="hint" id="minutes"></span><span class="temps-barre" aria-hidden="true"><i id="temps-i"></i></span></span></div>
-        <!-- la garde-parc a un visage (demande d'Ana, 21 déc.) : un portrait provisoire, petit, à côté de sa bulle -->
-        <div class="guide guide--portrait"><img class="garde-portrait" src="images/garde-parc-160.webp" alt="" width="64" height="64"><div class="bulle">
+        <!-- Jeanne a quatre visages (Playtest 7) : le portrait suit sa réplique -->
+        <div class="guide guide--portrait"><img class="garde-portrait" id="garde-portrait" src="${VISAGES.calme}" data-v="calme" alt="" width="68" height="68"><div class="bulle">
           <p class="nom">Jeanne Element <small>· garde-parc (personnage fictif)</small></p>
-          <p id="guide-txt">…</p>
+          <p id="guide-txt" tabindex="-1">…</p>
+          <div class="guide-choix" id="guide-choix" role="group" aria-label="Votre réponse à Jeanne" hidden></div>
           <button type="button" class="guide-tout" id="guide-tout" hidden>Tout afficher <span aria-hidden="true">▼</span></button></div></div>
         <div class="scene-c" id="scene"></div>
       </section>
@@ -721,7 +763,7 @@ export function rendreFin() {
     </div></section>
     <section class="scene recap"><div class="scene-c">
       <h2><span class="nom-e" aria-hidden="true">${EMOJIS_EQUIPES[E.nom] || ''}</span> Votre partie, équipe ${esc(E.nom)}</h2>
-      <div class="recap-g"><div>${carte(c, E)}</div><div>${blocReleve(c, E, true)}</div></div>
+      <div class="recap-g"><div>${carte(c, E, { moment: 'soir' })}</div><div>${blocReleve(c, E, true)}</div></div>
       ${bravos.length || E.mentions.length ? `<h3 class="sous">Ce que vous avez fait de bien</h3><div class="mentions">${
         bravos.map((q) => `<div class="mention mention--ens"><span class="mention-i" aria-hidden="true">✦</span>
           <span><b>${esc(texteRetour(retourDe(S, idEq, q.id).k))}</b><span>« ${esc(q.eleve)} »</span></span></div>`).join('')}${

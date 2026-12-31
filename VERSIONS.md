@@ -10,7 +10,18 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
 
 ## Playtest 7 · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 6.
+À `…/dev/` seulement : le travail après Playtest 6 (maquettes « Suite » du 30 décembre 2026 ; Ana : « all »).
+
+- **Jeanne a quatre visages** : calme, curieuse, sérieuse, contente. Le visage suit sa réplique, jamais une réponse de
+  l'équipe ; sérieux à l'étape 5 et devant les points de vue durs. Des dessins faits pour le jeu (le portrait
+  provisoire est retiré), à remplacer par ceux d'Ana : mêmes noms de fichiers.
+- **L'équipe répond à Jeanne** au début des quêtes II, III et IV : par où commencer la tournée (les relevés se
+  rangent), quoi lire d'abord au dossier (les documents se rangent), quoi regarder d'abord au tracé (le secteur
+  s'ouvre). Deux réponses, aucune mauvaise. Une donnée de plus, un code par quête (`compteurs.choix`, colonne
+  `choix_quetes` du CSV).
+- **La journée avance** sur la carte : le matin aux quêtes I et II (le soleil se lève), le plein jour aux III et IV,
+  la fin de journée aux V et VI, le soir à la VII (la lune, des étoiles, une fenêtre allumée dans chaque village
+  habité). Un voile léger, sous les noms ; rien en sombre ni en contraste élevé. Le décor seulement.
 
 ## Playtest 6 — un air de RPG · 29 décembre 2026
 

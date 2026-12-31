@@ -197,8 +197,9 @@ await eleve.click('#suivant');
 await eleve.waitForFunction(() => document.querySelector('#titre')?.textContent.includes('Arriver'));
 dit(await eleve.isVisible('#bandeau-q'), "« Commencer » ouvre l'arrivée ; la question reste rappelée en haut");
 dit((await eleve.textContent('#minutes')) === '' && await eleve.isHidden('.temps-barre'), 'par défaut, aucun compte à rebours chez les équipes (stressant)');
-dit((await eleve.locator('.guide img.garde-portrait').count()) === 1 && !(await eleve.locator('.guide svg').count()),
-  'la mission de l’étape, avec le portrait (provisoire) de la garde-parc à côté');
+dit((await eleve.locator('.guide img#garde-portrait').count()) === 1 && (await eleve.getAttribute('#garde-portrait', 'src')).includes('jeanne-contente')
+  && !(await eleve.locator('.guide svg').count()),
+  'la mission de l’étape, dite par Jeanne ; son visage suit sa réplique (contente à l’arrivée, Playtest 7)');
 
 await prof.waitForSelector('[data-equipe="orignal"]', { timeout: 5000 });
 dit(true, "l'enseignant·e voit l'équipe apparaître en direct");
@@ -254,10 +255,21 @@ dit(await eleve.locator('#carnet [data-releve]').count() === 6 && !(await eleve.
 dit(await eleve.locator('svg.carte .brume .brume-s').count() === 8 && (await eleve.textContent('.brume-t')).includes('7 secteurs sur 7')
   && await eleve.locator('svg.carte .sect-nom--brume').count() === 7,
   'étape 2 : la carte dans la brume (sept secteurs et Gespe’gewa’gi), les noms restent lisibles (Playtest 5)');
+dit(await eleve.locator('svg.carte.carte--matin .journee .voile').count() === 1 && await eleve.locator('svg.carte .astre--soleil').count() === 1,
+  'étape 2 : la journée commence ; le matin, un voile doré sur la carte et le soleil près du cartouche (Playtest 7)');
+// répondre à Jeanne (Playtest 7) : par où commencer la tournée ; la réponse range les relevés
+dit(await eleve.locator('#guide-choix [data-choix]').count() === 2 && (await eleve.textContent('#guide-txt')).includes('par où')
+  && (await eleve.getAttribute('#garde-portrait', 'src')).includes('jeanne-curieuse'),
+  'étape 2 : Jeanne demande par où commencer la tournée ; deux réponses, son visage curieux (Playtest 7)');
+await eleve.click('[data-choix="marche:foret"]'); await eleve.waitForTimeout(80);
+const ordre2 = await eleve.$$eval('#carnet [data-releve]', (l) => l.map((b) => b.dataset.releve).join(''));
+dit(ordre2 === '024513' && await eleve.isHidden('#guide-choix') && (await eleve.textContent('#guide-txt')).includes('Rivière-Morris'),
+  'étape 2 : la réponse range les relevés (la forêt d’abord) et Jeanne y répond ; chaque relevé garde son numéro');
 await eleve.click('#carnet [data-releve="0"]'); await eleve.waitForTimeout(60);
 dit(await eleve.isVisible('#carnet .reperer') && !(await eleve.locator('[data-rep="F2.1"]').count())
   && (await eleve.textContent('#carnet .trouve')).includes('Gespe'),
   'étape 2 : un relevé ouvert se lit à droite, avec sa tâche : repérer son lieu (sa question attend)');
+dit((await eleve.getAttribute('#garde-portrait', 'src')).includes('jeanne-curieuse'), 'étape 2 : une tâche à faire, Jeanne est curieuse');
 dit(await eleve.locator('#carnet .decor svg').count() === 1, 'étape 2 : un décor dessiné en tête du relevé (lot 3)');
 // « Sons et curseur » : les sons coupés par défaut ; le curseur forestier sur la carte seulement, jamais dans les réponses
 const curseurs = await eleve.evaluate(() => [getComputedStyle(document.querySelector('svg.carte')).cursor,
@@ -273,8 +285,8 @@ dit(await eleve.locator('svg.carte .jeton').count() === 1 && await eleve.locator
   && await eleve.locator('.q-sous [data-rep="F2.1"]').count() === 1,
   'étape 2 : le lieu trouvé, le jeton se pose, le pion de l’équipe y saute, et la question arrive sous la carte');
 dit(await eleve.locator('svg.carte .brume-s--leve').count() === 1 && await eleve.locator('svg.carte .brume-s:not(.brume-s--leve)').count() === 7
-  && (await eleve.textContent('#guide-txt')).includes('La brume se lève'),
-  'étape 2 : le lieu trouvé, la brume s’y lève ; elle reste sur les secteurs pas encore trouvés');
+  && (await eleve.textContent('#guide-txt')).includes('La brume se lève') && (await eleve.getAttribute('#garde-portrait', 'src')).includes('jeanne-contente'),
+  'étape 2 : le lieu trouvé, la brume s’y lève (Jeanne est contente) ; elle reste sur les secteurs pas encore trouvés');
 for (let i = 1; i < 6; i++) {
   await eleve.click(`#carnet [data-releve="${i}"]`); await eleve.waitForTimeout(40);
   await eleve.click(`svg.carte [data-reperer="${LIEUX[i]}"]`); await eleve.waitForTimeout(40);
@@ -314,6 +326,11 @@ await auditer(eleve, 'équipe · étape 2, carte et relevé');
 await suivant(eleve);
 
 // ---------------------------------------------------------------- étape 3
+dit(await eleve.locator('#guide-choix [data-choix]').count() === 2,
+  'étape 3 : Jeanne demande ce que l’équipe lit en premier (Playtest 7)');
+await eleve.click('[data-choix="dossier:voix"]'); await eleve.waitForTimeout(80);
+dit((await eleve.getAttribute('.docs .doc >> nth=0', 'data-doc')) === 'd3' && (await eleve.textContent('#guide-txt')).includes('trois documents'),
+  'étape 3 : les voix d’abord : le témoignage passe en tête du dossier ; Jeanne redit la tâche');
 for (const d of ['d2', 'd3', 'd5']) await eleve.click(`[data-doc="${d}"]`);
 dit(await eleve.isDisabled('#suivant') && await eleve.locator('#carnet [data-rep="F3.4"]').count() === 1 && !(await eleve.locator('[data-doc="d6"]').count()),
   'étape 3 : avant le verdict, l’équipe dit pourquoi ces trois documents (le laissez-passer, lui, attend l’étape 5)');
@@ -334,6 +351,11 @@ await suivant(eleve);
 const zoner = async (s, z) => { await eleve.click(`.trace-carte [data-sect="${s}"]`); await eleve.waitForTimeout(60); await eleve.click(`[data-zone="${z}"]`); await eleve.waitForTimeout(60); };
 dit(await eleve.locator('svg.carte .sect[data-sect]').count() === 7 && (await eleve.textContent('.panneau-s')).includes('7 à décider'),
   'étape 4 : sept secteurs à décider, rien n’est zoné d’avance');
+dit(await eleve.locator('svg.carte.carte--jour').count() === 1 && await eleve.locator('#guide-choix [data-choix]').count() === 2,
+  'étape 4 : plein jour sur la carte (aucun voile) ; Jeanne demande ce que l’équipe veut regarder en premier (Playtest 7)');
+await eleve.click('[data-choix="trace:familles"]'); await eleve.waitForTimeout(80);
+dit((await eleve.textContent('.panneau-s')).includes('Grande-Grave') && (await eleve.textContent('#guide-txt')).includes('Grande-Grave'),
+  'étape 4 : « les familles » ouvre Grande-Grave ; la zone reste à choisir');
 dit((await eleve.textContent('.encadre--corridor')).includes('corridor') && (await eleve.textContent('.encadre--regle')).includes('Ce n\'est pas une règle du jeu')
   && (await eleve.textContent('#titre')).includes('Tracer votre ligne'),
   'étape 4 : « Prendre position » commence par le corridor défini et la règle de 1970, en information');
@@ -737,6 +759,9 @@ dit((await eleve.inputValue('[data-rep="F6.1"]')).includes('Tout le territoire')
 const txtBilan = await eleve.textContent('#app');
 dit(txtBilan.includes('Et les familles, après') && txtBilan.includes('laissez-passer') && txtBilan.includes('brûle'),
   'étape 5 : le choc est ici : les maisons brûlées, quarante ans comme visiteurs, le laissez-passer');
+dit((await eleve.getAttribute('#garde-portrait', 'src')).includes('jeanne-serieuse') && await eleve.locator('.deux-cartes svg.carte.carte--fin').count() === 2
+  && !(await eleve.locator('#guide-choix [data-choix]').count()),
+  'étape 5 : Jeanne est sérieuse, aucune question à choix ; la fin de journée sur les deux cartes (Playtest 7)');
 await capture(eleve, '10-bilan');
 await auditer(eleve, 'équipe · étape 5, bilan');
 await suivant(eleve);
@@ -832,8 +857,9 @@ if (MESURE) {
   const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
   dit(csv.split('\n').length === 3 && !/Orignal|Phoque/.test(csv), 'le CSV a une ligne par équipe et aucun nom');
   dit(['av1_acteurs', 'ap1_acteurs', 'secteurs_changes_pdv', 'cadre_spontane', 'inactif_s', 'blocages_arrivee', 'premier_s_marche', 'obs_participe', 'messages_classe',
-    'reperes_rates', 'reactions_pdv', 'reactions_change', 'cadenas_rates', 'cadenas_ouvert']
+    'reperes_rates', 'reactions_pdv', 'reactions_change', 'cadenas_rates', 'cadenas_ouvert', 'choix_quetes']
     .every((k) => csv.includes(`"${k}"`) || csv.split('\n')[0].includes(k)), 'le CSV porte les nouvelles mesures, en nombres');
+  dit(csv.includes('marche:foret|dossier:voix|trace:familles'), 'le CSV dit les réponses à Jeanne, en codes (Playtest 7)');
   await prof.click('[data-onglet="questionnaire"]');
   await prof.waitForTimeout(300);
   dit((await prof.textContent('#prof')).includes('4,0 / 4 (1)'), 'l’enseignant·e voit le résultat du questionnaire');

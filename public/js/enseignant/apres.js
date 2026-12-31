@@ -85,6 +85,8 @@ export function exporterCSV() {
       reactions_pdv: n(Object.keys(k.reactions || {}).sort().map((i) => `${Number(i) + 1}:${k.reactions[i].r || ''}:${k.reactions[i].p || ''}`).join('|')),
       reactions_change: n(Object.values(k.reactions || {}).filter((x) => x?.r === 'change').length),
       cadenas_rates: n(k.cadenasRates || 0), cadenas_ouvert: n(k.cadenasOuvert || ''),
+      // Playtest 7 : la réponse à Jeanne au début des quêtes II, III et IV (un code par quête)
+      choix_quetes: n(['marche', 'dossier', 'trace'].filter((x) => k.choix?.[x]).map((x) => `${x}:${k.choix[x]}`).join('|')),
       bulles_vues: n(k.bulles?.vues || 0), bulles_guide: n(k.bulles?.guide || 0), bulles_arret: n(k.bulles?.arret || 0),
       s_avant: Math.round((e.temps?.avant || 0) / 1000)
     });

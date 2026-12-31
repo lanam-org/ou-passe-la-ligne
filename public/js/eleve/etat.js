@@ -40,6 +40,8 @@ export const etat = {
 // collecte : les compteurs du carnet au dernier affichage (les cases neuves sautent) ; jetonNeuf : le relevé lu à l'instant.
 const uiDepart = () => ({ secteur: null, questionLue: false, avantPasse: false, povVoir: null, effet: null, nouvelles: [], avis: {}, avisEnvoye: false, avisPasse: false,
   secteurTouche: false, secteurDecide: false, ecran: null,
+  // au tracé : le secteur que l'équipe a choisi de regarder d'abord (Playtest 7) s'est ouvert, une fois par étape
+  choixOuvert: false,
   rendue: -1, erreur: '', lus: new Set(), compVu: 0, compNeuf: false, bravos: '{}', releveVu: null,
   rythme: undefined, attend: undefined, finFetee: false, collecte: null, jetonNeuf: null,
   // au tracé : le secteur qui vient de recevoir sa zone, et ce qu'il était avant (la zone le balaie, une fois)

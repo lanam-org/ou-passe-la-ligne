@@ -29,7 +29,8 @@ const DELAI = 3000;
 const COQUILLE = [
   './', 'index.html', 'eleve.html', 'enseignant.html', 'dossier.html', 'confidentialite.html', 'ecoles.html', 'enquete.html', '404.html',
   'css/site.css', 'contenu/forillon.json', 'images/temporaire.png',
-  'images/forillon-penouille-800.webp', 'images/forillon-penouille-1600.webp', 'images/garde-parc-160.webp',
+  'images/forillon-penouille-800.webp', 'images/forillon-penouille-1600.webp',
+  'images/jeanne-calme.svg', 'images/jeanne-curieuse.svg', 'images/jeanne-serieuse.svg', 'images/jeanne-contente.svg',
   'images/curseur-fleche.svg', 'images/curseur-main.svg',
   'polices/atkinson-hyperlegible-next.woff2', 'polices/atkinson-hyperlegible-next-italique.woff2',
   'polices/atkinson-hyperlegible-mono.woff2', 'polices/alegreya-sc-800.woff2', 'polices/OFL.txt',
