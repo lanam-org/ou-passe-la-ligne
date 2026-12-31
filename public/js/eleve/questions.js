@@ -93,8 +93,9 @@ function quandVient(q) {
 }
 
 /**
- * Les questions facultatives de l'étape, à part : « Pour aller plus loin ». Ouvert, mais séparé des questions
- * requises, et elles ne bloquent rien. Vide s'il n'y en a aucune.
+ * Les questions facultatives de l'étape, à part : les « quêtes secondaires » (Playtest 7 ; « Pour aller plus loin »
+ * avant). Ouvert, mais séparé des questions requises, et elles ne bloquent rien. Chacune a un titre court, si le
+ * contenu lui en donne un (q.quete). Vide s'il n'y en a aucune.
  */
 export function plusLoin(etapeId, o = {}) {
   const { c, E } = etat;
@@ -102,16 +103,27 @@ export function plusLoin(etapeId, o = {}) {
   const vues = toutes.filter((q) => Rg.debloquee(q, E, c));
   if (!toutes.length) return '';
   const n = vues.length, reste = toutes.length - n;
-  return `<details class="plus-loin" open><summary>Pour aller plus loin <span class="plus-loin-k">· ${n
-    ? `${n} question${n > 1 ? 's' : ''} facultative${n > 1 ? 's' : ''}` : 'facultatif'}</span></summary>
-    <p class="hint">Si votre équipe a le temps. Ces questions ne bloquent rien.${reste ? ` D'autres arriveront dans l'étape.` : ''}</p>
-    ${vues.map((q) => blocQuestion(q, o)).join('')}</details>`;
+  return `<details class="plus-loin" open><summary><span aria-hidden="true">✦</span> Quêtes secondaires <span class="plus-loin-k">· ${n
+    ? `${n} facultative${n > 1 ? 's' : ''}` : 'facultatif'}</span></summary>
+    <p class="hint">Si votre équipe a le temps : elles ne bloquent rien.${reste ? ` D'autres arriveront dans l'étape.` : ''}</p>
+    ${vues.map((q) => `${q.quete ? `<p class="sq-t${J.repondu(E, q.id) ? ' sq-t--faite' : ''}"><span aria-hidden="true">✦</span> ${esc(q.quete)}${
+      J.repondu(E, q.id) ? ' <small>· faite</small>' : ''}</p>` : ''}${blocQuestion(q, o)}`).join('')}</details>`;
+}
+
+/**
+ * Les quêtes secondaires de l'étape, pour le journal (Playtest 7) : celles déjà arrivées, faites ou pas. Rien de
+ * plus quand elles sont faites : ni point ni récompense.
+ */
+export function quetesSecondaires(etapeId) {
+  const { c, E } = etat;
+  return (c.q?.ecrites || []).filter((q) => q.etape === etapeId && !q.requise && Rg.debloquee(q, E, c))
+    .map((q) => ({ t: q.quete || `Question ${numeroCarte(q.id) || ''}`.trim(), fait: J.repondu(E, q.id) }));
 }
 
 /**
  * Toutes les questions de l'étape sous la carte, toujours au même endroit et dans le même ordre (retours d'essai,
  * 21 et 22 déc. 2026) : une question requise pas encore débloquée garde sa place, et dit ce qui l'amène ; puis
- * « Pour aller plus loin ».
+ * les quêtes secondaires.
  */
 export function questionsSous(etapeId) {
   const { c, E } = etat;

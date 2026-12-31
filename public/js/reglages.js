@@ -313,7 +313,7 @@ export function appliquer(base, reglages) {
     const e = r.questions[q.id];
     q.eleve ||= q.q;
     if (m === 'ecrite' && (e === 'requise' || e === 'facultative'))
-      ecrites.push({ id: q.id, etape, eleve: q.eleve, attendu: q.attendu, reponse: q.reponse, sources: q.sources, requise: e === 'requise' });
+      ecrites.push({ id: q.id, etape, eleve: q.eleve, attendu: q.attendu, reponse: q.reponse, sources: q.sources, requise: e === 'requise', quete: q.quete });
     if (m === 'orale' && e === 'on') orales.push({ id: q.id, eleve: q.eleve, reponse: q.reponse, sources: q.sources });
   }
   for (const a of r.ajouts || []) {

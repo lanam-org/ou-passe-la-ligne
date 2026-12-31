@@ -221,8 +221,9 @@ export function carte(c, e, o = {}) {
   const pins = avecReleves ? c.releves.map((a, i) => {
     const vu = e.releves.includes(i);
     if (o.seulsLus && !vu) return '';   // à l'étape 2, un jeton se pose quand l'équipe a trouvé le lieu
-    return `<g class="pin jeton${vu ? ' jeton--lu' : ''}${o.jetonNeuf === i ? ' jeton--neuf' : ''}" data-releve="${i}" role="button" tabindex="0" aria-pressed="${vu}"
-      aria-label="Relevé ${i + 1}${vu ? ` (lu) : ${esc(a.t)}` : ''}"><title>Relevé ${i + 1}${vu ? ` : ${esc(a.t)}` : ''}</title>
+    // o.inertes : des jetons à regarder seulement (l'épilogue rejoue le chemin ; rien à toucher)
+    return `<g class="pin jeton${vu ? ' jeton--lu' : ''}${o.jetonNeuf === i ? ' jeton--neuf' : ''}" ${o.inertes ? 'aria-hidden="true" pointer-events="none"'
+      : `data-releve="${i}" role="button" tabindex="0" aria-pressed="${vu}" aria-label="Relevé ${i + 1}${vu ? ` (lu) : ${esc(a.t)}` : ''}"`}><title>Relevé ${i + 1}${vu ? ` : ${esc(a.t)}` : ''}</title>
       <circle class="jeton-ep" cx="${a.cx}" cy="${a.cy + 3}" r="16"/>
       <circle class="jeton-f" cx="${a.cx}" cy="${a.cy}" r="16" fill="${vu ? 'var(--env)' : 'var(--surface)'}"
         stroke="${vu ? 'var(--surface)' : 'var(--primaire)'}" stroke-width="3"/>
@@ -251,7 +252,7 @@ export function carte(c, e, o = {}) {
 
   // Une image en lecture seule ; un groupe dès qu'elle contient des secteurs ou des relevés à toucher
   // (une « image » ne peut pas contenir de boutons : les lecteurs d'écran ne les verraient pas).
-  const role = cliquable || avecReleves || reperer ? 'group' : 'img';
+  const role = cliquable || (avecReleves && !o.inertes) || reperer ? 'group' : 'img';
   // la carte du monde : la carte de Forillon (pas une enquête créée, qui dessine sa propre carte), pas la mini-carte
   const monde = !mini && !c.carte;
   // le moment de la journée (o.moment : matin, jour, fin, soir), sur la carte du monde seulement

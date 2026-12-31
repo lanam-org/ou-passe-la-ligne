@@ -42,6 +42,8 @@ const uiDepart = () => ({ secteur: null, questionLue: false, avantPasse: false, 
   secteurTouche: false, secteurDecide: false, ecran: null,
   // au tracé : le secteur que l'équipe a choisi de regarder d'abord (Playtest 7) s'est ouvert, une fois par étape
   choixOuvert: false,
+  // le questionnaire allumé : l'équipe a demandé l'épilogue après les avis (Playtest 7)
+  voirFin: false,
   rendue: -1, erreur: '', lus: new Set(), compVu: 0, compNeuf: false, bravos: '{}', releveVu: null,
   rythme: undefined, attend: undefined, finFetee: false, collecte: null, jetonNeuf: null,
   // au tracé : le secteur qui vient de recevoir sa zone, et ce qu'il était avant (la zone le balaie, une fois)

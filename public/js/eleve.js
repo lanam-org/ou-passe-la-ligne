@@ -21,8 +21,8 @@ import * as J from './jeu.js';
 import * as Rg from './reglages.js';
 import { NOMS_EQUIPES, EMOJIS_EQUIPES, texteRetour, retourDe, rejoindre, cheminSeance, cheminEquipe, normaliserCode, codeValide, expiration, CLE_APERCU } from './seance.js';
 import { etat, ui, page, appliquerReglages, idx, avisActif, etapesVisibles, remettreUi, enEnquete } from './eleve/etat.js';
-import { ECRANS, gabarit, rendreFin, objectifsQuete, VISAGES } from './eleve/ecrans.js';
-import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante } from './eleve/questions.js';
+import { ECRANS, gabarit, rendreFin, objectifsQuete, VISAGES, carteChemin } from './eleve/ecrans.js';
+import { MAX_REPONSE, rattrapage, questionsBravo, reponseManquante, quetesSecondaires } from './eleve/questions.js';
 import { signalLu, relireAnnonces, dire, direEffet, sansBalises, fermerBravo, annoncer, bravosRecus, rendreSignal } from './eleve/annonces.js';
 import { sauver, sauverTout, remettreEnvoi } from './eleve/envoi.js';
 import { carteEntree, carteEtape, sautiller, calme } from './eleve/anime.js';
@@ -190,7 +190,14 @@ function entrerApercu() {
 /* ------------------------------------------------------------ le rendu */
 
 /** Le bas du carnet : le journal de quête (objectifs de la quête en cours) et le sac (look RPG, Playtest 6). */
-const optsCarnet = () => ({ defi: !etat.apercu, objectifs: objectifsQuete(etat.c, etat.E), quete: etat.c.etapes[etat.E.etape], onglet: ui.carnetOnglet });
+const optsCarnet = () => ({ defi: !etat.apercu, objectifs: objectifsQuete(etat.c, etat.E), quete: etat.c.etapes[etat.E.etape], onglet: ui.carnetOnglet,
+  secondaires: quetesSecondaires(etat.c.etapes[etat.E.etape]?.id), faits: hautsFaits() });
+/** Les hauts faits (Playtest 7) : les bravos de l'enseignant·e, puis les gestes reconnus ; seulement ceux obtenus. */
+function hautsFaits() {
+  const { c, E, S, idEq } = etat;
+  return [...questionsBravo().map((q) => ({ nom: texteRetour(retourDe(S, idEq, q.id).k), court: `« ${q.eleve} »`, ens: true })),
+    ...E.mentions.filter((id) => c.mentions[id]).map((id) => ({ nom: c.mentions[id].nom, court: c.mentions[id].court, neuf: ui.nouvelles.includes(id) }))];
+}
 
 /**
  * Jeanne parle comme dans un RPG (Playtest 6) : sa réplique s'écrit mot à mot. Un clic dans la boîte, ou « Tout
@@ -231,6 +238,25 @@ function ecrireGuide(el, delai = 0) {
   }, delai);
 }
 
+/** L'épilogue (Playtest 7) : le chemin de l'équipe se redessine, un relevé à la fois ; d'un coup si l'appareil demande moins d'animations. */
+let minuterieChemin = null;
+function rejouerChemin() {
+  const { c, E } = etat;
+  const z = $('#chemin-rejoue'), t = $('#chemin-t');
+  if (!z || !E) return;
+  clearInterval(minuterieChemin);
+  const n = E.releves.length;
+  const montrer = (k) => {
+    z.innerHTML = carteChemin(c, E, k);
+    const r = c.releves[E.releves[k - 1]];
+    if (t) t.textContent = k >= n ? `${n} relevés, dans l'ordre où vous les avez trouvés.` : `Relevé ${E.releves[k - 1] + 1} : ${r?.t || ''}.`;
+  };
+  if (calme()) { montrer(n); return; }
+  let k = 1;
+  montrer(k);
+  minuterieChemin = setInterval(() => { k += 1; montrer(k); if (k >= n) clearInterval(minuterieChemin); }, 900);
+}
+
 /** Le pion de l'équipe : son animal (dans l'aperçu de l'enseignant·e, un pion dessiné). */
 const pion = () => (etat.apercu ? '' : EMOJIS_EQUIPES[etat.E.nom] || '');
 
@@ -262,7 +288,7 @@ function majQuestion(id) {
 function rendre() {
   const { c, E } = etat;
   if (!E) return;
-  if (E.fini && !ui.avisEnvoye && c.etapes[E.etape].id !== 'avis') return rendreFin();
+  if (E.fini && ((!ui.avisEnvoye && c.etapes[E.etape].id !== 'avis') || ui.voirFin)) return rendreFin();
   const vis = etapesVisibles();
   const e = c.etapes[E.etape];
   // Nouvelle étape : en haut de la page, et le focus sur son titre (le clavier et le lecteur d'écran
@@ -550,6 +576,17 @@ document.addEventListener('click', async (ev) => {
   // fermer l'onglet de l'aperçu ; si le navigateur refuse, revenir à l'espace enseignant
   if (ev.target.closest('[data-fermer-apercu]')) { window.close(); setTimeout(() => { location.href = enEnquete ? 'enquete.html' : 'enseignant.html'; }, 300); return; }
   if (ev.target.closest('[data-imprimer-fin]')) return window.print();
+  // le questionnaire allumé : après les avis, l'épilogue de l'équipe reste à voir (Playtest 7)
+  if (ev.target.closest('[data-voir-fin]')) { ui.voirFin = true; window.scrollTo({ top: 0 }); return rendre(); }
+  // l'épilogue (Playtest 7) : le carnet seul, sur une page ; le chemin de l'équipe, rejoué relevé par relevé
+  if (ev.target.closest('[data-imprimer-carnet]')) {
+    document.body.classList.add('imp-carnet');
+    window.addEventListener('afterprint', () => document.body.classList.remove('imp-carnet'), { once: true });
+    window.print();
+    setTimeout(() => document.body.classList.remove('imp-carnet'), 1500);   // sans « afterprint » (certains navigateurs)
+    return;
+  }
+  if (ev.target.closest('[data-rejouer]')) return rejouerChemin();
   if (ev.target.closest('[data-quitter-demander]')) { const d = $('#d-quitter'); d.returnValue = ''; return d.showModal(); }
   const al = ev.target.closest('[data-aller]');
   if (al) {

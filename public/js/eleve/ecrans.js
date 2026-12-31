@@ -696,7 +696,8 @@ export const ECRANS = {
     const faites = c.avis.filter((q) => String(ui.avis[q.id] || '').trim()).length;
     if (ui.avisEnvoye) return {
       guide: ui.avisPasse ? 'D\'accord : <b>rien n\'a été envoyé.</b>' : 'Merci. <b>Ton avis va servir à améliorer le jeu.</b> Sans ton nom.',
-      h: '<div class="merci"><p class="merci-t">Merci !</p><p>Passe l\'ordinateur à la prochaine personne de ton équipe.</p></div>',
+      h: `<div class="merci"><p class="merci-t">Merci !</p><p>Passe l'ordinateur à la prochaine personne de ton équipe.</p>
+        ${etat.E?.fini ? '<p class="merci-fin">Quand tout le monde a répondu : <button class="lien" type="button" data-voir-fin>l\'épilogue et le carnet de l\'équipe</button>.</p>' : ''}</div>`,
       btn: 'Au tour de la personne suivante', peut: true
     };
     return {
@@ -743,7 +744,47 @@ export const gabarit = () => `
     <div class="carnet" id="carnet"></div>
   </div>`;
 
-/** La fin : un merci, le rappel de quitter la séance, puis toute la partie de l'équipe, à relire ou à imprimer. */
+/**
+ * Le chemin de l'équipe sur la carte (l'épilogue, Playtest 7) : ses `k` premiers relevés, dans l'ordre où elle les a
+ * trouvés, et son pion sur le dernier. Le soir : la tournée est finie.
+ */
+export function carteChemin(c, E, k = E.releves.length) {
+  const vus = E.releves.slice(0, Math.max(0, k));
+  const dernier = vus[vus.length - 1];
+  return carte(c, { ...E, releves: vus }, { releves: true, seulsLus: true, neutre: true, sansLegende: true, moment: 'soir', inertes: true,
+    pion: dernier != null ? { a: dernier, de: vus[vus.length - 2] ?? dernier, emoji: etat.apercu ? '' : EMOJIS_EQUIPES[E.nom] || '' } : null,
+    titre: `Le chemin de l'équipe : ${vus.length} relevé${vus.length > 1 ? 's' : ''} sur ${c.releves.length}, dans l'ordre où elle les a trouvés` });
+}
+
+/**
+ * Le carnet de l'équipe (l'épilogue, Playtest 7) : une page à imprimer ou à garder. Sa ligne et celle de 1970, ce que
+ * les points de vue lui ont fait, ses hauts faits, une de ses réponses. Aucun score, aucun prénom.
+ */
+function carnetEquipe(c, E, S, idEq) {
+  const rd = J.releve(c, ligne1970(c, E));
+  const reactions = c.complications.map((x, i) => ({ x, i, r: J.reactionPov(E, i) })).filter((o) => o.r?.r);
+  const faits = [...questionsBravo().map((q) => texteRetour(retourDe(S, idEq, q.id).k)), ...E.mentions.filter((id) => c.mentions[id]).map((id) => c.mentions[id].nom)];
+  const rep = ['F7.5', ...J.questionsEcrites(c).filter((q) => q.etape === 'debrief').map((q) => q.id)].find((id) => R(id));
+  const q = rep && J.questionsEcrites(c).find((x) => x.id === rep);
+  const jour = new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `<article class="carnet-imp" aria-label="Le carnet de l'équipe ${esc(E.nom)}">
+    <header class="ci-h"><div><p class="ci-t">Carnet de terrain</p><p class="ci-s">Où passe la ligne ? · ${c.enquete ? esc(c.enquete.titre || '') : 'Forillon, 1970'}</p></div>
+      <p class="ci-e">Équipe ${esc(E.nom)}<span>${esc(jour)}</span></p></header>
+    <div class="ci-g">
+      <div><h3 class="ci-k">Notre ligne</h3>${carte(c, E, { sansLegende: true })}
+        <p class="ci-n">En ${annee(c)} : ${rd.dans} secteur${rd.dans > 1 ? 's' : ''} sur ${rd.total} dans le parc, ${rd.vides.length} village${rd.vides.length > 1 ? 's' : ''} vidé${rd.vides.length > 1 ? 's' : ''}.</p></div>
+      <div><h3 class="ci-k">Ce que notre ligne fait</h3>${blocReleve(c, E, true)}
+        ${faits.length ? `<h3 class="ci-k">Nos hauts faits</h3><p class="ci-f">${faits.map(esc).join(' · ')}</p>` : ''}</div>
+    </div>
+    ${reactions.length ? `<h3 class="ci-k">Ce que les points de vue nous ont fait</h3><table class="ci-pdv"><tbody>${reactions.map((o) => `<tr>
+      <th scope="row">${o.i + 1} · ${esc(o.x.t)}</th><td><span class="ci-r ci-r--${o.r.r}">${o.r.r === 'change' ? 'On change' : 'On garde'}</span></td>
+      <td>${o.r.p ? esc(o.r.p === 'autre' ? 'autre chose' : `pour ${nomRaison(c, o.r.p)}`) : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${q ? `<blockquote class="ci-rep"><p class="ci-rep-q">${esc(q.eleve)}</p><p>${esc(E.reponses[q.id])}</p></blockquote>` : ''}
+    <p class="ci-pied">Aucun score : ce carnet raconte une démarche.</p>
+  </article>`;
+}
+
+/** La fin : un merci, le rappel de quitter la séance, l'épilogue (le chemin rejoué, le carnet), puis toute la partie. */
 export function rendreFin() {
   const { c, E, S, idEq } = etat;
   $('#prog').innerHTML = '';
@@ -759,8 +800,18 @@ export function rendreFin() {
     ${etat.apercu ? '' : `<div class="rappel-fin" role="note"><p><b>Dernière chose : quittez la séance.</b> L'ordinateur sera libre pour la
       prochaine équipe. ${donnees.mode === 'local' ? 'Votre partie reste gardée.' : 'Vos réponses restent chez votre enseignant·e.'}</p>
       <button class="btn" type="button" data-quitter-demander>Quitter la séance</button></div>`}
-    <div class="p-actions fin-actions"><button class="btn btn--f" type="button" data-imprimer-fin>Imprimer ou enregistrer en PDF</button></div>
     </div></section>
+    <section class="scene epilogue" aria-labelledby="epilogue-t"><div class="scene-c">
+      <h2 id="epilogue-t" class="epilogue-t">Épilogue</h2>
+      <div class="guide guide--portrait"><img class="garde-portrait" src="${VISAGES.contente}" alt="" width="68" height="68"><div class="bulle">
+        <p class="nom">Jeanne Element <small>· garde-parc (personnage fictif)</small></p>
+        <p>La tournée est finie. Je n'ai pas de note à vous donner : j'ai votre carnet. Il raconte ce que vous avez regardé, décidé, et changé. <b>Gardez-le.</b></p></div></div>
+      ${E.releves.length ? `<div class="chemin-z"><h3 class="sous">Votre chemin, rejoué</h3><div id="chemin-rejoue">${carteChemin(c, E)}</div>
+        <p class="hint" id="chemin-t" role="status">${E.releves.length} relevés, dans l'ordre où vous les avez trouvés.</p></div>` : ''}
+      <div class="p-actions epilogue-actions">${E.releves.length > 1 ? '<button class="btn" type="button" data-rejouer>Revoir notre chemin</button>' : ''}
+        <button class="btn" type="button" data-imprimer-carnet>Imprimer le carnet</button></div>
+    </div></section>
+    <section class="scene carnet-imp-z">${carnetEquipe(c, E, S, idEq)}</section>
     <section class="scene recap"><div class="scene-c">
       <h2><span class="nom-e" aria-hidden="true">${EMOJIS_EQUIPES[E.nom] || ''}</span> Votre partie, équipe ${esc(E.nom)}</h2>
       <div class="recap-g"><div>${carte(c, E, { moment: 'soir' })}</div><div>${blocReleve(c, E, true)}</div></div>
@@ -774,6 +825,7 @@ export function rendreFin() {
       ${J.apresDemande(c, E) ? `<h3 class="sous">Au début, puis à la fin</h3><dl class="vos-rep">${J.questionsAvantApres(c).map((q, i) => `<dt>${esc(q.q)}</dt>
         <dd><span class="aa-k">Au début :</span> ${esc(E.reponses[J.idAvant(i)])}</dd>
         <dd><span class="aa-k">À la fin :</span> ${R(J.idApres(i)) ? esc(E.reponses[J.idApres(i)]) : '<i>pas de réponse</i>'}</dd>`).join('')}</dl>` : ''}
+      <div class="p-actions fin-actions"><button class="btn btn--f" type="button" data-imprimer-fin>Imprimer toute la partie (ou en PDF)</button></div>
     </div></section>`);
 }
 
