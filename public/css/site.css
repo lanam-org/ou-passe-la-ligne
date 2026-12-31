@@ -1272,6 +1272,44 @@ body[data-espace="prof"] .aide-b:focus-visible{outline-color:var(--prof-txt)}
   .scene.fin,.scene.recap{box-shadow:none;border:0;max-width:none}
 }
 
+/* l'épilogue (Playtest 7) : Jeanne, le chemin rejoué, puis le carnet de l'équipe (une page à imprimer) */
+.scene.epilogue,.scene.carnet-imp-z{max-width:860px;margin:16px auto 0}
+.epilogue-t{font-size:26px;margin:0 0 4px}
+.scene.epilogue .guide.guide--portrait{margin:26px 0 8px}
+.chemin-z{margin-top:14px}
+.chemin-z svg.carte{max-width:620px}
+.epilogue-actions{justify-content:flex-start;gap:10px;margin-top:10px}
+.carnet-imp{background:var(--surface);color:var(--encre);border:1px solid var(--fort);border-radius:6px;padding:22px 26px;display:flex;flex-direction:column;gap:12px}
+.ci-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ecorce);padding-bottom:8px}
+.ci-t{margin:0;font-family:var(--f-t);font-weight:800;font-size:24px;line-height:1.1}
+.ci-s{margin:2px 0 0;font-size:14px;color:var(--doux)}
+.ci-e{margin:0;text-align:right;font-family:var(--f-t);font-weight:800;font-size:17px}
+.ci-e span{display:block;font-family:var(--f);font-weight:400;font-size:13px;color:var(--doux)}
+.ci-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:700px){.ci-g{grid-template-columns:1fr}}
+.ci-k{margin:0 0 6px;font-family:var(--f-t);font-weight:800;font-size:16px}
+.ci-g > div > .ci-k ~ .ci-k{margin-top:12px}
+.ci-n,.ci-f{margin:6px 0 0;font-size:14px;line-height:1.45}
+.ci-pdv{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35}
+.ci-pdv th,.ci-pdv td{padding:6px 6px 6px 0;border-top:1px solid var(--trait);text-align:left;vertical-align:top}
+.ci-pdv th{font-weight:700;width:48%}
+.ci-r{display:inline-block;padding:1px 9px;border-radius:999px;border:1.5px solid var(--ecorce);font-weight:700;white-space:nowrap;color:#1B2A33}
+.ci-r--change{background:#E3EFE6}.ci-r--garde{background:#F1EBDA}
+.ci-rep{margin:0;padding:10px 12px;border-left:4px solid var(--ecorce);background:var(--fond-2)}
+.ci-rep p{margin:0;font-size:14.5px;line-height:1.45}
+.ci-rep .ci-rep-q{font-size:13px;font-weight:700;color:var(--doux);margin-bottom:2px}
+.ci-pied{margin:0;padding-top:6px;border-top:1px solid var(--trait);font-size:13px;color:var(--doux)}
+@media print{
+  .epilogue-actions{display:none}
+  .scene.epilogue,.scene.carnet-imp-z{box-shadow:none;border:0;max-width:none}
+  .carnet-imp{border:0;padding:0}
+  /* « Imprimer le carnet » : le carnet seul, sur une page */
+  body.imp-carnet #app > :not(.carnet-imp-z),body.imp-carnet :is(header,footer,.barre,.bande-dev,.pied-site){display:none !important}
+  body.imp-carnet .scene.carnet-imp-z{margin:0;padding:0}
+  body.imp-carnet .carnet-imp{break-inside:avoid}
+  body.imp-carnet .carnet-imp svg.carte{max-height:3.2in}
+}
+
 /* rapport imprimé : une ligne pour écrire les prénoms à la main (jamais dans le site) */
 .r-membres{display:flex;gap:8px;align-items:flex-end;margin:2pt 0 8pt;font-size:11pt}
 .r-membres span{flex:1;min-height:1.3em;border-bottom:1px solid #000}
@@ -2234,6 +2272,23 @@ body[data-espace="eleve"] .garde-portrait{width:68px;height:68px;border-radius:1
 .obj-c{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:5px;border:2px solid var(--ecorce);
   font-size:13px;font-weight:800;color:var(--sur-primaire)}
 .objectifs li.fait .obj-c{background:var(--env);border-color:var(--env)}
+/* les quêtes secondaires (Playtest 7) : sous les objectifs, en pointillés ; faites, cochées, sans rien de plus */
+.sq-j{margin:12px 0 6px;font-family:var(--f-t);font-weight:800;font-size:15px;color:var(--ecorce-t)}
+.sq-j small{font-family:var(--f);font-weight:600;font-size:13px;color:var(--doux)}
+.objectifs--sq .obj-c{border-style:dashed}
+.objectifs--sq li.fait .obj-c{border-style:solid}
+.sq-t{margin:12px 0 -4px;font-family:var(--f-t);font-weight:800;font-size:16px;color:var(--ecorce-t)}
+.sq-t small{font-family:var(--f);font-weight:600;font-size:13px;color:var(--doux)}
+/* les hauts faits (Playtest 7) : seulement ceux obtenus ; ils nomment une démarche */
+.faits-h{margin:0 0 8px}
+.faits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.fait-l{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;border:2px solid var(--ecorce);background:var(--surface)}
+.fait-l .fait-s{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--ecorce);color:var(--or);font-size:15px}
+.fait-l b{display:block;font-family:var(--f-t);font-weight:800;font-size:15.5px;line-height:1.2}
+.fait-l span span{display:block;font-size:13.5px;line-height:1.35;color:var(--doux)}
+.fait-l--ens{border-color:var(--primaire)}
+.fait-l.neuf{animation:objet-neuf .6s cubic-bezier(.2,.9,.3,1.3)}
+.onglets-c [role="tab"]{font-size:15px;padding:6px 4px}
 .sac{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .sac-o{aspect-ratio:1 / 1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;
   border-radius:9px;border:2px solid var(--ecorce);background:var(--fond-2);min-width:0}

@@ -22,6 +22,14 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
 - **La journée avance** sur la carte : le matin aux quêtes I et II (le soleil se lève), le plein jour aux III et IV,
   la fin de journée aux V et VI, le soir à la VII (la lune, des étoiles, une fenêtre allumée dans chaque village
   habité). Un voile léger, sous les noms ; rien en sombre ni en contraste élevé. Le décor seulement.
+- **Quêtes secondaires** : « Pour aller plus loin » devient « ✦ Quêtes secondaires », chacune avec un titre court
+  (« Le nom du territoire »), aussi dans le journal du carnet. Toujours facultatives ; rien de plus quand elles sont faites.
+- **Hauts faits** : les gestes reconnus (et les bravos de l'enseignant·e) dans un onglet du carnet. Seulement ceux
+  obtenus : ni liste d'avance, ni total, ni case vide (le risque de jouer pour les obtenir). « Haut fait » remplace
+  « Bravo » sur l'annonce ; aucune annonce à l'étape 5.
+- **Épilogue** : après la partie, Jeanne, le chemin de l'équipe rejoué sur la carte (« Revoir notre chemin »), puis
+  le carnet de l'équipe, une page à imprimer : sa ligne et celle de 1970, ce que les points de vue lui ont fait, ses
+  hauts faits, une de ses réponses. Aucun score, aucun prénom. Rien de nouveau n'est enregistré.
 
 ## Playtest 6 — un air de RPG · 29 décembre 2026
 

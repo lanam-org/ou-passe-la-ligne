@@ -317,7 +317,10 @@ dit((await eleve.textContent('#carnet .trouve h3')).includes('Grande-Grave') && 
   'étape 2 : rouvrir un relevé déjà repéré le remontre, sans le défaire');
 dit(!(await eleve.isDisabled('#suivant')) && await eleve.locator('.plus-loin [data-rep="F2.1"]').count() === 1
   && await eleve.locator('.plus-loin [data-rep="F2.4"]').count() === 1,
-  'étape 2 : en 50 min, les deux questions sont facultatives, à part (« Pour aller plus loin ») : les six relevés suffisent');
+  'étape 2 : en 50 min, les deux questions sont facultatives, à part : les six relevés suffisent');
+dit((await eleve.textContent('.plus-loin summary')).includes('Quêtes secondaires') && (await eleve.textContent('.plus-loin')).includes('Le nom du territoire')
+  && await eleve.locator('#carnet .collecte .objectifs--sq li').count() === 2,
+  'étape 2 : les questions facultatives deviennent des quêtes secondaires, avec un titre court, aussi dans le journal (Playtest 7)');
 await ecrire(eleve, 'F2.1', "Gespe'gewa'gi, le territoire des Mi'gmaq.");
 await ecrire(eleve, 'F2.4', 'Des maisons, des chalets, des commerces, des églises et des écoles.');
 dit(!(await eleve.isDisabled('#suivant')), 'étape 2 : relevés et réponses débloquent le dossier');
@@ -340,7 +343,13 @@ dit(await eleve.locator('.verdicts:not(.verdicts--tous) .verdict').count() === 3
   && (await eleve.textContent('.justif-avant')).includes('Le tableau compte'), 'étape 3 : les trois verdicts, sous la justification écrite avant, puis les onze à relire');
 dit((await eleve.textContent('.verdicts')).includes('Bon choix') && await eleve.locator('.manques').count() === 1,
   'étape 3 : chaque verdict dit « bon choix » ou « pas utile », et les bons documents manqués sont nommés');
-dit(await eleve.locator('.bravo').count() === 1, 'étape 3 : un « bravo » nomme le geste, sans score');
+dit(await eleve.locator('.bravo').count() === 1 && (await eleve.textContent('.bravo .bravo-sur')).includes('Haut fait'),
+  'étape 3 : un « haut fait » nomme le geste, sans score (Playtest 7)');
+await eleve.click('[data-carnet-onglet="faits"]');
+dit(await eleve.locator('#carnet .faits .fait-l').count() >= 1 && !/sur \d+/.test(await eleve.textContent('#carnet .faits'))
+  && (await eleve.getAttribute('[data-carnet-onglet="faits"]', 'aria-selected')) === 'true',
+  'étape 3 : l’onglet « Hauts faits » montre ceux obtenus, sans total ni liste d’avance (Playtest 7)');
+await eleve.click('[data-carnet-onglet="journal"]');
 await ecrire(eleve, 'F3.2', 'Les deux : elles ne parlent pas des mêmes personnes.');
 await capture(eleve, '05-dossier');
 await auditer(eleve, 'équipe · étape 3, verdicts');
@@ -810,6 +819,21 @@ if (MESURE) {
     'la partie se termine sur un écran de fin, avec toutes les réponses à relire ou imprimer');
   await auditer(eleve, 'équipe · fin de partie');
 }
+// l'épilogue (Playtest 7) : Jeanne, le chemin rejoué, le carnet de l'équipe à imprimer (une page, aucun score)
+dit(await eleve.locator('.epilogue .guide img[src*="jeanne-contente"]').count() === 1 && await eleve.locator('#chemin-rejoue svg.carte.carte--soir .chemin-eq').count() === 1
+  && await eleve.locator('.carnet-imp .ci-pdv tr').count() === 4 && (await eleve.textContent('.carnet-imp')).includes('Aucun score'),
+  'épilogue : Jeanne, le chemin de l’équipe (le soir), et le carnet : sa ligne, 1970, ses réactions aux quatre points de vue (Playtest 7)');
+await eleve.evaluate(() => { window.print = () => { window.__carnet = document.body.classList.contains('imp-carnet'); }; });
+await eleve.click('[data-imprimer-carnet]');
+dit(await eleve.evaluate(() => window.__carnet === true), 'épilogue : « Imprimer le carnet » n’imprime que le carnet');
+await eleve.evaluate(() => document.querySelector('.epilogue')?.scrollIntoView());
+await capture(eleve, '11c-epilogue');
+await eleve.evaluate(() => document.querySelector('.carnet-imp-z')?.scrollIntoView());
+await capture(eleve, '11d-carnet');
+await auditer(eleve, 'équipe · épilogue et carnet');
+await eleve.click('[data-rejouer]'); await eleve.waitForTimeout(350);
+dit((await eleve.textContent('#chemin-t')).includes('Relevé') && await eleve.locator('#chemin-rejoue .jeton').count() === 1,
+  'épilogue : « Revoir notre chemin » le redessine, un relevé à la fois');
 
 // ---------------------------------------------------------------- l'espace enseignant·e
 if (MODE === 'firebase') console.log(`  · une partie complète a écrit ${fauxFb.etat().ecritures} fois dans la base`);

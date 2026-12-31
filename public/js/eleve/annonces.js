@@ -58,11 +58,14 @@ function annoncerBravoEnseignant(items) {
   if (fete) confettis(70);
 }
 
-/** Les gestes reconnus pendant la partie : un « Bravo » court, sans score. */
+/**
+ * Les gestes reconnus pendant la partie : un « Haut fait » court (Playtest 7 ; « Bravo » avant), sans score. Jamais à
+ * l'étape 5 (le ton y reste sobre) : le geste est gardé, il se relit dans l'onglet « Hauts faits » et au retour.
+ */
 export function annoncer(ids) {
   const z = $('#bravo');
-  if (!z || !ids.length) return;
-  z.innerHTML = `<div class="bravo">${FERMER_BRAVO}<p class="bravo-sur">Bravo</p>${ids.map((id) => `<p class="bravo-l">
+  if (!z || !ids.length || etat.c.etapes[etat.E?.etape]?.id === 'bilan') return;
+  z.innerHTML = `<div class="bravo">${FERMER_BRAVO}<p class="bravo-sur"><span aria-hidden="true">✦</span> Haut fait</p>${ids.map((id) => `<p class="bravo-l">
     <span class="bravo-i" aria-hidden="true">✦</span><span><b>${esc(etat.c.mentions[id].nom)}</b><br>${esc(etat.c.mentions[id].court)}</span></p>`).join('')}</div>`;
   clearTimeout(minuterieBravo);
   minuterieBravo = setTimeout(() => { z.innerHTML = ''; }, 4600);

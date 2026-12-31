@@ -168,28 +168,43 @@ export function objetsSac(c, E, avant = null) {
 }
 
 /**
- * Le bas du carnet (look RPG, Playtest 6) : deux onglets, le journal de quête (les objectifs de la quête en cours,
- * cochés au fur et à mesure) et le sac de terrain. Dessous, toujours : les questions répondues, et le défi de la
- * classe. Aucun point, aucun classement. `o` : { defi, objectifs: [{ t, fait, compte }], quete: { n, t }, onglet }.
+ * Le bas du carnet (look RPG, Playtest 6) : trois onglets, le journal de quête (les objectifs de la quête en cours,
+ * cochés au fur et à mesure, puis ses quêtes secondaires), le sac de terrain et les hauts faits (Playtest 7 : les
+ * gestes reconnus et les bravos de l'enseignant·e, seulement ceux obtenus : ni liste d'avance, ni total). Dessous,
+ * toujours : les questions répondues, et le défi de la classe. Aucun point, aucun classement.
+ * `o` : { defi, objectifs: [{ t, fait, compte }], secondaires: [{ t, fait }], faits: [{ nom, court, neuf, ens }],
+ * quete: { n, t }, onglet: 'journal'|'sac'|'faits' }.
  */
 export function collecte(c, E, avant, o = {}) {
   const k = comptes(c, E);
   const sac = objetsSac(c, E, avant);
   const n = sac.filter((x) => !x.vide).length;
-  const journal = (o.onglet || 'journal') === 'journal';
+  const onglet = ['journal', 'sac', 'faits'].includes(o.onglet) ? o.onglet : 'journal';
+  const journal = onglet === 'journal';
+  const faits = o.faits || [];
+  const secondaires = o.secondaires || [];
   const [qf, qt] = k.questions, qd = avant ? avant.questions?.[0] ?? qf : qf;
   const cs = Array.from({ length: qt }, (_, i) => `<i class="${i < qf ? 'on' : ''}${i < qf && i >= qd ? ' neuf' : ''}"></i>`).join('');
   const objectifs = o.objectifs || [];
   return `<div class="bloc collecte">
     <div class="onglets-c" role="tablist" aria-label="Votre carnet">
-      <button type="button" role="tab" id="onglet-journal" data-carnet-onglet="journal" aria-selected="${journal}" aria-controls="panneau-carnet">Journal de quête</button>
-      <button type="button" role="tab" id="onglet-sac" data-carnet-onglet="sac" aria-selected="${!journal}" aria-controls="panneau-carnet">Sac (${n})</button>
+      <button type="button" role="tab" id="onglet-journal" data-carnet-onglet="journal" aria-selected="${journal}" aria-controls="panneau-carnet">Journal</button>
+      <button type="button" role="tab" id="onglet-sac" data-carnet-onglet="sac" aria-selected="${onglet === 'sac'}" aria-controls="panneau-carnet">Sac (${n})</button>
+      <button type="button" role="tab" id="onglet-faits" data-carnet-onglet="faits" aria-selected="${onglet === 'faits'}" aria-controls="panneau-carnet">Hauts faits</button>
     </div>
-    <div class="panneau-c" id="panneau-carnet" role="tabpanel" aria-labelledby="${journal ? 'onglet-journal' : 'onglet-sac'}">${journal
+    <div class="panneau-c" id="panneau-carnet" role="tabpanel" aria-labelledby="onglet-${onglet}">${onglet === 'faits'
+      ? `<p class="hint faits-h">Ce que votre équipe a fait de bien, quand elle l'a fait.</p>${faits.length
+        ? `<ul class="faits">${faits.map((x) => `<li class="fait-l${x.neuf ? ' neuf' : ''}${x.ens ? ' fait-l--ens' : ''}"><span class="fait-s" aria-hidden="true">✦</span>
+          <span><b>${esc(x.nom)}</b><span>${esc(x.court)}</span></span></li>`).join('')}</ul>`
+        : '<p class="hint">Aucun pour l\'instant : ils viennent en faisant, pas en réussissant.</p>'}`
+      : journal
       ? `${o.quete ? `<p class="journal-t">Quête ${romain(o.quete.n)} · ${esc(o.quete.t)}</p>` : ''}
         ${objectifs.length ? `<ul class="objectifs">${objectifs.map((x) => `<li class="${x.fait ? 'fait' : ''}"><span class="obj-c" aria-hidden="true">${x.fait ? '✓' : ''}</span>
           <span>${esc(x.t)}${x.compte ? ` <small>${esc(x.compte)}</small>` : ''}<span class="cache-visuel">${x.fait ? ' : fait' : ' : à faire'}</span></span></li>`).join('')}</ul>`
-          : '<p class="hint">Rien d\'obligatoire ici : lisez, puis continuez.</p>'}`
+          : '<p class="hint">Rien d\'obligatoire ici : lisez, puis continuez.</p>'}
+        ${secondaires.length ? `<p class="sq-j"><span aria-hidden="true">✦</span> Quêtes secondaires <small>· facultatives</small></p>
+          <ul class="objectifs objectifs--sq">${secondaires.map((x) => `<li class="${x.fait ? 'fait' : ''}"><span class="obj-c" aria-hidden="true">${x.fait ? '✓' : ''}</span>
+          <span>${esc(x.t)}<span class="cache-visuel">${x.fait ? ' : faite' : ' : facultative'}</span></span></li>`).join('')}</ul>` : ''}`
       : `<ul class="sac" aria-label="Le sac : ${n} objet${n > 1 ? 's' : ''}">${sac.map((x) => x.vide
         ? `<li class="sac-o sac-o--vide" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="${ICONES[x.icone]}"/></svg></li>`
         : `<li class="sac-o${x.neuf ? ' neuf' : ''}" title="${esc(x.nom)}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${ICONES[x.icone]}"/>${x.marque
