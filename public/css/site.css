@@ -1635,6 +1635,40 @@ body:has(.prog-proj) .page{padding:0}
 /* comparer les lignes, côte à côte ; le choix des équipes (leurs noms) ne se projette pas */
 .cmp-choix{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .projection .cmp-choix{display:none}
+/* la carte de la classe et « Changé ou gardé ? » (Playtest 7) : à projeter au retour ; aucun nom d'équipe */
+.cl-attente{margin:0;padding:18px;border:2px dashed var(--fort);border-radius:var(--r-s);text-align:center;font-size:16px}
+.cl-boutons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.cl-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.cl-g{grid-template-columns:1fr}}
+.cl-carte{background:var(--fond-2);border:1px solid var(--trait);border-radius:var(--r-s);padding:8px}
+.cl-carte svg{display:block;width:100%;height:auto}
+.cl-noms text{font-family:var(--f);font-size:11px;font-weight:800;fill:#1B2A33;text-anchor:middle;paint-order:stroke;stroke:#FBF8EF;stroke-width:3.5px;stroke-linejoin:round}
+.cl-noms .cl-n{font-size:10.5px;font-weight:700}
+.cl-1970{fill:none;stroke:#7A3A72;stroke-width:4;stroke-dasharray:9 6;stroke-linejoin:round}
+.cl-1970-t{font-family:var(--f);font-size:13px;font-weight:800;fill:#7A3A72;paint-order:stroke;stroke:#FBF8EF;stroke-width:4px}
+.cl-leg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 2px 0;font-size:13px}
+.cl-leg span{display:inline-flex;align-items:center;gap:5px}
+.cl-leg i{width:14px;height:14px;border-radius:3px;border:1px solid var(--fort)}
+.cl-leg .cl-leg-egal{background:repeating-linear-gradient(45deg,var(--z-pres) 0 4px,var(--z-sauv) 4px 8px)}
+.cl-leg .cl-leg-hors{background:var(--primaire)}
+.cl-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cl-b{width:100%;display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:var(--r-s);border:2px solid transparent;background:none;color:var(--encre);text-align:left;cursor:pointer}
+.cl-b:hover{background:var(--fond-2)}
+.cl-b[aria-pressed="true"]{border-color:var(--primaire);background:var(--fond-2)}
+.cl-b-t{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.cl-b-t span{color:var(--doux);font-size:14px}
+.cl-barre{display:flex;height:12px;border-radius:4px;overflow:hidden;background:var(--trait)}
+.cl-detail{margin:10px 0 0;font-size:15px;min-height:22px}
+.cg-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.cg-t{margin:0 0 5px;font-weight:800;font-size:16px}
+.cg-barre{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--trait);font-size:14px;font-weight:800}
+.cg-barre span{display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;color:#1B1020}
+.cg-c{background:#C9A3DB}.cg-g{background:#F1EBDA}
+.cg-r{margin:4px 0 0;font-size:14px;color:var(--doux)}
+.cg-q{margin:14px 0 0;padding:10px 12px;border-radius:var(--r-s);background:var(--fond-2);font-size:15.5px}
+.projection .cl-b-t,.projection .cg-t{font-size:clamp(16px,1.6vw,20px)}
+.projection .cl-noms text{font-size:12px}
+@media print{.cl-boutons{display:none}}
 .cmp-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .cmp-c{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--trait);border-radius:var(--r-s);background:var(--fond-2);min-width:0}
 .cmp-c h4{margin:0;font-size:17px}
@@ -2089,6 +2123,10 @@ button.pov-carte:hover{transform:translateY(-2px)}
 .effets-m input{width:20px;height:20px;margin:0;accent-color:var(--primaire);flex:none}
 .effets-m .hint{margin:2px 0 0;font-size:13px}
 @media print{.effets-c{display:none}}
+/* le mode léger (Playtest 7) : pour un appareil qui peine. Ni filtre (crayon, flou), ni voile, ni vagues sur la carte */
+:root[data-leger] svg.carte *{filter:none !important}
+:root[data-leger] svg.carte :is(.vagues,.voile){display:none}
+:root[data-leger] svg.carte .brume-s{opacity:.92}
 
 /* les jauges de compromis (Playtest 5), sous la conséquence du geste : la couleur ET le motif d'une zone, le niveau en mots */
 .jauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}

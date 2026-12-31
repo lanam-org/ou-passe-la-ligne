@@ -30,6 +30,17 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
 - **Épilogue** : après la partie, Jeanne, le chemin de l'équipe rejoué sur la carte (« Revoir notre chemin »), puis
   le carnet de l'équipe, une page à imprimer : sa ligne et celle de 1970, ce que les points de vue lui ont fait, ses
   hauts faits, une de ses réponses. Aucun score, aucun prénom. Rien de nouveau n'est enregistré.
+- **La carte de la classe**, au retour (onglet « Rétroaction », à projeter) : toutes les lignes arrêtées superposées ;
+  dans chaque secteur, la zone la plus choisie, ou combien d'équipes l'ont laissé hors de leur ligne ; la ligne de 1970
+  par-dessus, sur demande. Puis **« Changé ou gardé ? »** : devant chaque point de vue, combien d'équipes ont changé
+  leur ligne, combien l'ont gardée, et la raison la plus donnée. Aucun nom ; rien sous trois lignes (avec deux, chaque
+  équipe reconnaîtrait l'autre). Des données qui existent déjà.
+- **Le mode léger**, pour un appareil lent : sans les filtres de la carte (le crayon de la côte, le flou de la brume),
+  sans voile ni vagues. Il s'allume seul sur un appareil d'entrée de gamme (deux cœurs, peu de mémoire) ou qui peine
+  (moins de 30 images par seconde, mesurées une fois) ; l'équipe peut l'allumer ou l'éteindre (« Sons et curseur »).
+  À vérifier sur un vrai Chromebook : le ralenti du navigateur de test ne mesure pas le dessin des filtres.
+- **`outils/tour.mjs`** remis à jour (il datait du Playtest 4) : une partie entière en captures, puis deux autres
+  équipes, vite, pour la carte de la classe ; des figures pour le mémoire.
 
 ## Playtest 6 — un air de RPG · 29 décembre 2026
 

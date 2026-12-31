@@ -38,6 +38,109 @@ function vueComparer(c, eq) {
   </section>`;
 }
 
+/* ------------------------------------------------------------ la carte de la classe (Playtest 7) */
+
+// Pas de carte de la classe sous trois lignes : avec deux, chaque équipe reconnaîtrait celle de l'autre.
+export const MIN_CLASSE = 3;
+// Le contour du territoire de Forillon (la ligne de 1970 : tout) ; une enquête créée dessine sa propre carte.
+const CONTOUR = 'M40,108 L140,112 L262,136 L360,176 L428,236 L380,262 L292,292 L150,318 L40,332 Z';
+
+/** Le nom d'une raison de réagir à un point de vue (le territoire ancestral : son nom dans l'enquête). */
+function nomRaison(c, id) {
+  if (id !== 'gespeg') return J.RAISONS_POV.find(([k]) => k === id)?.[1] || '';
+  const env = c.carte?.enveloppe === undefined ? { nom: 'Gespe\'gewa\'gi' } : c.carte.enveloppe;
+  return env ? env.titre || env.nom : 'le territoire ancestral';
+}
+
+/**
+ * La carte de la classe (Playtest 7, à projeter au retour) : toutes les lignes arrêtées, superposées. Dans chaque
+ * secteur, la zone la plus choisie, ou combien d'équipes l'ont laissé hors de leur ligne ; la ligne de 1970
+ * par-dessus, sur demande. Aucun nom d'équipe ; rien sous trois lignes. Des données qui existent déjà.
+ */
+export function vueClasse(c, EQ) {
+  const eq = EQ.filter((e) => J.ligneArretee(e));
+  const n = eq.length;
+  const tete = `<div class="p-sect-h"><h3>La carte de la classe</h3><span class="hint">${n} ligne${n > 1 ? 's' : ''} arrêtée${n > 1 ? 's' : ''} · aucun nom d'équipe</span></div>`;
+  if (n < MIN_CLASSE) return `<section class="p-sect cl">${tete}<p class="cl-attente">La carte de la classe attend au moins ${MIN_CLASSE} lignes arrêtées :
+    avec moins, chaque équipe reconnaîtrait la ligne d'une autre.</p></section>`;
+  const ordre = [...c.ordreZones, 'hors'];
+  const couleur = (z) => (z === 'hors' ? 'var(--surface)' : c.zones[z].fill);
+  const nomZ = (z) => (z === 'hors' ? 'hors de la ligne' : c.zones[z].nom.toLowerCase());
+  const secteurs = c.secteurs.map((s) => {
+    const k = Object.fromEntries(ordre.map((z) => [z, 0]));
+    eq.forEach((e) => { k[e.zones[s.id] || 'hors'] += 1; });
+    const max = Math.max(...ordre.map((z) => k[z]));
+    const maj = ordre.filter((z) => k[z] === max);
+    return { s, k, maj };
+  });
+  const vue = ui.classeVue === 'hors' ? 'hors' : 'zone';
+  const sel = secteurs.find((x) => x.s.id === ui.classeSect) || null;
+  const motifs = secteurs.filter((x) => vue === 'zone' && x.maj.length > 1).map((x) => `<pattern id="cl-egal-${esc(x.s.id)}" width="12" height="12"
+      patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${couleur(x.maj[0])}"/><rect width="6" height="12" fill="${couleur(x.maj[1])}"/></pattern>`).join('');
+  const formes = secteurs.map((x) => {
+    const choisi = sel && sel.s.id === x.s.id;
+    const fond = vue === 'zone' ? (x.maj.length > 1 ? `url(#cl-egal-${esc(x.s.id)})` : couleur(x.maj[0])) : 'var(--surface)';
+    const voile = vue === 'hors' && x.k.hors ? `<path d="${x.s.d}" fill="var(--primaire)" opacity="${(0.15 + 0.75 * (x.k.hors / n)).toFixed(2)}" pointer-events="none"/>` : '';
+    return `<path class="cl-s" d="${x.s.d}" fill="${fond}" stroke="${choisi ? 'var(--encre)' : 'var(--fort)'}" stroke-width="${choisi ? 4 : 1.4}"
+      stroke-linejoin="round"/>${voile}`;
+  }).join('');
+  const chiffre = (x) => (vue === 'zone' ? (x.maj.length > 1 ? 'égalité' : `${x.k[x.maj[0]]} / ${n}`) : `${x.k.hors} / ${n}`);
+  const noms = secteurs.map((x) => `<text x="${x.s.tx}" y="${x.s.ty - 2}">${esc(x.s.nom)}</text><text class="cl-n" x="${x.s.tx}" y="${x.s.ty + 12}">${chiffre(x)}</text>`).join('');
+  const dans1970 = c.secteurs.filter((s) => (c.decision?.zones?.[s.id] || 'sauvage') !== 'hors');
+  const ligne1970 = !ui.classe1970 ? '' : !c.carte && dans1970.length === c.secteurs.length
+    ? `<path class="cl-1970" d="${CONTOUR}"/><text class="cl-1970-t" x="300" y="130">${esc(c.textes?.annee || '1970')} : tout</text>`
+    : dans1970.map((s) => `<path class="cl-1970" d="${s.d}"/>`).join('');
+  const resume = (x) => ordre.filter((z) => x.k[z]).map((z) => `${nomZ(z)} ${x.k[z]}`).join(', ');
+  const titre = vue === 'zone' ? 'Carte de la classe : la zone la plus choisie dans chaque secteur'
+    : 'Carte de la classe : combien d\'équipes ont laissé chaque secteur hors de leur ligne';
+  const vb = c.carte ? '0 0 460 380' : '30 96 410 236';
+  return `<section class="p-sect cl">${tete}
+    <div class="cl-boutons" role="group" aria-label="Ce que la carte montre">
+      <button class="btn btn--f btn--s" type="button" data-classe-vue="zone" aria-pressed="${vue === 'zone'}">La zone la plus choisie</button>
+      <button class="btn btn--f btn--s" type="button" data-classe-vue="hors" aria-pressed="${vue === 'hors'}">Hors de la ligne</button>
+      <button class="btn btn--f btn--s" type="button" data-classe1970="1" aria-pressed="${!!ui.classe1970}">La ligne de ${esc(c.textes?.annee || '1970')}</button>
+    </div>
+    <div class="cl-g">
+      <div class="cl-carte"><svg viewBox="${vb}" role="img" aria-label="${esc(titre)}"><defs>${motifs}</defs>
+        <rect x="0" y="0" width="460" height="380" fill="var(--mer)"/>${formes}${ligne1970}<g class="cl-noms" aria-hidden="true">${noms}</g></svg>
+        <div class="cl-leg" aria-hidden="true">${vue === 'zone' ? c.ordreZones.map((z) => `<span><i style="background:${couleur(z)}"></i>${esc(c.zones[z].nom)}</span>`).join('')
+          + '<span><i class="cl-leg-egal"></i>Égalité</span>' : '<span><i style="background:var(--surface)"></i>Aucune équipe</span><span><i class="cl-leg-hors"></i>Beaucoup d\'équipes</span>'}</div></div>
+      <ul class="cl-l">${secteurs.map((x) => `<li><button type="button" class="cl-b" data-classe-sect="${esc(x.s.id)}" aria-pressed="${!!sel && sel.s.id === x.s.id}">
+        <span class="cl-b-t"><b>${esc(x.s.nom)}</b><span>${vue === 'zone' ? (x.maj.length > 1 ? `égalité · ${x.maj.map(nomZ).join(' et ')}`
+          : `${nomZ(x.maj[0])} · ${x.k[x.maj[0]]} sur ${n}`) : `hors de la ligne · ${x.k.hors} sur ${n}`}</span></span>
+        <span class="cl-barre" aria-hidden="true">${ordre.filter((z) => x.k[z]).map((z) => `<i style="width:${(100 * x.k[z]) / n}%;background:${z === 'hors' ? 'var(--fort)' : couleur(z)}"></i>`).join('')}</span>
+        <span class="cache-visuel">${esc(resume(x))}</span></button></li>`).join('')}</ul>
+    </div>
+    <p class="cl-detail" role="status">${sel ? `${esc(sel.s.nom)} : ${esc(resume(sel))}.` : 'Touchez un secteur de la liste pour le détail.'}</p>
+  </section>`;
+}
+
+/**
+ * Changé ou gardé ? (Playtest 7, à projeter) : devant chaque point de vue, combien d'équipes ont changé leur ligne,
+ * combien l'ont gardée, et la raison la plus donnée. Aucun nom ; rien sous trois lignes.
+ */
+export function vueChangeGarde(c, EQ) {
+  const eq = EQ.filter((e) => J.ligneArretee(e));
+  const n = eq.length;
+  if (n < MIN_CLASSE || !c.complications.length) return '';
+  const lignes = c.complications.map((x, i) => {
+    const rs = eq.map((e) => J.reactionPov(e, i)).filter((r) => r?.r);
+    const ch = rs.filter((r) => r.r === 'change').length, ga = rs.filter((r) => r.r === 'garde').length;
+    const k = {};
+    rs.forEach((r) => { if (r.p) k[r.p] = (k[r.p] || 0) + 1; });
+    const max = Math.max(0, ...Object.values(k));
+    const tops = Object.keys(k).filter((p) => k[p] === max).map((p) => (p === 'autre' ? 'autre chose' : nomRaison(c, p)));
+    const raison = !rs.length ? 'Aucune réaction pour l\'instant.' : tops.length > 1 ? `Raisons partagées : ${tops.join(', ')}` : `Raison la plus donnée : ${tops[0]}`;
+    return `<li><p class="cg-t">${i + 1} · ${esc(x.t)}</p>
+      <div class="cg-barre" role="img" aria-label="${esc(`${x.t} : ${ch} équipe${ch > 1 ? 's ont' : ' a'} changé, ${ga} ${ga > 1 ? 'ont' : 'a'} gardé`)}">
+        ${ch ? `<span class="cg-c" style="width:${(100 * ch) / n}%">changé ${ch}</span>` : ''}${ga ? `<span class="cg-g" style="width:${(100 * ga) / n}%">gardé ${ga}</span>` : ''}</div>
+      <p class="cg-r">${esc(raison)}</p></li>`;
+  }).join('');
+  return `<section class="p-sect cg"><div class="p-sect-h"><h3>Changé ou gardé ?</h3><span class="hint">devant chaque point de vue, sur ${n} lignes</span></div>
+    <ul class="cg-l">${lignes}</ul>
+    <p class="cg-q">À débattre : quel point de vue a fait changer le plus de lignes ? Pourquoi celui-là ?</p></section>`;
+}
+
 export function vueDebrief() {
   const { c, S, EQ, ecrites } = etat;
   const eq = EQ.filter((e) => e.atteinte >= 3);
@@ -80,6 +183,8 @@ export function vueDebrief() {
         <div class="paire"><span class="v">${continu}</span><span class="k">gardent le corridor continu</span></div>
         <div class="paire"><span class="v">${rezone}</span><span class="k">ont rezoné après un autre point de vue</span></div>
       </div></section>
+    ${vueClasse(c, EQ)}
+    ${vueChangeGarde(c, EQ)}
     ${vueComparer(c, eq)}
     ${orales.map(bloc).join('')}
     ${ecritesDebrief.map((q) => `<section class="p-sect"><p class="db-q"><span class="qid">${esc(qid(q))}</span> ${esc(q.eleve)}</p>
