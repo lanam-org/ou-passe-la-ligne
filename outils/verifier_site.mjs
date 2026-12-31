@@ -345,11 +345,6 @@ dit((await eleve.textContent('.verdicts')).includes('Bon choix') && await eleve.
   'étape 3 : chaque verdict dit « bon choix » ou « pas utile », et les bons documents manqués sont nommés');
 dit(await eleve.locator('.bravo').count() === 1 && (await eleve.textContent('.bravo .bravo-sur')).includes('Haut fait'),
   'étape 3 : un « haut fait » nomme le geste, sans score (Playtest 7)');
-await eleve.click('[data-carnet-onglet="faits"]');
-dit(await eleve.locator('#carnet .faits .fait-l').count() >= 1 && !/sur \d+/.test(await eleve.textContent('#carnet .faits'))
-  && (await eleve.getAttribute('[data-carnet-onglet="faits"]', 'aria-selected')) === 'true',
-  'étape 3 : l’onglet « Hauts faits » montre ceux obtenus, sans total ni liste d’avance (Playtest 7)');
-await eleve.click('[data-carnet-onglet="journal"]');
 await ecrire(eleve, 'F3.2', 'Les deux : elles ne parlent pas des mêmes personnes.');
 await capture(eleve, '05-dossier');
 await auditer(eleve, 'équipe · étape 3, verdicts');
@@ -365,6 +360,11 @@ dit(await eleve.locator('svg.carte.carte--jour').count() === 1 && await eleve.lo
 await eleve.click('[data-choix="trace:familles"]'); await eleve.waitForTimeout(80);
 dit((await eleve.textContent('.panneau-s')).includes('Grande-Grave') && (await eleve.textContent('#guide-txt')).includes('Grande-Grave'),
   'étape 4 : « les familles » ouvre Grande-Grave ; la zone reste à choisir');
+await eleve.click('[data-carnet-onglet="faits"]');
+dit(await eleve.locator('#carnet .faits .fait-l').count() >= 1 && !/sur \d+/.test(await eleve.textContent('#carnet .faits'))
+  && (await eleve.getAttribute('[data-carnet-onglet="faits"]', 'aria-selected')) === 'true',
+  'étape 4 : l’onglet « Hauts faits » montre ceux obtenus, sans total ni liste d’avance (Playtest 7)');
+await eleve.click('[data-carnet-onglet="journal"]');
 dit((await eleve.textContent('.encadre--corridor')).includes('corridor') && (await eleve.textContent('.encadre--regle')).includes('Ce n\'est pas une règle du jeu')
   && (await eleve.textContent('#titre')).includes('Tracer votre ligne'),
   'étape 4 : « Prendre position » commence par le corridor défini et la règle de 1970, en information');
