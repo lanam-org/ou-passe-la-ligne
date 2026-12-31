@@ -54,18 +54,22 @@ async function jouer(nom, o) {
   await el.waitForSelector('#f-rejoindre');
   await el.check(`input[name=nom][value="${nom}"]`);
   await el.click('button[type=submit]');
-  await el.waitForSelector('#titre');
-  await el.waitForTimeout(o.cap ? 3000 : 1200);
-  if (await el.locator('.grande-q').count()) { await C('question'); await S(300); }
-  if (await el.locator('[data-rep="AV1"]').count()) {   // les deux questions du début (avant / après)
-    await C('avant');
-    await el.fill('[data-rep="AV1"]', 'Les animaux et les touristes.'); await el.fill('[data-rep="AV2"]', 'Non, il faut choisir.');
+  const A = (sel) => el.waitForSelector(sel, { timeout: 15000 });   // l'écran attendu (les cartes de chapitre passent avant)
+  // avant l'arrivée : « Où sommes-nous ? » (la carte du Québec), la question du jeu, les deux questions du début
+  for (const nomEcran of ['contexte', 'question', 'avant']) {
+    await A('#suivant:not([disabled]), [data-rep="AV1"]'); await el.waitForTimeout(o.cap ? 2200 : 300);
+    if (await el.locator('[data-rep="F1.2"]').count()) break;
+    await C(nomEcran);
+    if (await el.locator('[data-rep="AV1"]').count()) {
+      await el.fill('[data-rep="AV1"]', 'Les animaux et les touristes.'); await el.fill('[data-rep="AV2"]', 'Non, il faut choisir.');
+    }
     await S(300);
   }
+  await A('[data-rep="F1.2"]');
   await el.waitForTimeout(o.cap ? 2500 : 300);
   await C('arrivee'); await C('arrivee-pleine', true);
   await fill('F1.2', 'Non, des familles y vivaient.');
-  await S(3500);
+  await S(); await A('#carnet [data-releve="0"]'); await el.waitForTimeout(o.cap ? 2500 : 200);
   // quête II : Jeanne demande par où commencer ; la brume se lève à chaque lieu trouvé
   await C('marche-choix');
   await choix(`marche:${o.marche}`); await C('marche-reponse');
@@ -77,16 +81,16 @@ async function jouer(nom, o) {
   }
   await fill('F2.1', "Gespe'gewa'gi."); await fill('F2.4', 'Des maisons.');
   await C('marche-fin'); await C('marche-pleine', true);
-  await S(3500);
+  await S(); await A('[data-doc]'); await el.waitForTimeout(o.cap ? 2500 : 200);
   // quête III : quoi lire d'abord, le tri, le verdict
   await C('dossier-choix');
   await choix(`dossier:${o.dossier}`); await C('dossier'); await C('dossier-plein', true);
   for (const d of ['d2', 'd3', 'd5']) await el.click(`[data-doc="${d}"]`);
   await fill('F3.4', 'Le tableau compte les maisons, le témoignage dit ce que les familles ont perdu.');
-  await S();
+  await S(); await A('.verdicts');
   await C('verdicts'); await C('verdicts-plein', true);
   await fill('F3.2', 'Les deux : elles ne parlent pas des mêmes personnes.');
-  await S(3500);
+  await S(); await A('.trace-carte'); await el.waitForTimeout(o.cap ? 2500 : 200);
   // quête IV : quoi regarder d'abord, le tracé, le sceau, les points de vue piochés
   await C('trace-choix');
   await choix(`trace:${o.trace}`); await C('trace-secteur-ouvert');
@@ -95,8 +99,9 @@ async function jouer(nom, o) {
   }
   await fill('F4.3', 'On garde des villages, et le corridor tient.');
   await C('trace-geste'); await C('trace-plein', true);
-  await S(1200); await C('sceau');
+  await S(1200); await A('[data-pov-suivant]'); await C('sceau');
   for (let i = 0; i < 4; i++) {
+    await A('[data-pov-suivant]:not([disabled])');
     await el.click('[data-pov-suivant]'); await el.waitForTimeout(o.cap ? 900 : 120);
     await C(`pdv-${i + 1}`);
     const [r, raison] = o.reactions[i];
@@ -104,20 +109,20 @@ async function jouer(nom, o) {
   }
   await fill('F5.1', 'Moins bien : la route coupe les passages des animaux.'); await fill('F5.4', "Les Mi'gmaq, depuis des temps immémoriaux.");
   await C('pdv-reagis'); await C('pdv-plein', true);
-  await S(3500);
+  await S();
   // le cadenas des archives, puis la décision de 1970
-  await el.waitForSelector('.cad');
+  await A('.cad'); await el.waitForTimeout(o.cap ? 2500 : 200);
   await C('cadenas');
   for (const [g, v] of [[0, '225'], [1, '18'], [2, '1973']]) for (let d = 0; d < v.length; d++) await el.fill(`[data-chiffre="${g}:${d}"]`, v[d]);
   await el.click('[data-cad-essayer]');
   await el.waitForSelector('.deux-cartes', { timeout: 8000 }); await el.waitForTimeout(o.cap ? 3500 : 300);
   await C('bilan'); await C('bilan-plein', true);
   await fill('F6.1', 'Tout le territoire ; nous, on garde un village.');
-  await S(3500);
+  await S(); await A('.ailleurs'); await el.waitForTimeout(o.cap ? 2500 : 200);
   await C('agir'); await C('agir-plein', true);
   await fill('F8.1', "Uluru : un conseil où les Mi'gmaq seraient plus nombreux.");
   await fill('F8.2', 'Le parc du quartier ferme le soir. On pourrait écrire à la ville.');
-  await S(3500);
+  await S(); await A('[data-rep="AP1"]'); await el.waitForTimeout(o.cap ? 2500 : 200);
   await fill('AP1', "Les familles, les pêcheurs, les Mi'gmaq, le gouvernement et les animaux."); await fill('AP2', 'Oui, si on garde des villages.');
   await el.waitForTimeout(200);
   if (o.cap) { await el.click('[data-carnet-onglet="faits"]').catch(() => {}); await el.waitForTimeout(300); }
@@ -171,7 +176,7 @@ await prof.click('[data-onglet="direct"]', { timeout: 3000 }).catch(() => {});
 await prof.waitForTimeout(300);
 for (const id of ['orignal', 'phoque-gris']) {
   await prof.click(`[data-equipe="${id}"]`); await prof.waitForSelector('#detail');
-  await prof.locator('#detail').scrollIntoViewIfNeeded(); await prof.evaluate(() => document.querySelector('#detail').scrollIntoView({ block: 'start' }));
+  await prof.evaluate(() => document.querySelector('#detail')?.scrollIntoView({ block: 'start' }));   // le suivi se redessine toutes les 5 s
   await cap(prof, `prof-detail-${id}`);
 }
 console.log(erreurs.length ? 'ERREURS\n' + erreurs.join('\n') : 'ok', n, 'captures dans', OUT);

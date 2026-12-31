@@ -45,6 +45,9 @@ export const MIN_CLASSE = 3;
 // Le contour du territoire de Forillon (la ligne de 1970 : tout) ; une enquête créée dessine sa propre carte.
 const CONTOUR = 'M40,108 L140,112 L262,136 L360,176 L428,236 L380,262 L292,292 L150,318 L40,332 Z';
 
+/** « a, b et c » */
+const et = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} et ${l[l.length - 1]}` : l[0] || '');
+
 /** Le nom d'une raison de réagir à un point de vue (le territoire ancestral : son nom dans l'enquête). */
 function nomRaison(c, id) {
   if (id !== 'gespeg') return J.RAISONS_POV.find(([k]) => k === id)?.[1] || '';
@@ -106,7 +109,7 @@ export function vueClasse(c, EQ) {
         <div class="cl-leg" aria-hidden="true">${vue === 'zone' ? c.ordreZones.map((z) => `<span><i style="background:${couleur(z)}"></i>${esc(c.zones[z].nom)}</span>`).join('')
           + '<span><i class="cl-leg-egal"></i>Égalité</span>' : '<span><i style="background:var(--surface)"></i>Aucune équipe</span><span><i class="cl-leg-hors"></i>Beaucoup d\'équipes</span>'}</div></div>
       <ul class="cl-l">${secteurs.map((x) => `<li><button type="button" class="cl-b" data-classe-sect="${esc(x.s.id)}" aria-pressed="${!!sel && sel.s.id === x.s.id}">
-        <span class="cl-b-t"><b>${esc(x.s.nom)}</b><span>${vue === 'zone' ? (x.maj.length > 1 ? `égalité · ${x.maj.map(nomZ).join(' et ')}`
+        <span class="cl-b-t"><b>${esc(x.s.nom)}</b><span>${vue === 'zone' ? (x.maj.length > 1 ? `égalité · ${et(x.maj.map(nomZ))}`
           : `${nomZ(x.maj[0])} · ${x.k[x.maj[0]]} sur ${n}`) : `hors de la ligne · ${x.k.hors} sur ${n}`}</span></span>
         <span class="cl-barre" aria-hidden="true">${ordre.filter((z) => x.k[z]).map((z) => `<i style="width:${(100 * x.k[z]) / n}%;background:${z === 'hors' ? 'var(--fort)' : couleur(z)}"></i>`).join('')}</span>
         <span class="cache-visuel">${esc(resume(x))}</span></button></li>`).join('')}</ul>
@@ -130,7 +133,7 @@ export function vueChangeGarde(c, EQ) {
     rs.forEach((r) => { if (r.p) k[r.p] = (k[r.p] || 0) + 1; });
     const max = Math.max(0, ...Object.values(k));
     const tops = Object.keys(k).filter((p) => k[p] === max).map((p) => (p === 'autre' ? 'autre chose' : nomRaison(c, p)));
-    const raison = !rs.length ? 'Aucune réaction pour l\'instant.' : tops.length > 1 ? `Raisons partagées : ${tops.join(', ')}` : `Raison la plus donnée : ${tops[0]}`;
+    const raison = !rs.length ? 'Aucune réaction pour l\'instant.' : tops.length > 1 ? `Raisons partagées : ${et(tops)}` : `Raison la plus donnée : ${tops[0]}`;
     return `<li><p class="cg-t">${i + 1} · ${esc(x.t)}</p>
       <div class="cg-barre" role="img" aria-label="${esc(`${x.t} : ${ch} équipe${ch > 1 ? 's ont' : ' a'} changé, ${ga} ${ga > 1 ? 'ont' : 'a'} gardé`)}">
         ${ch ? `<span class="cg-c" style="width:${(100 * ch) / n}%">changé ${ch}</span>` : ''}${ga ? `<span class="cg-g" style="width:${(100 * ga) / n}%">gardé ${ga}</span>` : ''}</div>
