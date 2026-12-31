@@ -32,6 +32,10 @@ const nav = await chromium.launch();
 const ctx = await nav.newContext({ viewport: { width: L, height: H }, locale: 'fr-CA', serviceWorkers: 'block' });
 await ctx.addInitScript((theme) => { try { localStorage.setItem('forillon:aide', '{"vus":[],"off":true}'); if (theme) localStorage.setItem('forillon:theme', theme); } catch {} }, process.env.TOUR_THEME || '');
 await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, body: '' }));
+// des figures propres : sans la bande « Version de démonstration » du mode local (TOUR_BANDE=1 la garde)
+if (!process.env.TOUR_BANDE) await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+  const st = document.createElement('style'); st.textContent = '.mode-local{display:none !important}'; document.head.append(st);
+}));
 const erreurs = [];
 const ouvrir = async (chemin) => { const p = await ctx.newPage(); p.on('pageerror', (e) => erreurs.push(e.message)); await p.goto(BASE + chemin); return p; };
 let n = 0;
