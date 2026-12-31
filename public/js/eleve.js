@@ -288,7 +288,7 @@ function majQuestion(id) {
 function rendre() {
   const { c, E } = etat;
   if (!E) return;
-  if (E.fini && !ui.avisEnvoye && c.etapes[E.etape].id !== 'avis') return rendreFin();
+  if (E.fini && ((!ui.avisEnvoye && c.etapes[E.etape].id !== 'avis') || ui.voirFin)) return rendreFin();
   const vis = etapesVisibles();
   const e = c.etapes[E.etape];
   // Nouvelle étape : en haut de la page, et le focus sur son titre (le clavier et le lecteur d'écran
@@ -576,6 +576,8 @@ document.addEventListener('click', async (ev) => {
   // fermer l'onglet de l'aperçu ; si le navigateur refuse, revenir à l'espace enseignant
   if (ev.target.closest('[data-fermer-apercu]')) { window.close(); setTimeout(() => { location.href = enEnquete ? 'enquete.html' : 'enseignant.html'; }, 300); return; }
   if (ev.target.closest('[data-imprimer-fin]')) return window.print();
+  // le questionnaire allumé : après les avis, l'épilogue de l'équipe reste à voir (Playtest 7)
+  if (ev.target.closest('[data-voir-fin]')) { ui.voirFin = true; window.scrollTo({ top: 0 }); return rendre(); }
   // l'épilogue (Playtest 7) : le carnet seul, sur une page ; le chemin de l'équipe, rejoué relevé par relevé
   if (ev.target.closest('[data-imprimer-carnet]')) {
     document.body.classList.add('imp-carnet');

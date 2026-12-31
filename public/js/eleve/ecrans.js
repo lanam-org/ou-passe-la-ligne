@@ -696,7 +696,8 @@ export const ECRANS = {
     const faites = c.avis.filter((q) => String(ui.avis[q.id] || '').trim()).length;
     if (ui.avisEnvoye) return {
       guide: ui.avisPasse ? 'D\'accord : <b>rien n\'a été envoyé.</b>' : 'Merci. <b>Ton avis va servir à améliorer le jeu.</b> Sans ton nom.',
-      h: '<div class="merci"><p class="merci-t">Merci !</p><p>Passe l\'ordinateur à la prochaine personne de ton équipe.</p></div>',
+      h: `<div class="merci"><p class="merci-t">Merci !</p><p>Passe l'ordinateur à la prochaine personne de ton équipe.</p>
+        ${etat.E?.fini ? '<p class="merci-fin">Quand tout le monde a répondu : <button class="lien" type="button" data-voir-fin>l\'épilogue et le carnet de l\'équipe</button>.</p>' : ''}</div>`,
       btn: 'Au tour de la personne suivante', peut: true
     };
     return {

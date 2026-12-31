@@ -813,6 +813,9 @@ if (MESURE) {
   await suivant(eleve);
   await eleve.waitForSelector('.merci-t');
   dit(true, 'un avis est envoyé, sans nom');
+  await eleve.click('[data-voir-fin]');
+  await eleve.waitForSelector('.epilogue');
+  dit(true, 'après les avis, l’épilogue de l’équipe reste à voir (Playtest 7)');
 } else {
   await eleve.waitForSelector('.merci-t');
   dit(await eleve.locator('.recap .vos-rep dt').count() >= 5 && await eleve.locator('[data-imprimer-fin]').count() === 1,
