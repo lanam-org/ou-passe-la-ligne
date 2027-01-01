@@ -86,7 +86,7 @@ et à propos ».
 La carte n'en dépend plus (Playtest 2) : c'est un schéma dessiné pour le jeu (`public/js/carte.js`), toujours affiché,
 qui change à chaque choix. Un secteur à décider est hachuré ; chaque zone a sa couleur ET son motif ; chaque village
 est une maison, barrée s'il est vidé ; le corridor écologique est un trait (continu, affaibli, rompu) ; Gespe'gewa'gi
-entoure les sept secteurs. La garde-parc n'a plus de portrait : sa consigne (« Votre mission ») suffit.
+entoure les sept secteurs. La garde-parc parle dans une boîte de dialogue, avec un de ses quatre visages (Playtest 7).
 
 ## L'affichage : clair, sombre, contraste élevé
 
@@ -201,7 +201,8 @@ choisit sa zone dans le panneau à côté de la carte ; la conséquence vient so
 se voit d'un seul regard (la page remonte la carte sous la barre du haut au premier geste). La phrase sous
 « Continuer » dit ce qui manque, et mène à la réponse quand c'est elle. Les textes longs s'ouvrent à la demande
 (« Lire » sur chaque document, les onze documents après le verdict ; les blocs de la décision de 1970 sont ouverts).
-Les gestes reconnus s'annoncent d'un « Bravo » en jouant ; leur liste attend le retour sur la démarche. Ni compte à
+Les gestes reconnus s'annoncent d'un « Haut fait » en jouant (jamais à l'étape 5) ; ils se relisent dans l'onglet
+« Hauts faits » du carnet, seulement ceux obtenus, et au retour sur la démarche. Ni compte à
 rebours (sauf si l'enseignant·e l'allume, dans Réglages), ni source, ni lien externe à l'écran des équipes. Le test
 vérifie la règle à chaque étape.
 

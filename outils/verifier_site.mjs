@@ -277,6 +277,13 @@ const curseurs = await eleve.evaluate(() => [getComputedStyle(document.querySele
 dit(await eleve.locator('.effets-c [data-effet="sons"]:not(:checked)').count() === 1 && await eleve.locator('.effets-c [data-effet="curseur"]:checked').count() === 1
   && curseurs[0].includes('curseur-fleche') && curseurs[1].includes('curseur-main') && !curseurs[2].includes('curseur'),
   'équipe : « Sons et curseur » en haut ; sons coupés par défaut ; le curseur forestier sur la carte, pas dans les réponses');
+// le mode léger (Playtest 7) : à la main, dans le même menu ; la carte perd ses filtres (crayon, flou), son voile, ses vagues
+await eleve.click('.effets-c summary'); await eleve.check('[data-effet="leger"]');
+const leger = await eleve.evaluate(() => [document.documentElement.hasAttribute('data-leger'),
+  getComputedStyle(document.querySelector('svg.carte .cote')).filter, getComputedStyle(document.querySelector('svg.carte .vagues')).display]);
+await eleve.uncheck('[data-effet="leger"]'); await eleve.keyboard.press('Escape');
+dit(leger[0] && leger[1] === 'none' && leger[2] === 'none' && !(await eleve.evaluate(() => document.documentElement.hasAttribute('data-leger'))),
+  'équipe : le mode léger (pour un appareil lent) enlève les filtres et les vagues de la carte ; il s’éteint aussi (Playtest 7)');
 await eleve.click('svg.carte [data-reperer="grave"]'); await eleve.waitForTimeout(40);
 await eleve.click('svg.carte [data-reperer="ship"]'); await eleve.waitForTimeout(40);
 dit((await eleve.textContent('#carnet .reperer-rate')).includes('Indice'), 'étape 2 : après deux essais ratés, un indice précis');
@@ -845,6 +852,26 @@ await prof.waitForTimeout(300);
 const db = await prof.textContent('#prof');
 dit(db.includes("Les Mi'gmaq, depuis des temps immémoriaux"), 'le débrief rassemble les réponses des équipes');
 dit(db.includes('✦ bravo'), 'au débrief, la réponse saluée d’un « bravo » passe en premier, marquée ✦');
+dit((await prof.textContent('.cl')).includes('attend au moins 3') && !(await prof.locator('.cg').count()),
+  'au débrief, la carte de la classe attend trois lignes arrêtées : avec moins, chaque équipe reconnaîtrait une autre ligne (Playtest 7)');
+// la carte de la classe et « Changé ou gardé ? » avec trois lignes (les fonctions de la page, sur des lignes faites ici)
+const cl = await prof.evaluate(async () => {
+  const { vueClasse, vueChangeGarde } = await import('/js/enseignant/debrief.js');
+  const { etat } = await import('/js/enseignant/etat.js');
+  const J = await import('/js/jeu.js');
+  const c = etat.c;
+  const eq = [0, 1, 2].map((i) => {
+    const e = J.nouvelEtat(c, 'X', `t${i}`);
+    c.secteurs.forEach((s) => { e.zones[s.id] = i === 2 && s.id === 'grave' ? null : s.habite ? 'village' : 'preservation'; e.historique[s.id] = [e.zones[s.id] || 'hors']; });
+    e.compteurs.ligneTrace = 1; e.compteurs.reactions = { 0: { r: i ? 'change' : 'garde', p: 'familles' } };
+    return e;
+  });
+  const d = document.createElement('div'); d.innerHTML = vueClasse(c, eq) + vueChangeGarde(c, eq);
+  return { n: d.querySelectorAll('.cl-b').length, grave: d.querySelector('[data-classe-sect="grave"]').textContent.replace(/\s+/g, ' '),
+    cg: d.querySelector('.cg-barre')?.getAttribute('aria-label') || '', noms: /Orignal|Phoque|X/.test(d.textContent), deux: vueClasse(c, eq.slice(0, 2)).includes('attend au moins') };
+});
+dit(cl.n === 7 && cl.grave.includes('village · 2 sur 3') && cl.cg.includes('2 équipes ont changé, 1 a gardé') && !cl.noms && cl.deux,
+  'la carte de la classe : la zone la plus choisie dans chaque secteur ; « Changé ou gardé ? » par point de vue ; aucun nom (Playtest 7)');
 await prof.click('[data-cmp]');
 await prof.waitForSelector('.cmp-c');
 await prof.click('[data-voir1970]');

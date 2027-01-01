@@ -97,7 +97,7 @@ async function demarrer() {
 function retourAccueil(erreur = '') {
   arrets.forEach((f) => f()); arrets = [];
   Object.assign(etat, { code: null, S: null, reponses: null, EQ: [], AV: [], choisie: null, onglet: 'direct' });
-  ui.ed = null; ui.projProg = false; ui.projection = false; ui.comparer = []; ui.voir1970 = false; ui.qrGrand = false;
+  ui.ed = null; ui.projProg = false; ui.projection = false; ui.comparer = []; ui.voir1970 = false; ui.qrGrand = false; ui.classe1970 = false; ui.classeSect = null;
   afficherAdresse();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   appliquerReglages(null);
@@ -107,7 +107,7 @@ function retourAccueil(erreur = '') {
 
 function ouvrir(code) {
   if (ongletDemande) { etat.onglet = ongletDemande; ongletDemande = null; }
-  etat.code = code; etat.reponses = null; ui.ed = null; ui.comparer = []; ui.voir1970 = false; ui.decouvrir = false;
+  etat.code = code; etat.reponses = null; ui.ed = null; ui.comparer = []; ui.voir1970 = false; ui.decouvrir = false; ui.classe1970 = false; ui.classeSect = null;
   seanceGardee.garder(code);
   arrets.forEach((f) => f());
   arrets = [
@@ -174,7 +174,8 @@ function rendre(force = false) {
   const brouillon = $('#f-signal [name=texte]');
   const garde = brouillon && { v: brouillon.value, focus: document.activeElement === brouillon, a: brouillon.selectionStart, b: brouillon.selectionEnd };
   const fa = document.activeElement;
-  const actif = ['data-proj-prog', 'data-rythme', 'data-rythme-suivante', 'data-rythme-precedente', 'data-cmp', 'data-voir1970', 'data-obs']
+  const actif = ['data-proj-prog', 'data-rythme', 'data-rythme-suivante', 'data-rythme-precedente', 'data-cmp', 'data-voir1970', 'data-obs',
+    'data-classe-vue', 'data-classe1970', 'data-classe-sect']
     .find((a) => fa?.hasAttribute?.(a));
   const valeur = actif && fa.getAttribute(actif);
   // la page ne bouge pas toute seule (retour d'essai, 21 déc. 2026 : « ça descend tout seul ») : le rafraîchissement
@@ -386,6 +387,13 @@ document.addEventListener('click', async (ev) => {
     rendre(); document.querySelector(`[data-cmp="${CSS.escape(id)}"]`)?.focus(); return;
   }
   if (ev.target.closest('[data-voir1970]')) { ui.voir1970 = !ui.voir1970; rendre(); document.querySelector('[data-voir1970]')?.focus(); return; }
+  // la carte de la classe (Playtest 7) : ce qu'elle montre, la ligne de 1970, le détail d'un secteur
+  const cv = ev.target.closest('[data-classe-vue]');
+  if (cv) { ui.classeVue = cv.dataset.classeVue; rendre(); document.querySelector(`[data-classe-vue="${CSS.escape(ui.classeVue)}"]`)?.focus(); return; }
+  if (ev.target.closest('[data-classe1970]')) { ui.classe1970 = !ui.classe1970; rendre(); document.querySelector('[data-classe1970]')?.focus(); return; }
+  const cs = ev.target.closest('[data-classe-sect]');
+  if (cs) { ui.classeSect = ui.classeSect === cs.dataset.classeSect ? null : cs.dataset.classeSect; rendre();
+    document.querySelector(`[data-classe-sect="${CSS.escape(cs.dataset.classeSect)}"]`)?.focus(); return; }
   if (ev.target.closest('[data-plein]')) {
     // un interrupteur : « Plein écran », puis « Quitter le plein écran »
     if (ui.projection) {

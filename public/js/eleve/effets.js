@@ -7,6 +7,10 @@
 //   - le curseur forestier, sur la carte seulement (une flèche d'écorce ; une épinette sur ce qui se touche). Jamais
 //     dans les cases de réponse, coupé en contraste élevé, et l'équipe peut l'enlever.
 //
+//   - le mode léger (Playtest 7) : sans les filtres de la carte (le crayon de la côte, le flou de la brume), sans
+//     voile ni vagues. Il s'allume seul si l'appareil peine (un Chromebook ancien : moins de 30 images par seconde,
+//     mesurées une fois, deux secondes) ; l'équipe peut l'allumer ou l'éteindre à la main.
+//
 // Les sons sont fabriqués par le navigateur (Web Audio) : aucun fichier, aucune licence. Les choix restent dans ce
 // navigateur (localStorage), comme l'affichage : rien n'est envoyé, rien n'est lié à l'équipe.
 // Tout est décoratif (aria-hidden) ; rien ne bouge si l'appareil demande moins d'animations.
@@ -15,6 +19,7 @@ import { calme } from './anime.js';
 
 const CLE_SONS = 'forillon:sons';
 const CLE_CURSEUR = 'forillon:curseur';
+const CLE_LEGER = 'forillon:leger';   // '1' : toujours ; '0' : jamais ; rien : selon l'appareil (mesuré)
 const memoire = {};   // si le navigateur bloque le stockage, le choix tient le temps de la page
 
 function lire(cle, defaut) {
@@ -29,6 +34,44 @@ function ecrire(cle, oui) {
 
 export const sonsAllumes = () => lire(CLE_SONS, false);          // coupés par défaut
 export const curseurForestier = () => lire(CLE_CURSEUR, true);   // sur la carte, par défaut
+
+/** Le mode léger choisi à la main : true, false, ou null (selon l'appareil). */
+function legerChoisi() {
+  if (CLE_LEGER in memoire) return memoire[CLE_LEGER];
+  try { const v = localStorage.getItem(CLE_LEGER); if (v === '1' || v === '0') return v === '1'; } catch { /* stockage bloqué */ }
+  return null;
+}
+// un indice d'avance : deux cœurs et peu de mémoire (les Chromebooks d'entrée de gamme)
+let appareilLent = typeof navigator !== 'undefined' && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2
+  && (navigator.deviceMemory || 8) <= 4;
+export const modeLeger = () => legerChoisi() ?? appareilLent;
+function appliquerLeger() {
+  document.documentElement.toggleAttribute('data-leger', modeLeger());
+  document.querySelectorAll('[data-effet="leger"]').forEach((x) => { x.checked = modeLeger(); });
+}
+/**
+ * L'appareil peine-t-il ? Une seule mesure, deux secondes après l'ouverture (le chargement passé) : la durée médiane
+ * entre deux images. Au-delà de 34 ms (moins de 30 images par seconde), le mode léger s'allume, sauf choix contraire.
+ */
+let mesure = false;
+function mesurerAppareil() {
+  if (mesure || legerChoisi() !== null || typeof requestAnimationFrame !== 'function') return;
+  mesure = true;
+  setTimeout(() => {
+    if (document.hidden) return;
+    const d = [];
+    let avant = performance.now();
+    const fin = avant + 2000;
+    const pas = (t) => {
+      d.push(t - avant); avant = t;
+      if (t < fin) { requestAnimationFrame(pas); return; }
+      d.sort((a, b) => a - b);
+      const mediane = d[Math.floor(d.length / 2)] || 0;
+      if (d.length > 5 && mediane > 34) { appareilLent = true; appliquerLeger(); }
+    };
+    requestAnimationFrame(pas);
+  }, 1500);
+}
 
 /** Le curseur forestier : un attribut sur <html>, que la feuille de style lit (seulement sur la carte). */
 function appliquerCurseur() {
@@ -111,13 +154,16 @@ const ICONE = '<svg class="effets-i" viewBox="0 0 24 24" aria-hidden="true" focu
 /** Monte le petit menu là où la page le demande ([data-effets-ici]), à côté de l'affichage. */
 export function monterReglagesEffets() {
   appliquerCurseur();
+  appliquerLeger();
+  mesurerAppareil();
   document.querySelectorAll('[data-effets-ici]').forEach((z) => {
     z.innerHTML = `<details class="effets-c">
         <summary title="Sons et curseur" aria-label="Sons et curseur">${ICONE}</summary>
         <div class="effets-m">
           <label><input type="checkbox" data-effet="sons"${sonsAllumes() ? ' checked' : ''}> Sons du jeu</label>
           <label><input type="checkbox" data-effet="curseur"${curseurForestier() ? ' checked' : ''}> Curseur forestier sur la carte</label>
-          <p class="hint">Ces choix restent dans ce navigateur.</p>
+          <label><input type="checkbox" data-effet="leger"${modeLeger() ? ' checked' : ''}> Mode léger (pour un appareil lent)</label>
+          <p class="hint">Le mode léger s'allume seul si l'appareil peine. Ces choix restent dans ce navigateur.</p>
         </div>
       </details>`;
   });
@@ -132,6 +178,7 @@ document.addEventListener('change', (ev) => {
   if (!x) return;
   if (x.dataset.effet === 'sons') { ecrire(CLE_SONS, x.checked); majIcone(); if (x.checked) son('trouve'); }
   if (x.dataset.effet === 'curseur') { ecrire(CLE_CURSEUR, x.checked); appliquerCurseur(); }
+  if (x.dataset.effet === 'leger') { ecrire(CLE_LEGER, x.checked); appliquerLeger(); }
 });
 // le menu se referme quand on clique ailleurs, ou avec Échap
 document.addEventListener('click', (ev) => {

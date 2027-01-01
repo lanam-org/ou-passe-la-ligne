@@ -27,6 +27,8 @@ export const etat = {
 export const ui = { cacheAttendu: false, effacer: false, projection: false, ouverts: new Set(), effacerListe: null,
   effacerVersion: false, maVersion: null, ed: null, chronoLance: '', pastilles: true, confirmeOnglet: null, qrGrand: false, rechercheOuverte: false, projProg: false,
   comparer: [], voir1970: false,
+  // la carte de la classe (Playtest 7) : 'zone' (la plus choisie) ou 'hors' ; la ligne de 1970 ; le secteur détaillé
+  classeVue: 'zone', classe1970: false, classeSect: null,
   decouvrir: false };   // decouvrir : « Découvrir le jeu », le déroulement montré à l'accueil, sans séance
 
 /**
