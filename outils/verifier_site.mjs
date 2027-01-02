@@ -567,6 +567,8 @@ dit(true, 'réglages appliqués à la séance');
   await ap.waitForTimeout(150);
   dit((await ap.textContent('#titre')).includes('Prendre position') && await ap.locator('[data-sect]').count() > 0,
     'aperçu élève : toutes les étapes s’ouvrent d’un clic (ici, « Prendre position »)');
+  dit(!(await ap.locator('.rattrapage').count()) && !(await ap.textContent('#scene')).includes('À rattraper'),
+    'aperçu élève : pas de « À rattraper » (les questions des étapes d’avant ne se mêlent pas à l’étape montrée)');
   await ap.waitForTimeout(400);
   dit(nEquipes === 2 && await equipesDeLaSeance() === nEquipes, 'aperçu élève : aucune équipe n’est créée dans la séance');
   await ap.close();

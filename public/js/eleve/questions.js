@@ -139,8 +139,15 @@ export const ok = (etapeId) => Rg.requisesOK(etat.c, etat.E, etapeId);
 export const R = (id) => J.repondu(etat.E, id);
 
 /** Les questions requises d'une étape déjà passée, restées sans réponse. */
+/**
+ * Les questions requises d'une étape précédente, encore vides. Jamais dans l'aperçu de l'enseignant·e (demande d'Ana,
+ * 2 janv. 2027) : il ouvre n'importe quelle étape sans réponses, et « À rattraper » s'y mêlait à l'étape montrée. Une
+ * équipe, elle, ne passe pas une étape sans ses questions requises.
+ */
+export const aRattraper = () => (etat.apercu ? [] : Rg.aRattraper(etat.c, etat.E));
+
 export function rattrapage() {
-  const qs = Rg.aRattraper(etat.c, etat.E);
+  const qs = aRattraper();
   if (!qs.length) return '';
   return `<div class="rattrapage"><p class="sur">À rattraper</p>
     <p class="hint">${qs.length > 1 ? 'Ces questions d\'une étape précédente attendent' : 'Cette question d\'une étape précédente attend'} votre réponse.</p>
@@ -153,5 +160,5 @@ export function reponseManquante() {
   const ici = c.etapes[E.etape].id;
   // au retour sur la démarche, les deux questions du début (avant / après) passent avant celles de l'étape
   const apres = ici === 'debrief' && J.apresDemande(c, E) ? J.questionsAvantApres(c).map((q, i) => ({ id: J.idApres(i), requise: true })) : [];
-  return [...Rg.aRattraper(c, E), ...apres, ...Rg.questionsVisibles(c, E, ici)].find((q) => q.requise && !R(q.id));
+  return [...aRattraper(), ...apres, ...Rg.questionsVisibles(c, E, ici)].find((q) => q.requise && !R(q.id));
 }

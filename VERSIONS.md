@@ -41,6 +41,8 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
   À vérifier sur un vrai Chromebook : le ralenti du navigateur de test ne mesure pas le dessin des filtres.
 - **Plus d'image temporaire** à l'arrivée (demande d'Ana, 2 janvier 2027) ; et Jeanne n'est plus « personnage
   fictif » sur chaque écran : c'est dit une fois, au début (« Où sommes-nous ? »).
+- **L'aperçu de l'enseignant·e sans « À rattraper »** (demande d'Ana, 2 janvier 2027) : il ouvre une étape sans
+  réponses, et les questions des étapes d'avant s'y mêlaient. Rien ne change chez les équipes.
 - **`outils/tour.mjs`** remis à jour (il datait du Playtest 4) : une partie entière en captures, puis deux autres
   équipes, vite, pour la carte de la classe ; des figures pour le mémoire.
 
