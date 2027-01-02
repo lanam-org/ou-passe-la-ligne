@@ -28,7 +28,7 @@ const DELAI = 3000;
 // En fin de liste : les pages relais, une adresse par onglet de l'espace enseignant.
 const COQUILLE = [
   './', 'index.html', 'eleve.html', 'enseignant.html', 'dossier.html', 'confidentialite.html', 'ecoles.html', 'enquete.html', '404.html',
-  'css/site.css', 'contenu/forillon.json', 'images/temporaire.png',
+  'css/site.css', 'contenu/forillon.json',
   'images/forillon-penouille-800.webp', 'images/forillon-penouille-1600.webp',
   'images/jeanne-calme.svg', 'images/jeanne-curieuse.svg', 'images/jeanne-serieuse.svg', 'images/jeanne-contente.svg',
   'images/curseur-fleche.svg', 'images/curseur-main.svg',

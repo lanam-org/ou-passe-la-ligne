@@ -8,7 +8,7 @@
 // la carte change à chaque choix ; pas de sources ni de compte à rebours à l'écran des équipes.
 
 import * as donnees from '../donnees.js';
-import { $, esc, typo, IMAGES, IMAGE_TEMPORAIRE } from '../outils.js';
+import { $, esc, typo } from '../outils.js';
 import * as J from '../jeu.js';
 import * as Rg from '../reglages.js';
 import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete, blocJauges, MOMENTS } from '../carte.js';
@@ -450,13 +450,13 @@ export const ECRANS = {
     }
     return {
       visage: 'contente',
-      guide: c.textes?.arriveeGuide || `Bienvenue à Forillon ! <b>Ici, tout est réel</b> : le territoire, les chiffres, les documents. Il n'y a que moi
-        d'inventée. Votre équipe va tracer la limite d'un parc. <b>D'abord, écrivez une hypothèse.</b>`,
+      // une seule fois, au début (« Où sommes-nous ? ») : Jeanne est inventée ; ce n'est pas répété à chaque écran
+      guide: c.textes?.arriveeGuide || `Bienvenue à Forillon ! <b>Ici, tout est réel</b> : le territoire, les chiffres, les documents.
+        Votre équipe va tracer la limite d'un parc. <b>D'abord, écrivez une hypothèse.</b>`,
       // la question tout de suite sous la mission : c'est ce qu'il y a à faire ; le reste se lit après.
       h: `<p class="serif lead">${c.textes?.arriveeLead ? esc(c.textes.arriveeLead) : `En 1970, le gouvernement a tracé une ligne sur ce territoire. À l'intérieur :
           un parc national. À l'extérieur : la vie continue.`}</p>
         ${blocQuestions('arrivee')}
-        ${IMAGES ? '' : `<img class="banniere" src="${IMAGE_TEMPORAIRE}" alt="" width="306" height="175">`}
         <p class="serif lead" style="margin-top:22px">Vous n'êtes pas des camps qui s'affrontent.
           Vous êtes <b>une équipe</b>. Vous avez la même question devant vous.</p>
         <div class="paires">
@@ -729,7 +729,7 @@ export const gabarit = () => `
           <span class="temps-z" id="temps-z"><span class="hint" id="minutes"></span><span class="temps-barre" aria-hidden="true"><i id="temps-i"></i></span></span></div>
         <!-- Jeanne a quatre visages (Playtest 7) : le portrait suit sa réplique -->
         <div class="guide guide--portrait"><img class="garde-portrait" id="garde-portrait" src="${VISAGES.calme}" data-v="calme" alt="" width="68" height="68"><div class="bulle">
-          <p class="nom">Jeanne Element <small>· garde-parc (personnage fictif)</small></p>
+          <p class="nom">Jeanne Element <small>· garde-parc</small></p>
           <p id="guide-txt" tabindex="-1">…</p>
           <div class="guide-choix" id="guide-choix" role="group" aria-label="Votre réponse à Jeanne" hidden></div>
           <button type="button" class="guide-tout" id="guide-tout" hidden>Tout afficher <span aria-hidden="true">▼</span></button></div></div>
@@ -804,7 +804,7 @@ export function rendreFin() {
     <section class="scene epilogue" aria-labelledby="epilogue-t"><div class="scene-c">
       <h2 id="epilogue-t" class="epilogue-t">Épilogue</h2>
       <div class="guide guide--portrait"><img class="garde-portrait" src="${VISAGES.contente}" alt="" width="68" height="68"><div class="bulle">
-        <p class="nom">Jeanne Element <small>· garde-parc (personnage fictif)</small></p>
+        <p class="nom">Jeanne Element <small>· garde-parc</small></p>
         <p>La tournée est finie. Je n'ai pas de note à vous donner : j'ai votre carnet. Il raconte ce que vous avez regardé, décidé, et changé. <b>Gardez-le.</b></p></div></div>
       ${E.releves.length ? `<div class="chemin-z"><h3 class="sous">Votre chemin, rejoué</h3><div id="chemin-rejoue">${carteChemin(c, E)}</div>
         <p class="hint" id="chemin-t" role="status">${E.releves.length} relevés, dans l'ordre où vous les avez trouvés.</p></div>` : ''}

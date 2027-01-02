@@ -280,7 +280,7 @@ export function versContenu(m, base) {
     },
     textes: {
       annee, habitesEn: `Un secteur habité en ${annee}.`, sansVillage: 'Sans village.',
-      arriveeGuide: `Bienvenue ! <b>Ici, tout est réel</b> : le territoire, les chiffres, les documents. Il n'y a que moi d'inventée. Votre équipe va tracer la limite d'un parc. <b>D'abord, écrivez une hypothèse.</b>`,
+      arriveeGuide: `Bienvenue ! <b>Ici, tout est réel</b> : le territoire, les chiffres, les documents. Votre équipe va tracer la limite d'un parc. <b>D'abord, écrivez une hypothèse.</b>`,
       arriveeLead: `En ${annee}, ${qui} a tracé une ligne sur ce territoire : ${nettoie(m.lieu)}. À l'intérieur : un territoire protégé. À l'extérieur : la vie continue.`,
       arriveeAvert: `Le lieu est réel : ${nettoie(m.lieu)}${nettoie(m.region) ? `, ${nettoie(m.region)}` : ''}${anc ? `, sur ${anc}` : ''}. La limite que vous tracerez est la vôtre.`,
       carteTitre: `Carte schématique de ${nettoie(m.lieu)} en ${annee} : ${m.secteurs.length} secteurs, ${habites.length} habités`,

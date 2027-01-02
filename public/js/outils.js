@@ -132,14 +132,8 @@ const ICONES = {
 export const icone = (nom) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[nom]}</svg>`;
 
 /**
- * Vrai si les images du jeu sont arrivées ; faux : l'image temporaire marque leur place (la grande image de
- * l'arrivée), en attendant (config.js). La carte n'en dépend plus : c'est un schéma dessiné pour le jeu, toujours
- * affiché (Playtest 2). La garde-parc n'a plus de portrait : sa consigne suffit.
+ * Vrai si les images du jeu sont arrivées (config.js). Depuis le 2 janv. 2027, plus aucune image temporaire n'attend
+ * à l'écran (la grande image de l'arrivée est retirée, demande d'Ana) : rien n'en dépend, le réglage reste pour une
+ * image à venir. La carte est un schéma dessiné pour le jeu ; Jeanne a ses quatre visages (Playtest 7).
  */
 export const IMAGES = config.images === true;
-
-/**
- * L'image temporaire, toujours la même, là où une image est prévue : mise à l'échelle de sa place, jamais rognée
- * ni déformée. À remplacer par les vraies images.
- */
-export const IMAGE_TEMPORAIRE = 'images/temporaire.png';
