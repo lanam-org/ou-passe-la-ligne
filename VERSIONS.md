@@ -8,9 +8,13 @@ une bande « version en cours de développement ». La version s'affiche en bas 
 Une version publiée = une étiquette git `playtest-N`, dont le message est le titre de la version. La version en
 préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l'affiche. Publier : README, « Versions ».
 
-## Playtest 7 · en préparation
+## Playtest 8 · en préparation
 
-À `…/dev/` seulement : le travail après Playtest 6 (maquettes « Suite » du 30 décembre 2026 ; Ana : « all »).
+À `…/dev/` seulement : le travail après Playtest 7.
+
+## Playtest 7 — du matin au soir · 2 janvier 2027
+
+Étiquette `playtest-7`. Le travail après Playtest 6 (maquettes « Suite » du 30 décembre 2026 ; Ana : « all »).
 
 - **Jeanne a quatre visages** : calme, curieuse, sérieuse, contente. Le visage suit sa réplique, jamais une réponse de
   l'équipe ; sérieux à l'étape 5 et devant les points de vue durs. Des dessins faits pour le jeu (le portrait
