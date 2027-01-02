@@ -1604,7 +1604,7 @@ body:has(.prog-proj) .page{padding:0}
 .cl-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:860px){.cl-g{grid-template-columns:1fr}}
 .cl-carte{background:var(--fond-2);border:1px solid var(--trait);border-radius:var(--r-s);padding:8px}
-.cl-carte svg{display:block;width:100%;height:auto}
+.cl-carte > svg{display:block;width:100%;height:auto}
 .cl-noms text{font-family:var(--f);font-size:11px;font-weight:800;fill:#1B2A33;text-anchor:middle;paint-order:stroke;stroke:#FBF8EF;stroke-width:3.5px;stroke-linejoin:round}
 .cl-noms .cl-n{font-size:10.5px;font-weight:700}
 .cl-1970{fill:none;stroke:#7A3A72;stroke-width:4;stroke-dasharray:9 6;stroke-linejoin:round}
@@ -1615,7 +1615,7 @@ body:has(.prog-proj) .page{padding:0}
 .cl-leg .cl-leg-egal{background:repeating-linear-gradient(45deg,var(--z-pres) 0 4px,var(--z-sauv) 4px 8px)}
 .cl-leg .cl-leg-hors{background:var(--primaire)}
 .cl-leg .cl-leg-vide{background:var(--surface);border-style:dashed}
-.cl-leg svg{flex:none;border:1px solid var(--fort);border-radius:3px}
+.cl-leg svg{flex:none;width:14px;height:14px;border:1px solid var(--fort);border-radius:3px}
 .cl-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .cl-b{width:100%;display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:var(--r-s);border:2px solid transparent;background:none;color:var(--encre);text-align:left;cursor:pointer}
 .cl-b:hover{background:var(--fond-2)}
