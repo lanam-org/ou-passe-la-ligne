@@ -1,7 +1,5 @@
 // outils.js — petites fonctions partagées par les pages.
 
-import * as config from './config.js';
-
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -131,9 +129,3 @@ const ICONES = {
 };
 export const icone = (nom) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[nom]}</svg>`;
 
-/**
- * Vrai si les images du jeu sont arrivées (config.js). Depuis le 2 janv. 2027, plus aucune image temporaire n'attend
- * à l'écran (la grande image de l'arrivée est retirée, demande d'Ana) : rien n'en dépend, le réglage reste pour une
- * image à venir. La carte est un schéma dessiné pour le jeu ; Jeanne a ses quatre visages (Playtest 7).
- */
-export const IMAGES = config.images === true;

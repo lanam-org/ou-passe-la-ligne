@@ -11,7 +11,7 @@
 import { esc } from './outils.js';
 import { releve, nomZone, nbVillages, decide, aDecider, jauges, niveauJauge } from './jeu.js';
 
-const MOTIFS = `<defs>
+export const MOTIFS = `<defs>
   <pattern id="m-pres" width="7" height="7" patternUnits="userSpaceOnUse">
     <rect width="7" height="7" fill="var(--z-pres)"/></pattern>
   <pattern id="m-sauv" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -50,7 +50,8 @@ const CARTOUCHE = `<g class="cartouche" aria-hidden="true"><rect x="6" y="6" wid
 // La journée avance (Playtest 7) : le matin aux quêtes I et II, le plein jour aux III et IV, la fin de journée aux V et
 // VI, le soir à la VII. Un voile léger sous les noms (ils gardent leur halo et leur contraste), le soleil près du
 // cartouche ; le soir, la lune, des étoiles sur la mer et une fenêtre allumée dans chaque village habité. Le décor
-// seulement : rien ne change dans les règles. Ni en sombre, ni en contraste élevé (la feuille de style l'éteint).
+// seulement : rien ne change dans les règles. En sombre, pas de voile (le fond l'est déjà) ; en contraste élevé, rien
+// (la feuille de style les éteint).
 export const MOMENTS = { arrivee: 'matin', marche: 'matin', dossier: 'jour', trace: 'jour', bilan: 'fin', agir: 'fin', debrief: 'soir', avis: 'soir' };
 const ETOILES = [[40, 30], [92, 54], [300, 62], [380, 24], [440, 112], [330, 92], [196, 20], [12, 60]];
 const ASTRE = { matin: '<circle class="astre astre--soleil" cx="154" cy="26" r="7"/>', jour: '<circle class="astre astre--soleil" cx="154" cy="22" r="7"/>',
@@ -110,7 +111,8 @@ function maison(x, y, etatV) {
  *              brume: { restent: ids, levees: ids, gespeg: 'reste'|'levee'|null } (étape 2 : les secteurs encore dans
  *              la brume, et ceux où elle se lève à l'instant), pose: { id, avant, etaitDecide } (au tracé : la zone
  *              qu'on vient de poser balaie son secteur, par-dessus l'ancienne), moment: 'matin'|'jour'|'fin'|'soir'
- *              (Playtest 7 : la journée avance avec les quêtes ; la carte du monde seulement) }
+ *              (Playtest 7 : la journée avance avec les quêtes ; la carte du monde seulement), suffixe: 'ci' (des id
+ *              propres à cette carte, quand une page en montre plusieurs à imprimer), inertes (jetons à regarder) }
  */
 export function carte(c, e, o = {}) {
   const { releves: avecReleves = false, cliquable = false, choisi = null, neutre = false, mini = false, reperer = false } = o;
@@ -281,6 +283,13 @@ export function carte(c, e, o = {}) {
       <text x="0" y="18" text-anchor="middle" class="mono" font-size="9" fill="var(--doux)">N</text></g>`}
   </svg>`;
 
+  // o.suffixe : des id propres à cette carte (motifs, filtres). Une page qui montre plusieurs cartes (l'épilogue) en
+  // garde une, masquée à l'impression, dont Chrome ne résoudrait plus les motifs : chaque copie a les siens.
+  if (o.suffixe) {
+    const sfx = String(o.suffixe).replace(/[^\w-]/g, '');
+    const propre = svg.replace(/\bid="([^"]+)"/g, `id="$1-${sfx}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${sfx})`);
+    return o.sansLegende || mini ? propre : propre + (o.entre || '') + legende(c, e, { neutre, bascule: cliquable || avecReleves, court: o.legendeCourte });
+  }
   if (o.sansLegende || mini) return svg;
   // o.entre : ce qui se lit juste sous la carte, avant la légende (au tracé : la conséquence du dernier geste)
   return svg + (o.entre || '') + legende(c, e, { neutre, bascule: cliquable || avecReleves, court: o.legendeCourte });

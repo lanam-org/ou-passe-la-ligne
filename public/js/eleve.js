@@ -249,7 +249,7 @@ function rejouerChemin() {
   const montrer = (k) => {
     z.innerHTML = carteChemin(c, E, k);
     const r = c.releves[E.releves[k - 1]];
-    if (t) t.textContent = k >= n ? `${n} relevés, dans l'ordre où vous les avez trouvés.` : `Relevé ${E.releves[k - 1] + 1} : ${r?.t || ''}.`;
+    if (t) t.textContent = k >= n ? `${n} relevé${n > 1 ? 's' : ''}, dans l'ordre où vous les avez trouvés.` : `Relevé ${E.releves[k - 1] + 1} : ${r?.t || ''}.`;
   };
   if (calme()) { montrer(n); return; }
   let k = 1;
@@ -288,7 +288,7 @@ function majQuestion(id) {
 function rendre() {
   const { c, E } = etat;
   if (!E) return;
-  if (E.fini && ((!ui.avisEnvoye && c.etapes[E.etape].id !== 'avis') || ui.voirFin)) return rendreFin();
+  if (E.fini && ((!ui.avisEnvoye && c.etapes[E.etape].id !== 'avis') || ui.voirFin)) { clearInterval(minuterieChemin); return rendreFin(); }
   const vis = etapesVisibles();
   const e = c.etapes[E.etape];
   // Nouvelle étape : en haut de la page, et le focus sur son titre (le clavier et le lecteur d'écran
@@ -636,9 +636,9 @@ document.addEventListener('click', async (ev) => {
     if (!J.choisir(c, E, et, id)) return;
     const opt = J.optionChoisie(c, E, et);
     if (opt.secteur) { ui.secteur = opt.secteur; ui.choixOuvert = true; }
+    premierGeste();   // répondre à Jeanne est le premier geste de l'étape (plan de mesure, 3 janv. 2027)
     apres();
-    dire(sansBalises(opt.r));
-    $('#guide-txt')?.focus({ preventScroll: true });
+    $('#guide-txt')?.focus({ preventScroll: true });   // le focus lit sa réplique (une seule fois)
     return;
   }
   // Étape 2 : un relevé choisi dans la liste (ou son jeton sur la carte) s'ouvre à droite ; il compte comme fait quand
@@ -805,7 +805,8 @@ document.addEventListener('click', async (ev) => {
     document.querySelector(`.pov-b[data-pov="${ui.povVoir}"]`)?.focus({ preventScroll: true });
     return;
   }
-  if (ev.target.closest('.carte')) { E.compteurs.clicsVides += 1; sauver(); return; }
+  // un clic dans le vide sur une carte, pendant la partie seulement (pas à l'épilogue, pas dans l'aperçu)
+  if (ev.target.closest('.carte')) { const k = journal(); if (k) { k.clicsVides += 1; sauver(); } return; }
 
   if (ev.target.closest('#retour')) {
     if (E.etape > 0) { E.compteurs.retours += 1; marquerEnvoyees(); J.allerA(c, E, E.etape - 1); sauverTout(); }
