@@ -1464,9 +1464,7 @@ ul.legende b{color:var(--encre)}
 .minutes-total{grid-column:1 / -1;margin:6px 0 0;padding-top:8px;border-top:1px solid var(--trait);text-align:right;font-size:15px}
 .minutes-total .temps{margin-left:8px;font-size:17px}
 
-/* l'arrivée : une bannière (l'image temporaire, jamais rognée) ; la fin : l'animal de l'équipe */
-.banniere{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;margin:20px 0 0;border-radius:var(--r-s);
-  background:var(--fond-2)}
+/* la fin : l'animal de l'équipe */
 .merci-e{margin:0;font-size:44px;line-height:1}
 /* un lien dans le bloc du chrono (remise à zéro) : clair sur le fond sombre */
 .tete-chrono .lien{color:var(--prof-txt);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:6px}

@@ -4,8 +4,7 @@ Un jeu de géographie en équipe pour le 1er cycle du secondaire : tracer la lim
 à Forillon, en 1970, puis voir l'information arriver. Par défaut, une période de 50 minutes ; l'enseignant·e
 peut aussi choisir 35 minutes, deux périodes (100 minutes) ou une durée sur mesure, et tout régler.
 
-Prototype de recherche, en prévalidation : le contenu et les questions sont encore discutés,
-et une image « temporaire » marque la place des images à venir.
+Prototype de recherche, en prévalidation : le contenu et les questions sont encore discutés.
 
 **Essayer en ligne** : la page GitHub Pages de ce dépôt (lien dans la colonne « About »). C'est le mode
 démonstration : tout reste dans le navigateur de la personne qui essaie, rien n'est envoyé nulle part.
@@ -70,13 +69,13 @@ mène à chaque section ; les onglets Questions et Dossier y mènent aussi, ouve
 reprend à chaque nouvelle séance. « Exporter (JSON) » sort les questions ajoutées et les corrections, sans
 aucune donnée d'élève, pour les intégrer ensuite à `forillon.json`.
 
-## Les images : à venir
+## Les images
 
-`images = false` dans `public/js/config.js` : la grande image de l'arrivée attend sa vraie image (prévalidation du
-contenu). À sa place, toujours la même image, `public/images/temporaire.png` (« TEMPORAIRE »), mise à l'échelle de sa
-place, jamais rognée ni déformée. `images = true` la retire. Test : `node outils/verifier_site.mjs images`.
+Plus aucune image temporaire (2 janvier 2027, demande d'Ana) : la grande image de l'arrivée, qui attendait sa vraie
+image, est retirée. Le réglage `images` de `public/js/config.js` ne change rien pour l'instant ; le test
+`node outils/verifier_site.mjs images` le garde allumé.
 
-Deux images sont déjà là (21 décembre 2026) : la photo de l'accueil, la plage de Penouille (Parcs Canada,
+Deux images sont là (21 décembre 2026) : la photo de l'accueil, la plage de Penouille (Parcs Canada,
 `images/forillon-penouille-800.webp` et `-1600.webp`), et les quatre visages de la garde-parc (Playtest 7 :
 `images/jeanne-calme.svg`, `-curieuse`, `-serieuse`, `-contente`), des dessins faits pour le jeu, dans sa boîte de
 dialogue. Pour mettre d'autres dessins (ceux d'Ana) : remplacer ces quatre fichiers, ou changer `VISAGES` dans

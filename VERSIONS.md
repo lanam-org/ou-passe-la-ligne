@@ -39,6 +39,8 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
   sans voile ni vagues. Il s'allume seul sur un appareil d'entrée de gamme (deux cœurs, peu de mémoire) ou qui peine
   (moins de 30 images par seconde, mesurées une fois) ; l'équipe peut l'allumer ou l'éteindre (« Sons et curseur »).
   À vérifier sur un vrai Chromebook : le ralenti du navigateur de test ne mesure pas le dessin des filtres.
+- **Plus d'image temporaire** à l'arrivée (demande d'Ana, 2 janvier 2027) ; et Jeanne n'est plus « personnage
+  fictif » sur chaque écran : c'est dit une fois, au début (« Où sommes-nous ? »).
 - **`outils/tour.mjs`** remis à jour (il datait du Playtest 4) : une partie entière en captures, puis deux autres
   équipes, vite, pour la carte de la classe ; des figures pour le mémoire.
 

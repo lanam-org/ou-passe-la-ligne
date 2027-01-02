@@ -200,6 +200,8 @@ dit((await eleve.textContent('#minutes')) === '' && await eleve.isHidden('.temps
 dit((await eleve.locator('.guide img#garde-portrait').count()) === 1 && (await eleve.getAttribute('#garde-portrait', 'src')).includes('jeanne-contente')
   && !(await eleve.locator('.guide svg').count()),
   'la mission de l’étape, dite par Jeanne ; son visage suit sa réplique (contente à l’arrivée, Playtest 7)');
+dit(!(await eleve.locator('img[src*="temporaire"]').count()) && !(await eleve.textContent('.guide .nom')).includes('fictif'),
+  'l’arrivée sans image temporaire ; « personnage fictif » n’est plus répété sur chaque écran (dit une fois, au début)');
 
 await prof.waitForSelector('[data-equipe="orignal"]', { timeout: 5000 });
 dit(true, "l'enseignant·e voit l'équipe apparaître en direct");
