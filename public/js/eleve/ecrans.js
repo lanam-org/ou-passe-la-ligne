@@ -14,7 +14,7 @@ import * as Rg from '../reglages.js';
 import { carte, blocReleve, effetRecent, panneauSecteur, legendeComplete, blocJauges, MOMENTS } from '../carte.js';
 import { aUnBravo, retourDe, texteRetour, EMOJIS_EQUIPES } from '../seance.js';
 import { etat, ui, avisActif, etapesVisibles } from './etat.js';
-import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo, plusLoin, questionsSous, numeroCarte } from './questions.js';
+import { blocQuestions, blocQuestion, ok, R, PAS_FINI, questionsBravo, plusLoin, questionsSous, numeroCarte, aRattraper } from './questions.js';
 import { confettis } from './anime.js';
 import { DECORS } from './decors.js';
 import { carteQuebec } from './quebec.js';
@@ -662,7 +662,7 @@ export const ECRANS = {
     const avis = avisActif();
     const ecrites = J.questionsEcrites(c).filter((q) => q.etape !== 'debrief' && R(q.id));
     const orales = c.q?.orales || [];
-    const restent = Rg.aRattraper(c, E).filter((q) => q.requise).length;
+    const restent = aRattraper().filter((q) => q.requise).length;
     // les deux questions du début, encore une fois : seulement pour une équipe qui y a répondu au début
     // (l'aperçu de l'enseignant·e les montre aussi, pour voir ce que les équipes verront)
     const aa = J.apresDemande(c, E) || etat.apercu ? J.questionsAvantApres(c) : [];
