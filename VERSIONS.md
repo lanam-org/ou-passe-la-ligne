@@ -21,7 +21,8 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
   `choix_quetes` du CSV).
 - **La journée avance** sur la carte : le matin aux quêtes I et II (le soleil se lève), le plein jour aux III et IV,
   la fin de journée aux V et VI, le soir à la VII (la lune, des étoiles, une fenêtre allumée dans chaque village
-  habité). Un voile léger, sous les noms ; rien en sombre ni en contraste élevé. Le décor seulement.
+  habité). Un voile léger, sous les noms ; pas de voile en sombre (le fond l'est déjà), rien en contraste élevé. Le
+  décor seulement.
 - **Quêtes secondaires** : « Pour aller plus loin » devient « ✦ Quêtes secondaires », chacune avec un titre court
   (« Le nom du territoire »), aussi dans le journal du carnet. Toujours facultatives ; rien de plus quand elles sont faites.
 - **Hauts faits** : les gestes reconnus (et les bravos de l'enseignant·e) dans un onglet du carnet. Seulement ceux
@@ -37,12 +38,19 @@ préparation est le titre « … · en préparation » ci-dessous : `…/dev/` l
   équipe reconnaîtrait l'autre). Des données qui existent déjà.
 - **Le mode léger**, pour un appareil lent : sans les filtres de la carte (le crayon de la côte, le flou de la brume),
   sans voile ni vagues. Il s'allume seul sur un appareil d'entrée de gamme (deux cœurs, peu de mémoire) ou qui peine
-  (moins de 30 images par seconde, mesurées une fois) ; l'équipe peut l'allumer ou l'éteindre (« Sons et curseur »).
+  (moins de 30 images par seconde, mesurées une fois) ; l'équipe peut l'allumer ou l'éteindre (« Sons, curseur et mode
+  léger »).
   À vérifier sur un vrai Chromebook : le ralenti du navigateur de test ne mesure pas le dessin des filtres.
 - **Plus d'image temporaire** à l'arrivée (demande d'Ana, 2 janvier 2027) ; et Jeanne n'est plus « personnage
   fictif » sur chaque écran : c'est dit une fois, au début (« Où sommes-nous ? »).
 - **L'aperçu de l'enseignant·e sans « À rattraper »** (demande d'Ana, 2 janvier 2027) : il ouvre une étape sans
   réponses, et les questions des étapes d'avant s'y mêlaient. Rien ne change chez les équipes.
+- **Revue des PR #13 à #17** (agent relecteur, en commentaire de chaque PR) ; corrigés : le carnet imprimé garde son
+  en-tête et les couleurs de sa carte (des id propres à chaque carte de la page) ; les clics sur une carte ne comptent
+  plus après la fin ; répondre à Jeanne compte comme premier geste de l'étape ; la réplique n'est plus lue deux fois ;
+  au cadenas, Jeanne est curieuse, puis calme ; le carnet montre une réponse même sans question écrite au retour ;
+  la carte de la classe a les motifs des zones et « hors de la ligne » dans sa légende ; le code des images à venir
+  est retiré.
 - **`outils/tour.mjs`** remis à jour (il datait du Playtest 4) : une partie entière en captures, puis deux autres
   équipes, vite, pour la carte de la classe ; des figures pour le mémoire.
 

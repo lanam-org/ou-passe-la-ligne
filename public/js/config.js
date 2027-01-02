@@ -47,12 +47,6 @@ export const googleEnseignant = false;
  */
 export const mesure = false;
 
-/**
- * Les images du jeu. Depuis le 2 janvier 2027, aucune image temporaire ne reste à l'écran (la grande
- * image de l'arrivée est retirée) : ce réglage ne change rien pour l'instant. La carte est un schéma
- * dessiné pour le jeu : toujours affichée.
- */
-export const images = false;
 
 /**
  * Combien de jours une séance (ses équipes, leurs réponses) reste en ligne avant

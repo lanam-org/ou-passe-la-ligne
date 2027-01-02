@@ -2,7 +2,7 @@
 // entière, avec les questions orales et ce que les équipes ont écrit.
 
 import { esc, icone } from '../outils.js';
-import { carte } from '../carte.js';
+import { carte, MOTIFS } from '../carte.js';
 import * as J from '../jeu.js';
 import { aUnBravo, retourDe, RETOURS } from '../seance.js';
 import { etat, ui, qid } from './etat.js';
@@ -68,6 +68,8 @@ export function vueClasse(c, EQ) {
     avec moins, chaque équipe reconnaîtrait la ligne d'une autre.</p></section>`;
   const ordre = [...c.ordreZones, 'hors'];
   const couleur = (z) => (z === 'hors' ? 'var(--surface)' : c.zones[z].fill);
+  // chaque zone a sa couleur ET son motif (comme sur la carte des équipes) : la carte se lit sans les couleurs
+  const motif = (z) => (z === 'hors' ? 'var(--surface)' : c.zones[z].motif || c.zones[z].fill);
   const nomZ = (z) => (z === 'hors' ? 'hors de la ligne' : c.zones[z].nom.toLowerCase());
   const secteurs = c.secteurs.map((s) => {
     const k = Object.fromEntries(ordre.map((z) => [z, 0]));
@@ -82,7 +84,7 @@ export function vueClasse(c, EQ) {
       patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="${couleur(x.maj[0])}"/><rect width="6" height="12" fill="${couleur(x.maj[1])}"/></pattern>`).join('');
   const formes = secteurs.map((x) => {
     const choisi = sel && sel.s.id === x.s.id;
-    const fond = vue === 'zone' ? (x.maj.length > 1 ? `url(#cl-egal-${esc(x.s.id)})` : couleur(x.maj[0])) : 'var(--surface)';
+    const fond = vue === 'zone' ? (x.maj.length > 1 ? `url(#cl-egal-${esc(x.s.id)})` : motif(x.maj[0])) : 'var(--surface)';
     const voile = vue === 'hors' && x.k.hors ? `<path d="${x.s.d}" fill="var(--primaire)" opacity="${(0.15 + 0.75 * (x.k.hors / n)).toFixed(2)}" pointer-events="none"/>` : '';
     return `<path class="cl-s" d="${x.s.d}" fill="${fond}" stroke="${choisi ? 'var(--encre)' : 'var(--fort)'}" stroke-width="${choisi ? 4 : 1.4}"
       stroke-linejoin="round"/>${voile}`;
@@ -104,14 +106,14 @@ export function vueClasse(c, EQ) {
       <button class="btn btn--f btn--s" type="button" data-classe1970="1" aria-pressed="${!!ui.classe1970}">La ligne de ${esc(c.textes?.annee || '1970')}</button>
     </div>
     <div class="cl-g">
-      <div class="cl-carte"><svg viewBox="${vb}" role="img" aria-label="${esc(titre)}"><defs>${motifs}</defs>
+      <div class="cl-carte"><svg viewBox="${vb}" role="img" aria-label="${esc(titre)}">${MOTIFS}<defs>${motifs}</defs>
         <rect x="0" y="0" width="460" height="380" fill="var(--mer)"/>${formes}${ligne1970}<g class="cl-noms" aria-hidden="true">${noms}</g></svg>
-        <div class="cl-leg" aria-hidden="true">${vue === 'zone' ? c.ordreZones.map((z) => `<span><i style="background:${couleur(z)}"></i>${esc(c.zones[z].nom)}</span>`).join('')
-          + '<span><i class="cl-leg-egal"></i>Égalité</span>' : '<span><i style="background:var(--surface)"></i>Aucune équipe</span><span><i class="cl-leg-hors"></i>Beaucoup d\'équipes</span>'}</div></div>
+        <div class="cl-leg" aria-hidden="true">${vue === 'zone' ? c.ordreZones.map((z) => `<span><svg width="14" height="14"><rect width="14" height="14" rx="3" fill="${motif(z)}"/></svg>${esc(c.zones[z].nom)}</span>`).join('')
+          + '<span><i class="cl-leg-vide"></i>Hors de la ligne</span><span><i class="cl-leg-egal"></i>Égalité</span>' : '<span><i style="background:var(--surface)"></i>Aucune équipe</span><span><i class="cl-leg-hors"></i>Beaucoup d\'équipes</span>'}</div></div>
       <ul class="cl-l">${secteurs.map((x) => `<li><button type="button" class="cl-b" data-classe-sect="${esc(x.s.id)}" aria-pressed="${!!sel && sel.s.id === x.s.id}">
         <span class="cl-b-t"><b>${esc(x.s.nom)}</b><span>${vue === 'zone' ? (x.maj.length > 1 ? `égalité · ${et(x.maj.map(nomZ))}`
           : `${nomZ(x.maj[0])} · ${x.k[x.maj[0]]} sur ${n}`) : `hors de la ligne · ${x.k.hors} sur ${n}`}</span></span>
-        <span class="cl-barre" aria-hidden="true">${ordre.filter((z) => x.k[z]).map((z) => `<i style="width:${(100 * x.k[z]) / n}%;background:${z === 'hors' ? 'var(--fort)' : couleur(z)}"></i>`).join('')}</span>
+        <span class="cl-barre" aria-hidden="true">${ordre.filter((z) => x.k[z]).map((z) => `<i style="width:${(100 * x.k[z]) / n}%;background:${z === 'hors' ? 'var(--doux)' : couleur(z)}"></i>`).join('')}</span>
         <span class="cache-visuel">${esc(resume(x))}</span></button></li>`).join('')}</ul>
     </div>
     <p class="cl-detail" role="status">${sel ? `${esc(sel.s.nom)} : ${esc(resume(sel))}.` : 'Touchez un secteur de la liste pour le détail.'}</p>

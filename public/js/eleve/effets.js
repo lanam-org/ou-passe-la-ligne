@@ -3,7 +3,7 @@
 //
 //   - un sceau « Ligne arrêtée », quand l'équipe arrête sa ligne ;
 //   - des sons courts, COUPÉS par défaut (vingt Chromebooks qui sonnent en classe, c'est trop) : l'équipe les
-//     allume dans « Sons et curseur », en haut de la page ;
+//     allume dans « Sons, curseur et mode léger », en haut de la page ;
 //   - le curseur forestier, sur la carte seulement (une flèche d'écorce ; une épinette sur ce qui se touche). Jamais
 //     dans les cases de réponse, coupé en contraste élevé, et l'équipe peut l'enlever.
 //
@@ -145,7 +145,7 @@ export function objetObtenu(nom) {
   setTimeout(() => z.remove(), 2900);
 }
 
-/* ------------------------------------------------------------ « Sons et curseur », en haut de la page */
+/* ------------------------------------------------------------ « Sons, curseur et mode léger », en haut de la page */
 
 // un haut-parleur : avec ses ondes si les sons sont allumés, barré d'une croix s'ils sont coupés
 const ICONE = '<svg class="effets-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/>'
@@ -158,7 +158,7 @@ export function monterReglagesEffets() {
   mesurerAppareil();
   document.querySelectorAll('[data-effets-ici]').forEach((z) => {
     z.innerHTML = `<details class="effets-c">
-        <summary title="Sons et curseur" aria-label="Sons et curseur">${ICONE}</summary>
+        <summary title="Sons, curseur et mode léger" aria-label="Sons, curseur et mode léger">${ICONE}</summary>
         <div class="effets-m">
           <label><input type="checkbox" data-effet="sons"${sonsAllumes() ? ' checked' : ''}> Sons du jeu</label>
           <label><input type="checkbox" data-effet="curseur"${curseurForestier() ? ' checked' : ''}> Curseur forestier sur la carte</label>

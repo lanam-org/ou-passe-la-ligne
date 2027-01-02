@@ -36,20 +36,20 @@ const refSource = (x) => (x?.s ? `<p class="ref-src">Source : ${esc(x.s)}</p>` :
 
 /**
  * Les quatre visages de Jeanne (Playtest 7) : le visage suit la réplique, jamais une réponse de l'équipe. Calme par
- * défaut ; curieuse quand elle pose une question ou une tâche ; contente quand un lieu est trouvé, un cadenas ouvert,
- * une ligne arrêtée ; sérieuse à l'étape 5 et devant les points de vue durs. Des dessins du projet, à remplacer par
+ * défaut ; curieuse quand elle pose une question ou une tâche (le cadenas aussi) ; contente quand un lieu est trouvé
+ * ou la ligne arrêtée ; calme quand les archives s'ouvrent, puis sérieuse à l'étape 5 et devant les points de vue durs. Des dessins du projet, à remplacer par
  * ceux d'Ana (mêmes noms de fichiers).
  */
 export const VISAGES = { calme: 'images/jeanne-calme.svg', curieuse: 'images/jeanne-curieuse.svg',
   serieuse: 'images/jeanne-serieuse.svg', contente: 'images/jeanne-contente.svg' };
 
+/** Le moment de la journée de l'étape en cours (Playtest 7) : il habille la carte du monde. */
+const momentIci = () => MOMENTS[etat.c.etapes[etat.E?.etape]?.id] || 'jour';
+
 /**
  * Répondre à Jeanne (Playtest 7) : au début des quêtes II, III et IV (`quand`), elle pose une question et l'équipe
  * choisit. Avant le choix : la question et les réponses ; après : sa réplique. Rien si l'enquête n'en a pas.
  */
-/** Le moment de la journée de l'étape en cours (Playtest 7) : il habille la carte du monde. */
-const momentIci = () => MOMENTS[etat.c.etapes[etat.E?.etape]?.id] || 'jour';
-
 function choixDe(c, E, etape, quand) {
   const C = c.choix?.[etape];
   if (!C || !quand) return null;
@@ -389,7 +389,7 @@ function cadenas(c, E) {
   }).join('');
   const sans = (essais >= 3 || etat.apercu) && !ouvre;
   return {
-    visage: ouvre ? 'contente' : 'curieuse',
+    visage: ouvre ? 'calme' : 'curieuse',
     guide: ouvre ? 'Le code est juste. <b>Les archives s\'ouvrent…</b>'
       : essais ? `Pas encore. <b>Regardez « Où chercher »</b> sous chaque code qui n'est pas juste : tout est dans les points de vue de l'étape ${nomEtape()}.`
         : `${esc(K.jeanne || '')} <b>Trouvez les trois codes, puis essayez d'ouvrir.</b>`,
@@ -751,7 +751,7 @@ export const gabarit = () => `
 export function carteChemin(c, E, k = E.releves.length) {
   const vus = E.releves.slice(0, Math.max(0, k));
   const dernier = vus[vus.length - 1];
-  return carte(c, { ...E, releves: vus }, { releves: true, seulsLus: true, neutre: true, sansLegende: true, moment: 'soir', inertes: true,
+  return carte(c, { ...E, releves: vus }, { releves: true, seulsLus: true, neutre: true, sansLegende: true, moment: 'soir', inertes: true, suffixe: 'ch',
     pion: dernier != null ? { a: dernier, de: vus[vus.length - 2] ?? dernier, emoji: etat.apercu ? '' : EMOJIS_EQUIPES[E.nom] || '' } : null,
     titre: `Le chemin de l'équipe : ${vus.length} relevé${vus.length > 1 ? 's' : ''} sur ${c.releves.length}, dans l'ordre où elle les a trouvés` });
 }
@@ -764,14 +764,16 @@ function carnetEquipe(c, E, S, idEq) {
   const rd = J.releve(c, ligne1970(c, E));
   const reactions = c.complications.map((x, i) => ({ x, i, r: J.reactionPov(E, i) })).filter((o) => o.r?.r);
   const faits = [...questionsBravo().map((q) => texteRetour(retourDe(S, idEq, q.id).k)), ...E.mentions.filter((id) => c.mentions[id]).map((id) => c.mentions[id].nom)];
-  const rep = ['F7.5', ...J.questionsEcrites(c).filter((q) => q.etape === 'debrief').map((q) => q.id)].find((id) => R(id));
-  const q = rep && J.questionsEcrites(c).find((x) => x.id === rep);
+  // une de ses réponses : au retour, sinon une hypothèse de la fin, sinon la décision de 1970, sinon un parc près de chez soi
+  const avantApres = J.questionsAvantApres(c).map((x, i) => ({ id: J.idApres(i), eleve: x.q }));
+  const q = [...J.questionsEcrites(c).filter((x) => x.id === 'F7.5'), ...J.questionsEcrites(c).filter((x) => x.etape === 'debrief'),
+    ...avantApres, ...J.questionsEcrites(c).filter((x) => ['F6.1', 'F8.2'].includes(x.id))].find((x) => R(x.id));
   const jour = new Date().toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
   return `<article class="carnet-imp" aria-label="Le carnet de l'équipe ${esc(E.nom)}">
-    <header class="ci-h"><div><p class="ci-t">Carnet de terrain</p><p class="ci-s">Où passe la ligne ? · ${c.enquete ? esc(c.enquete.titre || '') : 'Forillon, 1970'}</p></div>
-      <p class="ci-e">Équipe ${esc(E.nom)}<span>${esc(jour)}</span></p></header>
+    <div class="ci-h"><div><p class="ci-t">Carnet de terrain</p><p class="ci-s">Où passe la ligne ? · ${c.enquete ? esc(c.enquete.titre || '') : 'Forillon, 1970'}</p></div>
+      <p class="ci-e">Équipe ${esc(E.nom)}<span>${esc(jour)}</span></p></div>
     <div class="ci-g">
-      <div><h3 class="ci-k">Notre ligne</h3>${carte(c, E, { sansLegende: true })}
+      <div><h3 class="ci-k">Notre ligne</h3>${carte(c, E, { sansLegende: true, suffixe: 'ci' })}
         <p class="ci-n">En ${annee(c)} : ${rd.dans} secteur${rd.dans > 1 ? 's' : ''} sur ${rd.total} dans le parc, ${rd.vides.length} village${rd.vides.length > 1 ? 's' : ''} vidé${rd.vides.length > 1 ? 's' : ''}.</p></div>
       <div><h3 class="ci-k">Ce que notre ligne fait</h3>${blocReleve(c, E, true)}
         ${faits.length ? `<h3 class="ci-k">Nos hauts faits</h3><p class="ci-f">${faits.map(esc).join(' · ')}</p>` : ''}</div>
@@ -807,7 +809,7 @@ export function rendreFin() {
         <p class="nom">Jeanne Element <small>· garde-parc</small></p>
         <p>La tournée est finie. Je n'ai pas de note à vous donner : j'ai votre carnet. Il raconte ce que vous avez regardé, décidé, et changé. <b>Gardez-le.</b></p></div></div>
       ${E.releves.length ? `<div class="chemin-z"><h3 class="sous">Votre chemin, rejoué</h3><div id="chemin-rejoue">${carteChemin(c, E)}</div>
-        <p class="hint" id="chemin-t" role="status">${E.releves.length} relevés, dans l'ordre où vous les avez trouvés.</p></div>` : ''}
+        <p class="hint" id="chemin-t" role="status">${E.releves.length} relevé${E.releves.length > 1 ? 's' : ''}, dans l'ordre où vous les avez trouvés.</p></div>` : ''}
       <div class="p-actions epilogue-actions">${E.releves.length > 1 ? '<button class="btn" type="button" data-rejouer>Revoir notre chemin</button>' : ''}
         <button class="btn" type="button" data-imprimer-carnet>Imprimer le carnet</button></div>
     </div></section>

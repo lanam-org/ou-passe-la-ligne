@@ -22,7 +22,6 @@ const srv = createServer(async (req, res) => {
   if (p.endsWith('/')) p += 'index.html';
   try {
     let corps = p === '/js/config.js' ? sansFb(await readFile(join(PUBLIC, p), 'utf8')) : await readFile(join(PUBLIC, p));
-    if (p === '/js/config.js' && process.env.TOUR_IMAGES) corps = corps.replace('export const images = false;', 'export const images = true;');
     res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }); res.end(corps);
   } catch { res.writeHead(404); res.end(); }
 });

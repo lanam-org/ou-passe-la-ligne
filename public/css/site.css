@@ -920,41 +920,6 @@ body[data-espace="prof"] .dd-opt{color:var(--encre)}
 }
 .dd-fam-t .pastille{font-family:var(--f);font-size:13.5px}
 
-/* =====================================================================
-   IMAGES À VENIR — l'image temporaire à la place des dessins (config.js : images = false)
-   ===================================================================== */
-.carte--vide{display:block;width:100%;max-height:none;height:auto;padding:14px 12px 12px;border:2px dashed var(--fort);
-  border-radius:var(--r-s);background:transparent;position:relative}
-/* l'étiquette « Carte à venir » se pose sur le cadre pointillé : elle ne prend aucune hauteur */
-.carte--vide .vide-t{position:absolute;top:-10px;left:14px;margin:0;padding:0 6px;background:var(--surface);font-size:12.5px;line-height:18px}
-.carte--vide.carte--mini{min-height:0;padding:10px}
-.vide-t{font-size:15px;font-weight:700;color:var(--pale);text-align:center}
-.vide-releves{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}   /* six boutons, sans orphelin */
-.vide-pin{min-height:44px;padding:8px 12px;border-radius:var(--r-s);border:2px solid var(--primaire);
-  color:var(--primaire);background:var(--surface);font-weight:700;font-size:15px;text-align:center}
-.vide-pin:hover{background:var(--primaire-doux)}
-/* un relevé lu : plein (couleur de l'espace), le ✓ en plus ; à lire : seulement le contour */
-.vide-pin--vu{background:var(--primaire);border-color:var(--primaire);color:var(--sur-primaire)}
-.vide-pin--vu:hover{background:var(--primaire-h);border-color:var(--primaire-h)}
-.vide-secteurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}   /* sept secteurs sur deux rangées */
-.carte--mini .vide-secteurs{grid-template-columns:1fr;gap:4px}
-.vide-sect{display:flex;gap:9px;align-items:center;min-height:48px;padding:7px 10px;border-radius:var(--r-s);
-  border:1px solid var(--bord);background:var(--surface);color:var(--encre);text-align:left}
-.carte--mini .vide-sect{min-height:0;padding:4px 8px;border-color:var(--trait)}
-button.vide-sect:hover{border-color:var(--primaire);background:var(--primaire-doux)}
-.vide-sect svg{flex:0 0 auto}
-.vide-sect-t{display:flex;flex-direction:column;line-height:1.3}
-.vide-sect-t b{font-size:14.5px}
-.vide-sect-t small{font-size:12.5px;color:var(--doux)}
-.vide-gespeg{margin-top:12px;font-size:13.5px;color:var(--gespeg);font-weight:600}
-/* l'image temporaire : sous les boutons, à sa taille (jamais agrandie, elle resterait nette) ; réduite sur un
-   petit écran ; jamais rognée ni déformée */
-.vide-img{display:block;width:100%;max-width:306px;height:auto;margin:12px auto 0}
-/* à la place du portrait : assez grande pour se lire, plus petite sur un téléphone (la bulle garde sa largeur) */
-.guide--temp{grid-template-columns:126px minmax(0,1fr)}
-.garde-temp{display:block;width:126px;height:72px;object-fit:contain}
-@media (max-width:560px){.guide--temp{grid-template-columns:70px minmax(0,1fr)}.garde-temp{width:70px;height:40px}}
-@media print{.carte--vide{border-color:#BFBFBF}}
 
 /* hors ligne (js/horsligne.js) : une bande en bas de l'écran, tant que le réseau manque.
    --hors-ligne-h (posée par le script) remonte d'autant la barre « Suivant » et celle des réglages. */
@@ -1304,7 +1269,7 @@ body[data-espace="prof"] .aide-b:focus-visible{outline-color:var(--prof-txt)}
   .scene.epilogue,.scene.carnet-imp-z{box-shadow:none;border:0;max-width:none}
   .carnet-imp{border:0;padding:0}
   /* « Imprimer le carnet » : le carnet seul, sur une page */
-  body.imp-carnet #app > :not(.carnet-imp-z),body.imp-carnet :is(header,footer,.barre,.bande-dev,.pied-site){display:none !important}
+  body.imp-carnet #app > :not(.carnet-imp-z),body.imp-carnet :is(body > header,body > footer,.barre,.bande-dev,.pied-site){display:none !important}
   body.imp-carnet .scene.carnet-imp-z{margin:0;padding:0}
   body.imp-carnet .carnet-imp{break-inside:avoid}
   body.imp-carnet .carnet-imp svg.carte{max-height:3.2in}
@@ -1649,6 +1614,8 @@ body:has(.prog-proj) .page{padding:0}
 .cl-leg i{width:14px;height:14px;border-radius:3px;border:1px solid var(--fort)}
 .cl-leg .cl-leg-egal{background:repeating-linear-gradient(45deg,var(--z-pres) 0 4px,var(--z-sauv) 4px 8px)}
 .cl-leg .cl-leg-hors{background:var(--primaire)}
+.cl-leg .cl-leg-vide{background:var(--surface);border-style:dashed}
+.cl-leg svg{flex:none;border:1px solid var(--fort);border-radius:3px}
 .cl-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .cl-b{width:100%;display:flex;flex-direction:column;gap:5px;padding:7px 9px;border-radius:var(--r-s);border:2px solid transparent;background:none;color:var(--encre);text-align:left;cursor:pointer}
 .cl-b:hover{background:var(--fond-2)}
@@ -2322,7 +2289,7 @@ body[data-espace="eleve"] .garde-portrait{width:68px;height:68px;border-radius:1
 .fait-l .fait-s{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--ecorce);color:var(--or);font-size:15px}
 .fait-l b{display:block;font-family:var(--f-t);font-weight:800;font-size:15.5px;line-height:1.2}
 .fait-l span span{display:block;font-size:13.5px;line-height:1.35;color:var(--doux)}
-.fait-l--ens{border-color:var(--primaire)}
+.fait-l--ens{border-color:var(--or)}
 .fait-l.neuf{animation:objet-neuf .6s cubic-bezier(.2,.9,.3,1.3)}
 .onglets-c [role="tab"]{font-size:15px;padding:6px 4px}
 .sac{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -2359,7 +2326,8 @@ body[data-espace="eleve"] .garde-portrait{width:68px;height:68px;border-radius:1
 .cartouche .cartouche-i{fill:none;stroke:var(--fort);stroke-width:.9}
 .cartouche-t{font-family:var(--f-t);font-weight:800;font-size:10.5px;fill:var(--encre)}
 .cartouche-s{font-family:var(--f);font-size:8.5px;fill:var(--doux)}
-/* la journée avance (Playtest 7) : un voile sous les noms, le soleil ou la lune, le soir des étoiles et des fenêtres */
+/* la journée avance (Playtest 7) : un voile sous les noms, le soleil ou la lune, le soir des étoiles et des fenêtres ;
+   en sombre, pas de voile (le fond l'est déjà) ; en contraste élevé, rien */
 .carte .voile{fill:transparent;opacity:0;mix-blend-mode:multiply;transition:opacity .9s ease,fill .9s ease}
 .carte--matin .voile{fill:#F7E6C8;opacity:.3}
 .carte--fin .voile{fill:#E9CFA9;opacity:.24}
@@ -2402,7 +2370,7 @@ body[data-espace="eleve"] .rejoindre::before{display:none}
 body[data-espace="eleve"] .nom-c .nom-e{display:grid;place-items:center;width:36px;height:40px;margin-right:10px;
   border:2px solid var(--ecorce);border-radius:6px 6px 50% 50% / 6px 6px 60% 60%;background:var(--fond-2);font-size:20px}
 body[data-espace="eleve"] .nom-c input:checked + span .nom-e{background:var(--surface);border-color:var(--or)}
-@media (prefers-reduced-motion:reduce){.objet,.sac-o.neuf,body[data-espace="eleve"] .anim-carte--sobre > div{animation:none}
+@media (prefers-reduced-motion:reduce){.objet,.sac-o.neuf,.fait-l.neuf,body[data-espace="eleve"] .anim-carte--sobre > div{animation:none}
   .guide-ecrit .mot{opacity:1}}
 /* le sentier en chiffres romains : « VII » tient dans sa case */
 body[data-espace="eleve"] .sentier-c--avenir span{font-family:var(--f-t);font-weight:800;font-size:13px;letter-spacing:-.03em}

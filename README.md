@@ -72,8 +72,8 @@ aucune donnée d'élève, pour les intégrer ensuite à `forillon.json`.
 ## Les images
 
 Plus aucune image temporaire (2 janvier 2027, demande d'Ana) : la grande image de l'arrivée, qui attendait sa vraie
-image, est retirée. Le réglage `images` de `public/js/config.js` ne change rien pour l'instant ; le test
-`node outils/verifier_site.mjs images` le garde allumé.
+image, est retirée, avec le réglage `images` et les cadres « Image à venir ». Le mode `images` du test rejoue la séance
+locale, comme le mode par défaut.
 
 Deux images sont là (21 décembre 2026) : la photo de l'accueil, la plage de Penouille (Parcs Canada,
 `images/forillon-penouille-800.webp` et `-1600.webp`), et les quatre visages de la garde-parc (Playtest 7 :

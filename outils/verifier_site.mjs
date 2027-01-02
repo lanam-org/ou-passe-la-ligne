@@ -25,7 +25,8 @@ const PUBLIC = join(ICI, '..', 'public');
 const CAPTURES = join(ICI, 'captures');
 const MODE = process.argv[2] === 'firebase' ? 'firebase' : 'local';
 const MESURE = process.argv.includes('mesure');
-// « images » : les dessins (carte, garde-parc) au lieu des cadres vides « Image à venir »
+// « images » : l'ancien mode des images à venir (retirées le 2 janv. 2027) ; il rejoue la séance locale, comme le mode
+// par défaut. Gardé pour le parcours de GitHub.
 const IMAGES = process.argv.includes('images');
 await mkdir(CAPTURES, { recursive: true });
 
@@ -839,7 +840,19 @@ dit(await eleve.locator('.epilogue .guide img[src*="jeanne-contente"]').count() 
   'épilogue : Jeanne, le chemin de l’équipe (le soir), et le carnet : sa ligne, 1970, ses réactions aux quatre points de vue (Playtest 7)');
 await eleve.evaluate(() => { window.print = () => { window.__carnet = document.body.classList.contains('imp-carnet'); }; });
 await eleve.click('[data-imprimer-carnet]');
-dit(await eleve.evaluate(() => window.__carnet === true), 'épilogue : « Imprimer le carnet » n’imprime que le carnet');
+// le vrai rendu imprimé (revue des PR #13 à #17) : l'en-tête du carnet reste, le reste de la page part, et chaque carte
+// a ses propres id (sinon les motifs des zones d'une carte masquée ne se résolvent plus à l'impression)
+await eleve.evaluate(() => document.body.classList.add('imp-carnet'));
+await eleve.emulateMedia({ media: 'print' });
+const impression = await eleve.evaluate(() => {
+  const vu = (s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; };
+  const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+  return { tete: vu('.carnet-imp .ci-h'), carte: vu('.carnet-imp svg.carte'), epilogue: vu('.epilogue'), recap: vu('.recap'), doublons: ids.length - new Set(ids).size };
+});
+await eleve.emulateMedia({ media: 'screen' });
+await eleve.evaluate(() => document.body.classList.remove('imp-carnet'));
+dit(await eleve.evaluate(() => window.__carnet === true) && impression.tete && impression.carte && !impression.epilogue && !impression.recap && impression.doublons === 0,
+  'épilogue : « Imprimer le carnet » n’imprime que le carnet, avec son en-tête et sa carte ; aucun id en double sur la page');
 await eleve.evaluate(() => document.querySelector('.epilogue')?.scrollIntoView());
 await capture(eleve, '11c-epilogue');
 await eleve.evaluate(() => document.querySelector('.carnet-imp-z')?.scrollIntoView());

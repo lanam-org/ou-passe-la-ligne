@@ -104,7 +104,7 @@ export function plusLoin(etapeId, o = {}) {
   if (!toutes.length) return '';
   const n = vues.length, reste = toutes.length - n;
   return `<details class="plus-loin" open><summary><span aria-hidden="true">✦</span> Quêtes secondaires <span class="plus-loin-k">· ${n
-    ? `${n} facultative${n > 1 ? 's' : ''}` : 'facultatif'}</span></summary>
+    ? `${n} facultative${n > 1 ? 's' : ''}` : 'à venir'}</span></summary>
     <p class="hint">Si votre équipe a le temps : elles ne bloquent rien.${reste ? ` D'autres arriveront dans l'étape.` : ''}</p>
     ${vues.map((q) => `${q.quete ? `<p class="sq-t${J.repondu(E, q.id) ? ' sq-t--faite' : ''}"><span aria-hidden="true">✦</span> ${esc(q.quete)}${
       J.repondu(E, q.id) ? ' <small>· faite</small>' : ''}</p>` : ''}${blocQuestion(q, o)}`).join('')}</details>`;
@@ -138,7 +138,6 @@ export function questionsSous(etapeId) {
 export const ok = (etapeId) => Rg.requisesOK(etat.c, etat.E, etapeId);
 export const R = (id) => J.repondu(etat.E, id);
 
-/** Les questions requises d'une étape déjà passée, restées sans réponse. */
 /**
  * Les questions requises d'une étape précédente, encore vides. Jamais dans l'aperçu de l'enseignant·e (demande d'Ana,
  * 2 janv. 2027) : il ouvre n'importe quelle étape sans réponses, et « À rattraper » s'y mêlait à l'étape montrée. Une
